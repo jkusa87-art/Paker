@@ -1,3 +1,4 @@
+using Paker.Core;
 namespace Paker.Core;
 
 /// <summary>Pojedynczy element archiwum (plik lub folder).</summary>
@@ -52,7 +53,7 @@ public static class OutputFormats
         OutputFormat.Tar => "TAR",
         OutputFormat.TarGz => "TAR.GZ",
         OutputFormat.TarBz2 => "TAR.BZ2",
-        OutputFormat.GZip => "GZ (jeden plik)",
+        OutputFormat.GZip => L.T("GZ (jeden plik)"),
         _ => f.ToString()
     };
 
@@ -106,9 +107,9 @@ public class PakerException(string message, Exception? inner = null) : Exception
 }
 public sealed class PasswordRequiredException : PakerException
 {
-    public PasswordRequiredException() : base("Archiwum jest zaszyfrowane – podaj hasło.") { NeedsPassword = true; }
+    public PasswordRequiredException() : base(L.T("Archiwum jest zaszyfrowane – podaj hasło.")) { NeedsPassword = true; }
 }
 public sealed class WrongPasswordException : PakerException
 {
-    public WrongPasswordException(Exception? inner = null) : base("Nieprawidłowe hasło albo uszkodzone archiwum.", inner) { NeedsPassword = true; }
+    public WrongPasswordException(Exception? inner = null) : base(L.T("Nieprawidłowe hasło albo uszkodzone archiwum."), inner) { NeedsPassword = true; }
 }
