@@ -366,25 +366,21 @@ internal static class ShellIntegration
     private static extern int SHOpenWithDialog(IntPtr hwndParent, ref OPENASINFO info);
 
     /// <summary>
-    /// Pokazuje systemowe okno „Jak chcesz otworzyć ten plik?” (z opcją „Zawsze”) dla wybranych typów.
-    /// To jedyny dozwolony przez Windows 10/11 sposób, by użytkownik ustawił program domyślny.
+    /// Windows 10/11 nie pozwala programom samodzielnie ustawić się jako domyślne – otwieramy Ustawienia
+    /// z instrukcją dla użytkownika.
     /// </summary>
     public static void ChooseDefaultFor(IWin32Window? owner, IEnumerable<string> extensions)
     {
-        var dir = Path.Combine(Path.GetTempPath(), "Paker", "domyslne");
-        Directory.CreateDirectory(dir);
-        foreach (var ext in extensions)
-        {
-            var sample = Path.Combine(dir, "archiwum" + ext);
-            try { if (!File.Exists(sample)) File.WriteAllBytes(sample, Array.Empty<byte>()); } catch { }
-            var msg = $"Za chwilę Windows zapyta, czym otwierać pliki {ext.ToUpperInvariant().TrimStart('.')}.\n\n" +
-                      "Wybierz „Paker” i zaznacz „Zawsze używaj tej aplikacji” (albo kliknij „Zawsze”).";
-            var r = MessageBox.Show(owner, msg, Ui.AppName, MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
-            if (r != DialogResult.OK) break;
-            var info = new OPENASINFO { pcszFile = sample, oaifInFlags = 0x1 | 0x2 }; // ALLOW_REGISTRATION | REGISTER_EXT
-            try { SHOpenWithDialog(owner?.Handle ?? IntPtr.Zero, ref info); } catch { }
-        }
-        NotifyShell();
+        var list = string.Join(", ", extensions);
+        var msg = IsWindows11
+            ? $"Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n" +
+              $"1. W polu „Ustaw wartość domyślną dla typu pliku” wpisz .zip i kliknij strzałkę.\n" +
+              $"2. Kliknij aktualny program i wybierz „Paker”.\n3. Powtórz dla: {list}."
+            : $"Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n" +
+              $"1. Przewiń w dół i kliknij „Wybierz aplikacje domyślne według typu pliku”.\n" +
+              $"2. Znajdź .zip, kliknij program obok i wybierz „Paker”.\n3. Powtórz dla: {list}.";
+        if (MessageBox.Show(owner, msg, Ui.AppName, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return;
+        OpenDefaultAppsSettings();
     }
 
     /// <summary>Wywoływane przez instalator: Paker.exe /setup menu=1 flat=1 assoc=1 win11=1</summary>
@@ -497,9 +493,8 @@ internal sealed class IntegrationForm : Form
         try
         {
             ShellIntegration.Apply(s);
-            if (ShellIntegration.IsWin11ClassicMenuOn != classicBefore &&
-                Ui.Confirm(this, "Zmiana wyglądu menu zadziała po ponownym uruchomieniu Eksploratora Windows (zamkną się otwarte okna folderów). Uruchomić go ponownie teraz?"))
-                ShellIntegration.RestartExplorer();
+            if (ShellIntegration.IsWin11ClassicMenuOn != classicBefore)
+                Ui.Info(this, "Zmiana wyglądu menu zadziała po ponownym uruchomieniu komputera (albo po wylogowaniu i zalogowaniu).");
             DialogResult = DialogResult.OK;
         }
         catch (Exception ex) { Ui.Error(this, "Nie udało się zapisać ustawień:\n" + ex.Message); }
