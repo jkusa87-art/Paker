@@ -169,6 +169,11 @@ internal sealed class Busy : IDisposable
         _text.SetSingleLine(true);
         _text.Ellipsize = TextUtils.TruncateAt.Middle;
         _text.SetTextColor(Color.Gray);
+        // animowany Paker podnoszący sztangę
+        var lifter = new ImageView(a);
+        lifter.SetImageResource(Resource.Drawable.lift_anim);
+        int sz = Dialogs.Dp(a, 112);
+        box.AddView(lifter, new LinearLayout.LayoutParams(sz, sz) { Gravity = GravityFlags.CenterHorizontal });
         box.AddView(_bar);
         box.AddView(_text);
         _dlg = new AlertDialog.Builder(a)
@@ -178,6 +183,7 @@ internal sealed class Busy : IDisposable
             .SetNegativeButton(L.T("Anuluj"), (_, _) => Cts.Cancel())!
             .Create()!;
         _dlg.Show();
+        (lifter.Drawable as Android.Graphics.Drawables.AnimationDrawable)?.Start();
     }
 
     public IProgress<ProgressInfo> Progress => new Reporter(this);
