@@ -15,6 +15,10 @@ internal sealed class ProgressForm : Form
     private readonly Button _cancel;
     private readonly string _baseTitle;
     private readonly Stopwatch _sw = new();
+    private readonly PictureBox _lifter;
+    private readonly Bitmap[] _frames;
+    private readonly System.Windows.Forms.Timer _anim = new();
+    private int _frame;
 
     public ProgressForm(string title, bool indeterminate)
     {
@@ -29,7 +33,7 @@ internal sealed class ProgressForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(520, 170);
+        ClientSize = new Size(640, 184);
         Padding = new Padding(16);
 
         _title = new Label { Text = title + "…", AutoSize = false, Dock = DockStyle.Top, Height = 26, Font = new Font("Segoe UI Semibold", 11f) };
@@ -38,6 +42,23 @@ internal sealed class ProgressForm : Form
         _stats = new Label { AutoSize = false, Dock = DockStyle.Top, Height = 24, ForeColor = Color.DimGray, Padding = new Padding(0, 4, 0, 0) };
         _cancel = new Button { Text = L.T("Anuluj"), Width = 100, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
         _cancel.Click += (_, _) => { _cancel.Enabled = false; _cancel.Text = L.T("Anulowanie…"); _cts.Cancel(); };
+
+        // animowany Paker podnoszący sztangę
+        _frames = Ui.LiftFrames(LogicalToDeviceUnits(112));
+        _lifter = new PictureBox { Dock = DockStyle.Left, Width = 128, SizeMode = PictureBoxSizeMode.CenterImage };
+        if (_frames.Length > 0)
+        {
+            _lifter.Image = _frames[0];
+            _anim.Interval = 70;
+            _anim.Tick += (_, _) =>
+            {
+                _frame = (_frame + 1) % _frames.Length;
+                _lifter.Image = _frames[_frame];
+                // przytrzymanie sztangi nad głową i krótki oddech na dole
+                _anim.Interval = _frame is >= 8 and <= 10 ? 160 : _frame == 0 ? 260 : 70;
+            };
+        }
+        else _lifter.Visible = false;
 
         var bottom = new Panel { Dock = DockStyle.Bottom, Height = 36 };
         _cancel.Location = new Point(bottom.Width - _cancel.Width, 4);
@@ -48,8 +69,10 @@ internal sealed class ProgressForm : Form
         Controls.Add(_bar);
         Controls.Add(_file);
         Controls.Add(_title);
+        Controls.Add(_lifter);
         Controls.Add(bottom);
         CancelButton = _cancel;
+        FormClosed += (_, _) => { _anim.Stop(); _anim.Dispose(); _lifter.Image = null; foreach (var f in _frames) f.Dispose(); };
     }
 
     protected override void OnShown(EventArgs e)
@@ -57,6 +80,7 @@ internal sealed class ProgressForm : Form
         base.OnShown(e);
         if (Owner == null) { StartPosition = FormStartPosition.CenterScreen; CenterToScreen(); }
         _sw.Start();
+        if (_frames.Length > 0) _anim.Start();
         // Krótkie operacje nie migają oknem – pokazujemy je dopiero po chwili.
         Opacity = 0;
         var reveal = new System.Windows.Forms.Timer { Interval = 350 };
