@@ -3,7 +3,7 @@ Unicode true
 ManifestDPIAware true
 !define APPNAME "Paker"
 !ifndef VERSION
-  !define VERSION "1.2.1"
+  !define VERSION "1.3.0"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\publish"
@@ -17,7 +17,7 @@ InstallDirRegKey HKCU "${UNINSTKEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
-BrandingText "Paker ${VERSION} – darmowy archiwizator"
+BrandingText "Paker ${VERSION}"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Paker"
 VIAddVersionKey "FileDescription" "Instalator programu Paker"
@@ -40,28 +40,33 @@ VIAddVersionKey "CompanyName" "Paker"
 !define MUI_HEADERIMAGE_BITMAP "header.bmp"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_SMALLDESC
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "Software\Paker\Settings"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
+!define MUI_LANGDLL_ALLLANGUAGES
 
-!define MUI_WELCOMEPAGE_TITLE "Witaj w instalatorze programu Paker"
-!define MUI_WELCOMEPAGE_TEXT "Paker to darmowy program do pakowania i rozpakowywania archiwów: ZIP, RAR, 7z, TAR, GZ i innych.$\r$\n$\r$\nPo instalacji kliknij prawym przyciskiem myszy na dowolny plik lub archiwum – znajdziesz tam polecenia „Wypakuj tutaj”, „Dodaj do archiwum…” i inne.$\r$\n$\r$\nInstalacja nie wymaga uprawnień administratora.$\r$\n$\r$\nKliknij Dalej, aby kontynuować."
+!define MUI_WELCOMEPAGE_TITLE "$(T_WELCOME)"
+!define MUI_WELCOMEPAGE_TEXT "$(T_WELCOME_TEXT)"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "license.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 
-!define MUI_FINISHPAGE_TITLE "Paker jest gotowy!"
-!define MUI_FINISHPAGE_TEXT "Kliknij prawym przyciskiem myszy na archiwum, aby je wypakować, albo na pliki, aby je spakować.$\r$\n$\r$\nArchiwa ZIP, RAR i 7z otworzysz teraz podwójnym kliknięciem."
+!define MUI_FINISHPAGE_TITLE "$(T_FINISH)"
+!define MUI_FINISHPAGE_TEXT "$(T_FINISH_TEXT)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Paker.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Uruchom Pakera"
+!define MUI_FINISHPAGE_RUN_TEXT "$(T_RUN)"
 !define MUI_FINISHPAGE_SHOWREADME ""
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Ustaw Pakera jako program domyślny"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(T_DEFAULT)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION OpenDefaultApps
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
-!insertmacro MUI_LANGUAGE "Polish"
+!include "lang.nsh"
+!insertmacro MUI_RESERVEFILE_LANGDLL
 
 Var IsWin11
 
@@ -79,7 +84,7 @@ Function OpenDefaultApps
   Exec '"$INSTDIR\Paker.exe" /set-default'
 FunctionEnd
 
-Section "Paker (wymagany)" SecMain
+Section "$(S_MAIN)" SecMain
   SectionIn RO
   ; zamknij działającą wersję (aktualizacja)
   nsExec::Exec 'taskkill /im Paker.exe /f'
@@ -88,7 +93,7 @@ Section "Paker (wymagany)" SecMain
   File /r /x "*.pdb" "${SRCDIR}\*.*"
   WriteUninstaller "$INSTDIR\Odinstaluj.exe"
 
-  CreateShortCut "$SMPROGRAMS\Paker.lnk" "$INSTDIR\Paker.exe" "" "$INSTDIR\Paker.exe" 0 SW_SHOWNORMAL "" "Paker – archiwizator"
+  CreateShortCut "$SMPROGRAMS\Paker.lnk" "$INSTDIR\Paker.exe" "" "$INSTDIR\Paker.exe" 0 SW_SHOWNORMAL "" "$(M_SHORTCUT)"
 
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "Paker"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\Paker.exe,0"
@@ -103,16 +108,16 @@ Section "Paker (wymagany)" SecMain
   WriteRegDWORD HKCU "${UNINSTKEY}" "EstimatedSize" "$0"
 SectionEnd
 
-Section "Menu pod prawym przyciskiem" SecMenu
+Section "$(S_MENU)" SecMenu
 SectionEnd
 
-Section "Otwieraj archiwa w Pakerze" SecAssoc
+Section "$(S_ASSOC)" SecAssoc
 SectionEnd
 
-Section "Pełne menu w Windows 11" SecW11
+Section "$(S_W11)" SecW11
 SectionEnd
 
-Section /o "Skrót na pulpicie" SecDesk
+Section /o "$(S_DESK)" SecDesk
   CreateShortCut "$DESKTOP\Paker.lnk" "$INSTDIR\Paker.exe" "" "$INSTDIR\Paker.exe" 0
 SectionEnd
 
@@ -139,7 +144,13 @@ Section "-Rejestracja" SecReg
     StrCpy $3 "1"
   ${EndIf}
 
-  DetailPrint "Rejestrowanie menu i skojarzeń plików…"
+  DetailPrint "$(M_REG)"
+  ; język programu = język wybrany w instalatorze (tylko przy pierwszej instalacji)
+  ClearErrors
+  ReadRegStr $5 HKCU "Software\Paker\Settings" "Language"
+  ${If} ${Errors}
+    WriteRegStr HKCU "Software\Paker\Settings" "Language" "$(LANGCODE)"
+  ${EndIf}
   ${GetParameters} $R0
   ClearErrors
   ${GetOptions} $R0 "/UPDATE" $R1
@@ -152,21 +163,27 @@ Section "-Rejestracja" SecReg
 
   ${If} $2 == "1"
   ${AndIf} $3 == "0"
-    MessageBox MB_OK|MB_ICONINFORMATION "Pełne menu pod prawym przyciskiem myszy pojawi się po ponownym uruchomieniu komputera (albo po wylogowaniu i zalogowaniu)." /SD IDOK
+    MessageBox MB_OK|MB_ICONINFORMATION "$(M_W11)" /SD IDOK
   ${EndIf}
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "Program Paker."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMenu} "Wypakuj tutaj, Wypakuj pliki…, Dodaj do archiwum…, Spakuj do ZIP/7z – po kliknięciu prawym przyciskiem myszy."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} "ZIP, RAR, 7z, TAR i inne otworzą się w Pakerze po podwójnym kliknięciu i dostaną ikony Pakera."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecW11} "Polecenia Pakera widoczne od razu po kliknięciu prawym przyciskiem, bez „Pokaż więcej opcji” (jak w Windows 10). Można to wyłączyć w ustawieniach Pakera."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesk} "Ikona Pakera na pulpicie."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "$(D_MAIN)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMenu} "$(D_MENU)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} "$(D_ASSOC)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecW11} "$(D_W11)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesk} "$(D_DESK)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Function .onInit
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/UPDATE" $R1
+  ${If} ${Errors}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "Paker wymaga 64-bitowego systemu Windows 10 lub 11."
+    MessageBox MB_ICONSTOP "$(M_X64)"
     Abort
   ${EndIf}
   ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentBuildNumber"
@@ -177,6 +194,10 @@ Function .onInit
     SectionSetText ${SecW11} ""
     SectionSetFlags ${SecW11} 0
   ${EndIf}
+FunctionEnd
+
+Function un.onInit
+  !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
 
 Section "Uninstall"
