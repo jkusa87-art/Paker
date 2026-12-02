@@ -289,13 +289,13 @@ public class MainActivity : Activity
     // ───────────────────────── zadania w tle ─────────────────────────
 
     /// <summary>Uruchamia operację z oknem postępu; gdy potrzebne hasło – pyta i ponawia.</summary>
-    private async Task<(bool ok, T? result)> Run<T>(string title, Func<string?, Busy, CancellationToken, T> work, bool usePassword = true, bool indeterminate = false)
+    private async Task<(bool ok, T? result)> Run<T>(string title, Func<string?, Busy, CancellationToken, T> work, bool usePassword = true, bool indeterminate = false, LiftMode lift = LiftMode.Steady)
     {
         bool wrong = false;
         while (true)
         {
             var pw = usePassword ? _pw : null;
-            var busy = new Busy(this, title, indeterminate);
+            var busy = new Busy(this, title, indeterminate, lift);
             try
             {
                 var r = await Task.Run(() => work(pw, busy, busy.Cts.Token));
@@ -486,7 +486,7 @@ public class MainActivity : Activity
                 return tree == null
                     ? Storage.SaveToDownloads(this, outDir, baseName, p, ct)
                     : Storage.SaveToTree(this, tree, outDir, baseName, p, ct);
-            });
+            }, lift: LiftMode.Shrink);
             if (!ok) return;
             await Dialogs.Info(this, L.T("Gotowe"),
                 L.F("Wypakowano plików: {0}\n\n", count) + (tree == null ? L.F("Folder: Pobrane / Paker / {0}", baseName) : L.F("Folder: {0} w wybranym miejscu", baseName)));
@@ -578,7 +578,7 @@ public class MainActivity : Activity
                 ArchiveService.Create(dest, sources, new CreateOptions { Format = opt.Format, Level = opt.Level, Password = opt.Password }, busy.Progress, ct);
                 busy.Set(-1, L.T("Zapisywanie w Pobranych…"));
                 return Storage.SaveToDownloads(this, dest, "", null, ct);
-            }, usePassword: false);
+            }, usePassword: false, lift: LiftMode.Grow);
             if (!ok) return;
             var size = new FileInfo(dest).Length;
             var choice = await Dialogs.Choose(this, L.F("Gotowe: {0} ({1})", System.IO.Path.GetFileName(dest), Ui.Size(size)),
