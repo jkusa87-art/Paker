@@ -1,0 +1,4 @@
+LIBRARY PakerShell
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE
