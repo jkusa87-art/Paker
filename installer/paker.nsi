@@ -3,7 +3,7 @@ Unicode true
 ManifestDPIAware true
 !define APPNAME "Paker"
 !ifndef VERSION
-  !define VERSION "1.2.0"
+  !define VERSION "1.2.1"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\publish"
@@ -152,10 +152,7 @@ Section "-Rejestracja" SecReg
 
   ${If} $2 == "1"
   ${AndIf} $3 == "0"
-    MessageBox MB_YESNO|MB_ICONQUESTION "Pełne menu pod prawym przyciskiem zadziała po ponownym uruchomieniu Eksploratora Windows (pasek zadań zniknie na kilka sekund, zamkną się otwarte okna folderów).$\r$\n$\r$\nZrobić to teraz? Jeśli wybierzesz „Nie”, zmiana zadziała po ponownym uruchomieniu komputera." /SD IDNO IDNO skip_restart
-      DetailPrint "Ponowne uruchamianie Eksploratora Windows…"
-      ExecWait '"$INSTDIR\Paker.exe" /restart-explorer'
-    skip_restart:
+    MessageBox MB_OK|MB_ICONINFORMATION "Pełne menu pod prawym przyciskiem myszy pojawi się po ponownym uruchomieniu komputera (albo po wylogowaniu i zalogowaniu)." /SD IDOK
   ${EndIf}
 SectionEnd
 
