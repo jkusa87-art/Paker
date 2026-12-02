@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="paker_orange">#E8711C</color>
+  <color name="paker_orange_dark">#B8530E</color>
+  <style name="PakerTheme" parent="@android:style/Theme.Material.Light.DarkActionBar">
+    <item name="android:colorPrimary">@color/paker_orange</item>
+    <item name="android:colorPrimaryDark">@color/paker_orange_dark</item>
+    <item name="android:colorAccent">@color/paker_orange</item>
+    <item name="android:statusBarColor">@color/paker_orange_dark</item>
+  </style>
+</resources>
