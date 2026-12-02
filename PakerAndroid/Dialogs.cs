@@ -25,14 +25,14 @@ internal static class Dialogs
         return tcs.Task;
     }
 
-    public static Task<bool> Confirm(Activity a, string title, string message, string yes = "Tak", string no = "Anuluj")
+    public static Task<bool> Confirm(Activity a, string title, string message, string? yes = null, string? no = null)
     {
         var tcs = new TaskCompletionSource<bool>();
         new AlertDialog.Builder(a)
             .SetTitle(title)!
             .SetMessage(message)!
-            .SetPositiveButton(yes, (_, _) => tcs.TrySetResult(true))!
-            .SetNegativeButton(no, (_, _) => tcs.TrySetResult(false))!
+            .SetPositiveButton(yes ?? L.T("Tak"), (_, _) => tcs.TrySetResult(true))!
+            .SetNegativeButton(no ?? L.T("Anuluj"), (_, _) => tcs.TrySetResult(false))!
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(false)))!
             .Show();
         return tcs.Task;
@@ -45,7 +45,7 @@ internal static class Dialogs
         new AlertDialog.Builder(a)
             .SetTitle(title)!
             .SetItems(options, (_, e) => tcs.TrySetResult(e.Which))!
-            .SetNegativeButton("Anuluj", (_, _) => tcs.TrySetResult(-1))!
+            .SetNegativeButton(L.T("Anuluj"), (_, _) => tcs.TrySetResult(-1))!
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(-1)))!
             .Show();
         return tcs.Task;
@@ -57,19 +57,19 @@ internal static class Dialogs
         var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
         int p = Dp(a, 20);
         box.SetPadding(p, Dp(a, 8), p, 0);
-        var edit = new EditText(a) { Hint = "Hasło" };
+        var edit = new EditText(a) { Hint = L.T("Hasło") };
         edit.InputType = InputTypes.ClassText | InputTypes.TextVariationPassword;
-        var show = new CheckBox(a) { Text = "Pokaż hasło" };
+        var show = new CheckBox(a) { Text = L.T("Pokaż hasło") };
         show.CheckedChange += (_, e) =>
             edit.InputType = InputTypes.ClassText | (e.IsChecked ? InputTypes.TextVariationVisiblePassword : InputTypes.TextVariationPassword);
         box.AddView(edit);
         box.AddView(show);
         var dlg = new AlertDialog.Builder(a)
-            .SetTitle(wrong ? "Nieprawidłowe hasło" : "Archiwum z hasłem")!
-            .SetMessage((wrong ? "Hasło się nie zgadza. Spróbuj ponownie.\n\n" : "") + $"Podaj hasło do „{archiveName}”:")!
+            .SetTitle(wrong ? L.T("Nieprawidłowe hasło") : L.T("Archiwum z hasłem"))!
+            .SetMessage((wrong ? L.T("Hasło się nie zgadza. Spróbuj ponownie.\n\n") : "") + L.F("Podaj hasło do „{0}”:", archiveName))!
             .SetView(box)!
             .SetPositiveButton("OK", (_, _) => tcs.TrySetResult(string.IsNullOrEmpty(edit.Text) ? null : edit.Text))!
-            .SetNegativeButton("Anuluj", (_, _) => tcs.TrySetResult(null))!
+            .SetNegativeButton(L.T("Anuluj"), (_, _) => tcs.TrySetResult(null))!
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
             .Create()!;
         dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
@@ -85,58 +85,58 @@ internal static class Dialogs
     {
         var tcs = new TaskCompletionSource<PackOptions?>();
         var formats = new[] { OutputFormat.Zip, OutputFormat.SevenZip, OutputFormat.TarGz };
-        var levels = new[] { ("Szybka", 3), ("Normalna", 5), ("Maksymalna", 9), ("Bez kompresji", 0) };
+        var levels = new[] { (L.T("Szybka"), 3), (L.T("Normalna"), 5), (L.T("Maksymalna"), 9), (L.T("Bez kompresji"), 0) };
 
         var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
         int p = Dp(a, 20);
         box.SetPadding(p, Dp(a, 4), p, 0);
         TextView Label(string t) { var l = new TextView(a) { Text = t }; l.SetPadding(0, Dp(a, 12), 0, 0); l.SetTextColor(Color.Gray); return l; }
 
-        box.AddView(Label($"Pakujesz: {count} {(count == 1 ? "element" : "elementy/elementów")}"));
-        box.AddView(Label("Nazwa archiwum"));
+        box.AddView(Label(L.F("Pakujesz: {0} {1}", count, (count == 1 ? L.T("element") : L.T("elementy/elementów")))));
+        box.AddView(Label(L.T("Nazwa archiwum")));
         var name = new EditText(a) { Text = suggestedName };
         name.SetSingleLine(true);
         box.AddView(name);
 
-        box.AddView(Label("Format"));
+        box.AddView(Label(L.T("Format")));
         var fmt = new Spinner(a);
         fmt.Adapter = new ArrayAdapter<string>(a, Android.Resource.Layout.SimpleSpinnerDropDownItem,
-            new[] { "ZIP (otworzy każdy telefon i komputer)", "7z (mniejszy plik)", "TAR.GZ" });
+            new[] { L.T("ZIP (otworzy każdy telefon i komputer)"), L.T("7z (mniejszy plik)"), "TAR.GZ" });
         box.AddView(fmt);
 
-        box.AddView(Label("Kompresja"));
+        box.AddView(Label(L.T("Kompresja")));
         var lvl = new Spinner(a);
         lvl.Adapter = new ArrayAdapter<string>(a, Android.Resource.Layout.SimpleSpinnerDropDownItem, levels.Select(l => l.Item1).ToArray());
         box.AddView(lvl);
 
-        var passLabel = Label("Hasło (opcjonalnie, tylko ZIP – szyfrowanie AES-256)");
+        var passLabel = Label(L.T("Hasło (opcjonalnie, tylko ZIP – szyfrowanie AES-256)"));
         box.AddView(passLabel);
-        var pass = new EditText(a) { Hint = "bez hasła" };
+        var pass = new EditText(a) { Hint = L.T("bez hasła") };
         pass.InputType = InputTypes.ClassText | InputTypes.TextVariationPassword;
         box.AddView(pass);
-        var show = new CheckBox(a) { Text = "Pokaż hasło" };
+        var show = new CheckBox(a) { Text = L.T("Pokaż hasło") };
         show.CheckedChange += (_, e) => pass.InputType = InputTypes.ClassText | (e.IsChecked ? InputTypes.TextVariationVisiblePassword : InputTypes.TextVariationPassword);
         box.AddView(show);
         fmt.ItemSelected += (_, e) =>
         {
             bool zip = e.Position == 0;
             pass.Enabled = show.Enabled = zip;
-            passLabel.Text = zip ? "Hasło (opcjonalnie, szyfrowanie AES-256)" : "Hasło – dostępne tylko dla ZIP";
+            passLabel.Text = zip ? L.T("Hasło (opcjonalnie, szyfrowanie AES-256)") : L.T("Hasło – dostępne tylko dla ZIP");
         };
 
         var scroll = new ScrollView(a);
         scroll.AddView(box);
         new AlertDialog.Builder(a)
-            .SetTitle("Spakuj")!
+            .SetTitle(L.T("Spakuj"))!
             .SetView(scroll)!
-            .SetPositiveButton("Pakuj", (_, _) =>
+            .SetPositiveButton(L.T("Pakuj"), (_, _) =>
             {
-                var n = Storage.SafeName(string.IsNullOrWhiteSpace(name.Text) ? "Archiwum" : name.Text!.Trim());
+                var n = Storage.SafeName(string.IsNullOrWhiteSpace(name.Text) ? L.T("Archiwum") : name.Text!.Trim());
                 var f = formats[Math.Max(0, fmt.SelectedItemPosition)];
                 var pw = f == OutputFormat.Zip && !string.IsNullOrEmpty(pass.Text) ? pass.Text : null;
                 tcs.TrySetResult(new PackOptions(n, f, levels[Math.Max(0, lvl.SelectedItemPosition)].Item2, pw));
             })!
-            .SetNegativeButton("Anuluj", (_, _) => tcs.TrySetResult(null))!
+            .SetNegativeButton(L.T("Anuluj"), (_, _) => tcs.TrySetResult(null))!
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
             .Show();
         return tcs.Task;
@@ -175,7 +175,7 @@ internal sealed class Busy : IDisposable
             .SetTitle(title)!
             .SetView(box)!
             .SetCancelable(false)!
-            .SetNegativeButton("Anuluj", (_, _) => Cts.Cancel())!
+            .SetNegativeButton(L.T("Anuluj"), (_, _) => Cts.Cancel())!
             .Create()!;
         _dlg.Show();
     }

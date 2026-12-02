@@ -1,3 +1,4 @@
+using Paker.Core;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -84,25 +85,25 @@ internal static class AndroidUpdater
 
     public static async void CheckManually(Activity a)
     {
-        Toast.MakeText(a, "Sprawdzanie aktualizacji…", ToastLength.Short)?.Show();
+        Toast.MakeText(a, L.T("Sprawdzanie aktualizacji…"), ToastLength.Short)?.Show();
         try
         {
             var r = await GetLatest();
-            if (r == null) { await Dialogs.Info(a, "Aktualizacje", "Nie udało się sprawdzić (brak internetu?)."); return; }
-            if (r.Version <= Parse(Current) || r.ApkUrl == null) { await Dialogs.Info(a, "Aktualizacje", $"Masz najnowszą wersję ({Current})."); return; }
+            if (r == null) { await Dialogs.Info(a, L.T("Aktualizacje"), L.T("Nie udało się sprawdzić (brak internetu?).")); return; }
+            if (r.Version <= Parse(Current) || r.ApkUrl == null) { await Dialogs.Info(a, L.T("Aktualizacje"), L.F("Masz najnowszą wersję ({0}).", Current)); return; }
             Offer(a, r, manual: true);
         }
-        catch (Exception e) { await Dialogs.Info(a, "Aktualizacje", "Błąd: " + e.Message); }
+        catch (Exception e) { await Dialogs.Info(a, L.T("Aktualizacje"), L.T("Błąd: ") + e.Message); }
     }
 
     private static void Offer(Activity a, Release r, bool manual)
     {
         var b = new AlertDialog.Builder(a)
-            .SetTitle($"Nowa wersja Pakera: {r.Version.ToString(3)}")!
-            .SetMessage($"Masz wersję {Current}.\n\n" + (string.IsNullOrWhiteSpace(r.Notes) ? "" : r.Notes))!
-            .SetPositiveButton("Zaktualizuj", async (_, _) => await Install(a, r))!
-            .SetNegativeButton("Później", (_, _) => { })!;
-        if (!manual) b.SetNeutralButton("Pomiń tę wersję", (_, _) => Prefs.Edit()!.PutString("skipped", r.Version.ToString())!.Apply());
+            .SetTitle(L.F("Nowa wersja Pakera: {0}", r.Version.ToString(3)))!
+            .SetMessage(L.F("Masz wersję {0}.\n\n", Current) + (string.IsNullOrWhiteSpace(r.Notes) ? "" : r.Notes))!
+            .SetPositiveButton(L.T("Zaktualizuj"), async (_, _) => await Install(a, r))!
+            .SetNegativeButton(L.T("Później"), (_, _) => { })!;
+        if (!manual) b.SetNeutralButton(L.T("Pomiń tę wersję"), (_, _) => Prefs.Edit()!.PutString("skipped", r.Version.ToString())!.Apply());
         b.Show();
     }
 
@@ -111,13 +112,13 @@ internal static class AndroidUpdater
         // Android 8+: użytkownik musi raz pozwolić Pakerowi instalować aplikacje
         if (OperatingSystem.IsAndroidVersionAtLeast(26) && !a.PackageManager!.CanRequestPackageInstalls())
         {
-            await Dialogs.Info(a, "Jedno pozwolenie",
-                "Za chwilę otworzą się ustawienia. Włącz „Zezwalaj z tego źródła” dla Pakera, wróć i ponownie kliknij „Zaktualizuj”.");
+            await Dialogs.Info(a, L.T("Jedno pozwolenie"),
+                L.T("Za chwilę otworzą się ustawienia. Włącz „Zezwalaj z tego źródła” dla Pakera, wróć i ponownie kliknij „Zaktualizuj”."));
             var i = new Intent(Android.Provider.Settings.ActionManageUnknownAppSources, Android.Net.Uri.Parse("package:" + a.PackageName));
             a.StartActivity(i);
             return;
         }
-        var busy = new Busy(a, "Pobieranie aktualizacji");
+        var busy = new Busy(a, L.T("Pobieranie aktualizacji"));
         try
         {
             var file = Path.Combine(a.CacheDir!.AbsolutePath, "update", "Paker.apk");
@@ -143,7 +144,7 @@ internal static class AndroidUpdater
             {
                 using var fs = File.OpenRead(file);
                 if (!Convert.ToHexString(SHA256.HashData(fs)).Equals(r.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw new IOException("Suma kontrolna się nie zgadza – plik uszkodzony.");
+                    throw new IOException(L.T("Suma kontrolna się nie zgadza – plik uszkodzony."));
             }
             busy.Dispose();
             var install = new Intent(Intent.ActionView);
@@ -152,7 +153,7 @@ internal static class AndroidUpdater
             a.StartActivity(install);
         }
         catch (System.OperationCanceledException) { }
-        catch (Exception e) { busy.Dispose(); await Dialogs.Info(a, "Aktualizacja", "Nie udało się pobrać: " + e.Message); }
+        catch (Exception e) { busy.Dispose(); await Dialogs.Info(a, L.T("Aktualizacja"), L.T("Nie udało się pobrać: ") + e.Message); }
         finally { busy.Dispose(); }
     }
 }
