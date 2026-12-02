@@ -1,3 +1,4 @@
+using Paker.Core;
 using Android.Content;
 using Android.Provider;
 using Android.Webkit;
@@ -33,7 +34,7 @@ internal static class Storage
         Directory.CreateDirectory(dir);
         var name = SafeName(DisplayName(ctx, uri));
         var target = Unique(Path.Combine(dir, name));
-        using var input = ctx.ContentResolver!.OpenInputStream(uri) ?? throw new IOException("Nie można odczytać pliku.");
+        using var input = ctx.ContentResolver!.OpenInputStream(uri) ?? throw new IOException(L.T("Nie można odczytać pliku."));
         using var output = File.Create(target);
         var buf = new byte[1 << 16];
         int n;
@@ -151,8 +152,8 @@ internal static class Storage
                 values.Put("relative_path", Android.OS.Environment.DirectoryDownloads + "/" + dest);
                 values.Put("is_pending", 1);
                 var resolver = ctx.ContentResolver!;
-                var uri = resolver.Insert(MediaStore.Downloads.ExternalContentUri, values) ?? throw new IOException("Nie można utworzyć pliku w folderze Pobrane.");
-                using (var output = resolver.OpenOutputStream(uri) ?? throw new IOException("Brak dostępu do folderu Pobrane."))
+                var uri = resolver.Insert(MediaStore.Downloads.ExternalContentUri, values) ?? throw new IOException(L.T("Nie można utworzyć pliku w folderze Pobrane."));
+                using (var output = resolver.OpenOutputStream(uri) ?? throw new IOException(L.T("Brak dostępu do folderu Pobrane.")))
                 using (var input = File.OpenRead(full))
                     input.CopyTo(output);
                 var done = new ContentValues();
@@ -190,7 +191,7 @@ internal static class Storage
             var parent = DirFor(parentRel);
             var name = relDir.Contains('/') ? relDir[(relDir.LastIndexOf('/') + 1)..] : relDir;
             var created = DocumentsContract.CreateDocument(resolver, parent, DocumentsContract.Document.MimeTypeDir, name)
-                          ?? throw new IOException("Nie można utworzyć folderu " + name);
+                          ?? throw new IOException(L.T("Nie można utworzyć folderu ") + name);
             dirs[relDir] = created;
             return created;
         }
@@ -203,8 +204,8 @@ internal static class Storage
             var relDir = Path.GetDirectoryName(rel)?.Replace('\\', '/') ?? "";
             var name = Path.GetFileName(rel);
             var doc = DocumentsContract.CreateDocument(resolver, DirFor(relDir), MimeOf(name), name)
-                      ?? throw new IOException("Nie można utworzyć pliku " + name);
-            using (var output = resolver.OpenOutputStream(doc) ?? throw new IOException("Brak dostępu do folderu."))
+                      ?? throw new IOException(L.T("Nie można utworzyć pliku ") + name);
+            using (var output = resolver.OpenOutputStream(doc) ?? throw new IOException(L.T("Brak dostępu do folderu.")))
             using (var input = File.OpenRead(full))
                 input.CopyTo(output);
             count++;

@@ -55,6 +55,7 @@ public class MainActivity : Activity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        L.Init(GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("lang", "auto"));
         BuildUi();
         ShowHome();
         if (savedInstanceState == null) _ = HandleIntent(Intent);
@@ -103,21 +104,21 @@ public class MainActivity : Activity
         title.SetTextColor(Orange);
         var sub = new TextView(this)
         {
-            Text = "Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z.",
+            Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z."),
             TextSize = 15, Gravity = GravityFlags.Center,
         };
         sub.SetTextColor(Color.DarkGray);
         sub.SetPadding(0, Dp(4), 0, Dp(16));
-        var bOpen = BigButton("📂  Otwórz archiwum", true);
-        var bPackFiles = BigButton("🗜️  Spakuj pliki", false);
-        var bPackFolder = BigButton("📁  Spakuj folder", false);
+        var bOpen = BigButton(L.T("📂  Otwórz archiwum"), true);
+        var bPackFiles = BigButton(L.T("🗜️  Spakuj pliki"), false);
+        var bPackFolder = BigButton(L.T("📁  Spakuj folder"), false);
         bOpen.Click += async (_, _) => await PickArchive();
         bPackFiles.Click += async (_, _) => await PickFilesToPack();
         bPackFolder.Click += async (_, _) => await PickFolderToPack();
         var hint = new TextView(this)
         {
-            Text = "Wskazówka: archiwum możesz też otworzyć prosto z menedżera plików albo z załącznika, " +
-                   "a pliki spakować przez „Udostępnij” → Paker.",
+            Text = L.T("Wskazówka: archiwum możesz też otworzyć prosto z menedżera plików albo z załącznika, ") +
+                   L.T("a pliki spakować przez „Udostępnij” → Paker."),
             TextSize = 13, Gravity = GravityFlags.Center,
         };
         hint.SetTextColor(Color.Gray);
@@ -142,8 +143,8 @@ public class MainActivity : Activity
         _list.ItemClick += async (_, e) => await OnItemClick(e.Position);
         var bottom = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         bottom.SetPadding(Dp(10), Dp(4), Dp(10), Dp(8));
-        _extractAll = BigButton("Wypakuj wszystko", true);
-        _extractSel = BigButton("Wypakuj zaznaczone", false);
+        _extractAll = BigButton(L.T("Wypakuj wszystko"), true);
+        _extractSel = BigButton(L.T("Wypakuj zaznaczone"), false);
         _extractAll.LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { RightMargin = Dp(4) };
         _extractSel.LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { LeftMargin = Dp(4) };
         _extractAll.TextSize = _extractSel.TextSize = 15;
@@ -183,17 +184,18 @@ public class MainActivity : Activity
         if (menu == null) return false;
         if (_arc != null)
         {
-            menu.Add(0, 1, 0, "Wypakuj wszystko");
-            menu.Add(0, 2, 0, "Testuj archiwum");
-            menu.Add(0, 3, 0, "Informacje");
-            menu.Add(0, 4, 0, "Zamknij archiwum");
+            menu.Add(0, 1, 0, L.T("Wypakuj wszystko"));
+            menu.Add(0, 2, 0, L.T("Testuj archiwum"));
+            menu.Add(0, 3, 0, L.T("Informacje"));
+            menu.Add(0, 4, 0, L.T("Zamknij archiwum"));
         }
         else
         {
-            menu.Add(0, 5, 0, "Otwórz archiwum");
+            menu.Add(0, 5, 0, L.T("Otwórz archiwum"));
         }
-        menu.Add(0, 6, 0, "Sprawdź aktualizacje");
-        menu.Add(0, 7, 0, "O programie");
+        menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
+        menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
+        menu.Add(0, 7, 0, L.T("O programie"));
         return true;
     }
 
@@ -207,11 +209,12 @@ public class MainActivity : Activity
             case 4: CloseArchive(); break;
             case 5: _ = PickArchive(); break;
             case 6: AndroidUpdater.CheckManually(this); break;
+            case 8: _ = ChooseLanguage(); break;
             case 7:
-                _ = Dialogs.Info(this, "O programie",
-                    $"Paker {AndroidUpdater.Current}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{AndroidUpdater.Repo}\n\n" +
-                    "Rozpakowuje: ZIP, RAR (także RAR5 i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST.\n" +
-                    "Pakuje: ZIP (z hasłem AES-256), 7z, TAR.GZ.\n\nKorzysta z biblioteki SharpCompress (MIT).");
+                _ = Dialogs.Info(this, L.T("O programie"),
+                    L.F("Paker {0}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{1}\n\n", AndroidUpdater.Current, AndroidUpdater.Repo) +
+                    L.T("Rozpakowuje: ZIP, RAR (także RAR5 i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST.\n") +
+                    L.T("Pakuje: ZIP (z hasłem AES-256), 7z, TAR.GZ.\n\nKorzysta z biblioteki SharpCompress (MIT)."));
                 break;
             default: return base.OnOptionsItemSelected(item);
         }
@@ -227,6 +230,17 @@ public class MainActivity : Activity
     }
 #pragma warning restore CS0672, CA1422
 
+    private async Task ChooseLanguage()
+    {
+        var names = new[] { L.T("Automatycznie (język systemu)") }.Concat(L.Languages.Select(l => l.Name)).ToArray();
+        var c = await Dialogs.Choose(this, L.Language == "en" ? "Language" : L.T("Język") + " / Language", names);
+        if (c < 0) return;
+        var code = c == 0 ? "auto" : L.Languages[c - 1].Code;
+        GetSharedPreferences("paker", FileCreationMode.Private)!.Edit()!.PutString("lang", code)!.Apply();
+        L.Init(code);
+        Recreate();
+    }
+
     // ───────────────────────── wyniki innych ekranów ─────────────────────────
 
     private Task<Intent?> StartForResult(Intent i)
@@ -235,7 +249,7 @@ public class MainActivity : Activity
         var tcs = new TaskCompletionSource<Intent?>();
         _pending[code] = tcs;
         try { StartActivityForResult(i, code); }
-        catch (ActivityNotFoundException) { _pending.Remove(code); tcs.TrySetResult(null); Toast.MakeText(this, "Brak aplikacji do wyboru plików.", ToastLength.Long)?.Show(); }
+        catch (ActivityNotFoundException) { _pending.Remove(code); tcs.TrySetResult(null); Toast.MakeText(this, L.T("Brak aplikacji do wyboru plików."), ToastLength.Long)?.Show(); }
         return tcs.Task;
     }
 
@@ -297,8 +311,8 @@ public class MainActivity : Activity
                 _pw = np;
                 continue;
             }
-            catch (PakerException e) { busy.Dispose(); await Dialogs.Info(this, "Błąd", e.Message); return (false, default); }
-            catch (Exception e) { busy.Dispose(); await Dialogs.Info(this, "Błąd", e.Message); return (false, default); }
+            catch (PakerException e) { busy.Dispose(); await Dialogs.Info(this, L.T("Błąd"), e.Message); return (false, default); }
+            catch (Exception e) { busy.Dispose(); await Dialogs.Info(this, L.T("Błąd"), e.Message); return (false, default); }
             finally { busy.Dispose(); }
         }
     }
@@ -321,7 +335,7 @@ public class MainActivity : Activity
         Storage.TryDelete(dir);
         _pw = null;
         _arcName = name;
-        var (ok, path) = await Run("Wczytywanie archiwum", (_, busy, ct) =>
+        var (ok, path) = await Run(L.T("Wczytywanie archiwum"), (_, busy, ct) =>
             Storage.CopyToCache(this, uri, dir, n => busy.Set(-1, $"{Ui.Size(n)}"), ct), usePassword: false, indeterminate: true);
         if (!ok || path == null) return;
         await OpenArchiveFile(path, name);
@@ -330,7 +344,7 @@ public class MainActivity : Activity
     private async Task OpenArchiveFile(string path, string name)
     {
         _arcName = name;
-        var (ok, contents) = await Run("Otwieranie", (pw, busy, ct) => ArchiveService.List(path, pw), indeterminate: true);
+        var (ok, contents) = await Run(L.T("Otwieranie"), (pw, busy, ct) => ArchiveService.List(path, pw), indeterminate: true);
         if (!ok || contents == null) return;
         _arc = contents;
         _arcPath = path;
@@ -391,11 +405,11 @@ public class MainActivity : Activity
     private void UpdateButtons()
     {
         _extractSel.Visibility = _selected.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
-        _extractSel.Text = $"Wypakuj zaznaczone ({_selected.Count})";
+        _extractSel.Text = L.F("Wypakuj zaznaczone ({0})", _selected.Count);
         if (ActionBar != null && _arc != null)
         {
             var files = _arc.Items.Count(i => !i.IsDirectory);
-            ActionBar.Subtitle = $"{_arc.FormatName} • {files} plików • {Ui.Size(_arc.TotalSize)}" + (_arc.IsEncrypted ? " • 🔒" : "");
+            ActionBar.Subtitle = L.F("{0} • {1} plików • {2}", _arc.FormatName, files, Ui.Size(_arc.TotalSize)) + (_arc.IsEncrypted ? " • 🔒" : "");
         }
     }
 
@@ -412,12 +426,12 @@ public class MainActivity : Activity
     {
         var dir = System.IO.Path.Combine(CacheRoot, "view", Guid.NewGuid().ToString("N")[..8]);
         var arc = _arcPath!;
-        var (ok, _) = await Run("Otwieranie pliku", (pw, busy, ct) =>
+        var (ok, _) = await Run(L.T("Otwieranie pliku"), (pw, busy, ct) =>
             ArchiveService.Extract(arc, dir, new ExtractOptions { Password = pw, OnlyPaths = new[] { item.Path }, KeepFolders = false }, busy.Progress, ct));
         if (!ok) return;
         var file = System.IO.Path.Combine(dir, item.Name);
         if (!File.Exists(file)) file = Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).FirstOrDefault() ?? file;
-        if (ArchiveService.LooksLikeArchive(file) && await Dialogs.Confirm(this, "Archiwum w archiwum", $"„{item.Name}” to archiwum. Otworzyć je w Pakerze?", "Otwórz", "Nie"))
+        if (ArchiveService.LooksLikeArchive(file) && await Dialogs.Confirm(this, L.T("Archiwum w archiwum"), L.F("„{0}” to archiwum. Otworzyć je w Pakerze?", item.Name), L.T("Otwórz"), L.T("Nie")))
         {
             await OpenArchiveFile(file, item.Name);
             return;
@@ -427,16 +441,16 @@ public class MainActivity : Activity
             var i = new Intent(Intent.ActionView);
             i.SetDataAndType(Storage.ProviderUri(this, file), Storage.MimeOf(item.Name));
             i.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.NewTask);
-            StartActivity(Intent.CreateChooser(i, "Otwórz za pomocą"));
+            StartActivity(Intent.CreateChooser(i, L.T("Otwórz za pomocą")));
         }
-        catch (Exception e) { await Dialogs.Info(this, "Nie można otworzyć", "Brak aplikacji do otwarcia tego pliku.\n\n" + e.Message); }
+        catch (Exception e) { await Dialogs.Info(this, L.T("Nie można otworzyć"), L.T("Brak aplikacji do otwarcia tego pliku.\n\n") + e.Message); }
     }
 
     // ───────────────────────── wypakowywanie ─────────────────────────
 
     private async Task<(bool ok, AUri? tree)> AskDestination(string baseName)
     {
-        var c = await Dialogs.Choose(this, "Gdzie wypakować?", new[] { $"Pobrane / Paker / {baseName}", "Wybierz inny folder…" });
+        var c = await Dialogs.Choose(this, L.T("Gdzie wypakować?"), new[] { L.F("Pobrane / Paker / {0}", baseName), L.T("Wybierz inny folder…") });
         if (c < 0) return (false, null);
         if (c == 1)
         {
@@ -447,7 +461,7 @@ public class MainActivity : Activity
             CheckSelfPermission(Android.Manifest.Permission.WriteExternalStorage) != Permission.Granted)
         {
             RequestPermissions(new[] { Android.Manifest.Permission.WriteExternalStorage }, 1);
-            await Dialogs.Info(this, "Uprawnienia", "Zezwól Pakerowi na zapis plików i spróbuj ponownie.");
+            await Dialogs.Info(this, L.T("Uprawnienia"), L.T("Zezwól Pakerowi na zapis plików i spróbuj ponownie."));
             return (false, null);
         }
         return (true, null);
@@ -465,17 +479,17 @@ public class MainActivity : Activity
         var arc = _arcPath;
         try
         {
-            var (ok, count) = await Run("Wypakowywanie", (pw, busy, ct) =>
+            var (ok, count) = await Run(L.T("Wypakowywanie"), (pw, busy, ct) =>
             {
                 ArchiveService.Extract(arc, outDir, new ExtractOptions { Password = pw, OnlyPaths = only, StripPrefix = strip }, busy.Progress, ct);
-                var p = new Progress<string>(f => busy.Set(-1, "Zapisywanie: " + f));
+                var p = new Progress<string>(f => busy.Set(-1, L.T("Zapisywanie: ") + f));
                 return tree == null
                     ? Storage.SaveToDownloads(this, outDir, baseName, p, ct)
                     : Storage.SaveToTree(this, tree, outDir, baseName, p, ct);
             });
             if (!ok) return;
-            await Dialogs.Info(this, "Gotowe",
-                $"Wypakowano plików: {count}\n\n" + (tree == null ? $"Folder: Pobrane / Paker / {baseName}" : $"Folder: {baseName} w wybranym miejscu"));
+            await Dialogs.Info(this, L.T("Gotowe"),
+                L.F("Wypakowano plików: {0}\n\n", count) + (tree == null ? L.F("Folder: Pobrane / Paker / {0}", baseName) : L.F("Folder: {0} w wybranym miejscu", baseName)));
             _selected.Clear();
             _adapter.NotifyDataSetChanged();
             UpdateButtons();
@@ -487,16 +501,14 @@ public class MainActivity : Activity
     {
         if (_arcPath == null) return;
         var arc = _arcPath;
-        var (ok, res) = await Run("Testowanie", (pw, busy, ct) =>
+        var (ok, res) = await Run(L.T("Testowanie"), (pw, busy, ct) =>
         {
-            var r = ArchiveService.Test(arc, pw, busy.Progress, ct);
-            if (r.errors.Count > 0 && r.errors.All(e => e.Contains("hasło", StringComparison.OrdinalIgnoreCase))) throw new WrongPasswordException();
-            return r;
+            return ArchiveService.Test(arc, pw, busy.Progress, ct);
         });
         if (!ok) return;
-        await Dialogs.Info(this, res.errors.Count == 0 ? "Archiwum jest poprawne" : "Wykryto błędy",
-            res.errors.Count == 0 ? $"Sprawdzono plików: {res.ok}. Nie wykryto błędów." :
-                $"Błędów: {res.errors.Count}, poprawnych plików: {res.ok}\n\n" + string.Join("\n", res.errors.Take(10)));
+        await Dialogs.Info(this, res.errors.Count == 0 ? L.T("Archiwum jest poprawne") : L.T("Wykryto błędy"),
+            res.errors.Count == 0 ? L.F("Sprawdzono plików: {0}. Nie wykryto błędów.", res.ok) :
+                L.F("Błędów: {0}, poprawnych plików: {1}\n\n", res.errors.Count, res.ok) + string.Join("\n", res.errors.Take(10)));
     }
 
     private async Task ShowInfo()
@@ -504,9 +516,9 @@ public class MainActivity : Activity
         if (_arc == null) return;
         var a = _arc;
         await Dialogs.Info(this, _arcName,
-            $"Format: {a.FormatName}\nPlików: {a.Items.Count(i => !i.IsDirectory)}, folderów: {a.Items.Count(i => i.IsDirectory)}\n" +
-            $"Po rozpakowaniu: {Ui.Size(a.TotalSize)}\n" + (a.TotalPacked > 0 ? $"Spakowane: {Ui.Size(a.TotalPacked)}\n" : "") +
-            $"Szyfrowanie: {(a.IsEncrypted ? "tak" : "nie")}\nArchiwum ciągłe: {(a.IsSolid ? "tak" : "nie")}");
+            L.F("Format: {0}\nPlików: {1}, folderów: {2}\n", a.FormatName, a.Items.Count(i => !i.IsDirectory), a.Items.Count(i => i.IsDirectory)) +
+            L.F("Po rozpakowaniu: {0}\n", Ui.Size(a.TotalSize)) + (a.TotalPacked > 0 ? L.F("Spakowane: {0}\n", Ui.Size(a.TotalPacked)) : "") +
+            L.F("Szyfrowanie: {0}\nArchiwum ciągłe: {1}", (a.IsEncrypted ? L.T("tak") : L.T("nie")), (a.IsSolid ? L.T("tak") : L.T("nie"))));
     }
 
     // ───────────────────────── pakowanie ─────────────────────────
@@ -532,7 +544,7 @@ public class MainActivity : Activity
         if (r?.Data == null) return;
         var tree = r.Data;
         var dir = System.IO.Path.Combine(CacheRoot, "pack", Guid.NewGuid().ToString("N")[..8]);
-        var (ok, folder) = await Run("Wczytywanie folderu", (_, busy, ct) => Storage.CopyTreeToCache(this, tree, dir, ct), usePassword: false, indeterminate: true);
+        var (ok, folder) = await Run(L.T("Wczytywanie folderu"), (_, busy, ct) => Storage.CopyTreeToCache(this, tree, dir, ct), usePassword: false, indeterminate: true);
         if (!ok || folder == null) { Storage.TryDelete(dir); return; }
         await PackLocal(new List<string> { folder }, System.IO.Path.GetFileName(folder), dir);
     }
@@ -540,14 +552,14 @@ public class MainActivity : Activity
     private async Task PackUris(List<AUri> uris)
     {
         var dir = System.IO.Path.Combine(CacheRoot, "pack", Guid.NewGuid().ToString("N")[..8]);
-        var (ok, files) = await Run("Wczytywanie plików", (_, busy, ct) =>
+        var (ok, files) = await Run(L.T("Wczytywanie plików"), (_, busy, ct) =>
         {
             var l = new List<string>();
             foreach (var u in uris) { ct.ThrowIfCancellationRequested(); busy.Set(l.Count * 100 / uris.Count, Storage.DisplayName(this, u)); l.Add(Storage.CopyToCache(this, u, dir, null, ct)); }
             return l;
         }, usePassword: false);
         if (!ok || files == null) { Storage.TryDelete(dir); return; }
-        var suggested = files.Count == 1 ? System.IO.Path.GetFileNameWithoutExtension(files[0]) : "Archiwum";
+        var suggested = files.Count == 1 ? System.IO.Path.GetFileNameWithoutExtension(files[0]) : L.T("Archiwum");
         await PackLocal(files, suggested, dir);
     }
 
@@ -561,23 +573,23 @@ public class MainActivity : Activity
             var outDir = System.IO.Path.Combine(CacheRoot, "created");
             Storage.TryDelete(outDir);
             var dest = System.IO.Path.Combine(outDir, opt.Name + OutputFormats.Extension(opt.Format));
-            var (ok, saved) = await Run("Pakowanie", (_, busy, ct) =>
+            var (ok, saved) = await Run(L.T("Pakowanie"), (_, busy, ct) =>
             {
                 ArchiveService.Create(dest, sources, new CreateOptions { Format = opt.Format, Level = opt.Level, Password = opt.Password }, busy.Progress, ct);
-                busy.Set(-1, "Zapisywanie w Pobranych…");
+                busy.Set(-1, L.T("Zapisywanie w Pobranych…"));
                 return Storage.SaveToDownloads(this, dest, "", null, ct);
             }, usePassword: false);
             if (!ok) return;
             var size = new FileInfo(dest).Length;
-            var choice = await Dialogs.Choose(this, $"Gotowe: {System.IO.Path.GetFileName(dest)} ({Ui.Size(size)})",
-                new[] { "📤  Udostępnij (wyślij)", "📦  Otwórz w Pakerze", "✔  OK – zapisano w Pobrane / Paker" });
+            var choice = await Dialogs.Choose(this, L.F("Gotowe: {0} ({1})", System.IO.Path.GetFileName(dest), Ui.Size(size)),
+                new[] { L.T("📤  Udostępnij (wyślij)"), L.T("📦  Otwórz w Pakerze"), L.T("✔  OK – zapisano w Pobrane / Paker") });
             if (choice == 0)
             {
                 var s = new Intent(Intent.ActionSend);
                 s.SetType(Storage.MimeOf(dest));
                 s.PutExtra(Intent.ExtraStream, Storage.ProviderUri(this, dest));
                 s.AddFlags(ActivityFlags.GrantReadUriPermission);
-                StartActivity(Intent.CreateChooser(s, "Wyślij archiwum"));
+                StartActivity(Intent.CreateChooser(s, L.T("Wyślij archiwum")));
             }
             else if (choice == 1)
             {
@@ -621,14 +633,14 @@ internal sealed class ItemsAdapter(MainActivity a) : BaseAdapter
         {
             icon.SetImageResource(Resource.Drawable.ic_up);
             name.Text = "..";
-            info.Text = "Wyżej";
+            info.Text = L.T("Wyżej");
             check.Visibility = ViewStates.Invisible;
             return row;
         }
         icon.SetImageResource(item.IsDirectory ? Resource.Drawable.ic_folder :
             ArchiveService.LooksLikeArchive(item.Name) ? Resource.Drawable.ic_archive : Resource.Drawable.ic_file);
         name.Text = item.Name + (item.IsEncrypted ? "  🔒" : "");
-        info.Text = item.IsDirectory ? "Folder" : Ui.Size(item.Size) + (item.Modified is { } m ? "  •  " + m.ToString("yyyy-MM-dd HH:mm") : "");
+        info.Text = item.IsDirectory ? L.T("Folder") : Ui.Size(item.Size) + (item.Modified is { } m ? "  •  " + m.ToString("yyyy-MM-dd HH:mm") : "");
         check.Visibility = ViewStates.Visible;
         check.Checked = a.IsSelected(item);
         check.SetOnCheckedChangeListener(new CheckListener(on => a.ToggleSelected(item, on)));
