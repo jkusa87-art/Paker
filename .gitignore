@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+portable/
+dist/
+dist-*/
+*.user
+.vs/
+installer/*.exe
+PakerTests/
+*.zip
