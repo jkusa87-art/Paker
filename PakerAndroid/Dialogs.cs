@@ -149,6 +149,9 @@ internal static class Dialogs
 }
 
 /// <summary>Okno postępu z przyciskiem Anuluj.</summary>
+/// <summary>Jak zmieniają się mięśnie Pakera w trakcie operacji.</summary>
+internal enum LiftMode { Steady, Grow, Shrink }
+
 internal sealed class Busy : IDisposable
 {
     private readonly Activity _a;
@@ -158,7 +161,7 @@ internal sealed class Busy : IDisposable
     private long _lastUpdate;
     public CancellationTokenSource Cts { get; } = new();
 
-    public Busy(Activity a, string title, bool indeterminate = false)
+    public Busy(Activity a, string title, bool indeterminate = false, LiftMode lift = LiftMode.Steady)
     {
         _a = a;
         var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
@@ -169,11 +172,13 @@ internal sealed class Busy : IDisposable
         _text.SetSingleLine(true);
         _text.Ellipsize = TextUtils.TruncateAt.Middle;
         _text.SetTextColor(Color.Gray);
-        // animowany Paker podnoszący sztangę
-        var lifter = new ImageView(a);
-        lifter.SetImageResource(Resource.Drawable.lift_anim);
-        int sz = Dialogs.Dp(a, 112);
-        box.AddView(lifter, new LinearLayout.LayoutParams(sz, sz) { Gravity = GravityFlags.CenterHorizontal });
+        // animowany Paker podnoszący sztangę – mięśnie zależą od postępu
+        _lift = lift;
+        _level = lift switch { LiftMode.Grow => 0, LiftMode.Shrink => Levels - 1, _ => 3 };
+        _lifter = new ImageView(a);
+        _lifter.SetScaleType(ImageView.ScaleType.Matrix!);
+        _liftPx = Dialogs.Dp(a, 112);
+        box.AddView(_lifter, new LinearLayout.LayoutParams(_liftPx, _liftPx) { Gravity = GravityFlags.CenterHorizontal });
         box.AddView(_bar);
         box.AddView(_text);
         _dlg = new AlertDialog.Builder(a)
@@ -183,7 +188,69 @@ internal sealed class Busy : IDisposable
             .SetNegativeButton(L.T("Anuluj"), (_, _) => Cts.Cancel())!
             .Create()!;
         _dlg.Show();
-        (lifter.Drawable as Android.Graphics.Drawables.AnimationDrawable)?.Start();
+        _frames = LoadFrames(a);
+        if (_frames.Length > 0) { ShowFrame(); _handler.PostDelayed(Tick, 70); }
+    }
+
+    // ── animacja ──
+    private const int Levels = 6;
+    private static Bitmap[]? _cache;
+    private readonly ImageView _lifter;
+    private readonly int _liftPx;
+    private readonly LiftMode _lift;
+    private readonly Bitmap[] _frames = Array.Empty<Bitmap>();
+    private readonly Android.OS.Handler _handler = new(Android.OS.Looper.MainLooper!);
+    private int _frame, _level;
+    private bool _stopped;
+
+    /// <summary>Każda klatka to pionowy pasek 6 poziomów mięśni (od chudego do napakowanego).</summary>
+    private static Bitmap[] LoadFrames(Activity a)
+    {
+        if (_cache != null) return _cache;
+        try
+        {
+            var list = new List<Bitmap>();
+            var opts = new BitmapFactory.Options { InScaled = false };
+            for (int i = 0; ; i++)
+            {
+                int id = a.Resources!.GetIdentifier($"lift_{i:00}", "drawable", a.PackageName);
+                if (id == 0) break;
+                var b = BitmapFactory.DecodeResource(a.Resources, id, opts);
+                if (b == null) break;
+                list.Add(b);
+            }
+            return _cache = list.ToArray();
+        }
+        catch { return Array.Empty<Bitmap>(); }
+    }
+
+    private void ShowFrame()
+    {
+        var b = _frames[_frame];
+        if (_lifter.Drawable is not Android.Graphics.Drawables.BitmapDrawable bd || bd.Bitmap != b) _lifter.SetImageBitmap(b);
+        float scale = (float)_liftPx / b.Width;
+        var m = new Matrix();
+        m.SetScale(scale, scale);
+        m.PostTranslate(0, -_level * b.Width * scale);
+        _lifter.ImageMatrix = m;
+    }
+
+    private void Tick()
+    {
+        if (_stopped) return;
+        _frame = (_frame + 1) % _frames.Length;
+        ShowFrame();
+        // przytrzymanie sztangi nad głową i krótki oddech na dole
+        _handler.PostDelayed(Tick, _frame is >= 8 and <= 10 ? 160 : _frame == 0 ? 260 : 70);
+    }
+
+    private void SetMuscles(int percent)
+    {
+        if (_frames.Length == 0 || _lift == LiftMode.Steady || percent < 0) return;
+        var x = Math.Clamp(percent, 0, 100) / 100.0;
+        if (_lift == LiftMode.Shrink) x = 1 - x;
+        var lvl = (int)Math.Round(x * (Levels - 1));
+        if (lvl != _level) { _level = lvl; ShowFrame(); }
     }
 
     public IProgress<ProgressInfo> Progress => new Reporter(this);
@@ -201,14 +268,15 @@ internal sealed class Busy : IDisposable
         _lastUpdate = now;
         _a.RunOnUiThread(() =>
         {
-            if (percent >= 0) { _bar.Indeterminate = false; _bar.Progress = percent; }
+            if (percent >= 0) { _bar.Indeterminate = false; _bar.Progress = percent; SetMuscles(percent); }
             _text.Text = text;
         });
     }
 
     public void Dispose()
     {
-        try { _a.RunOnUiThread(() => { try { _dlg.Dismiss(); } catch { } }); } catch { }
+        _stopped = true;
+        try { _a.RunOnUiThread(() => { try { _handler.RemoveCallbacksAndMessages(null); _dlg.Dismiss(); } catch { } }); } catch { }
         Cts.Dispose();
     }
 }
