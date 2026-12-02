@@ -1,0 +1,208 @@
+using Android.App;
+using Android.Content;
+using Android.Graphics;
+using Android.Text;
+using Android.Views;
+using Android.Widget;
+using Paker.Core;
+
+namespace Paker.Droid;
+
+/// <summary>Okna dialogowe zwracające wynik przez async/await.</summary>
+internal static class Dialogs
+{
+    public static int Dp(Context ctx, float dp) => (int)(dp * ctx.Resources!.DisplayMetrics!.Density + 0.5f);
+
+    public static Task Info(Activity a, string title, string message)
+    {
+        var tcs = new TaskCompletionSource();
+        new AlertDialog.Builder(a)
+            .SetTitle(title)!
+            .SetMessage(message)!
+            .SetPositiveButton("OK", (_, _) => { })!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult()))!
+            .Show();
+        return tcs.Task;
+    }
+
+    public static Task<bool> Confirm(Activity a, string title, string message, string yes = "Tak", string no = "Anuluj")
+    {
+        var tcs = new TaskCompletionSource<bool>();
+        new AlertDialog.Builder(a)
+            .SetTitle(title)!
+            .SetMessage(message)!
+            .SetPositiveButton(yes, (_, _) => tcs.TrySetResult(true))!
+            .SetNegativeButton(no, (_, _) => tcs.TrySetResult(false))!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(false)))!
+            .Show();
+        return tcs.Task;
+    }
+
+    /// <summary>Wybór jednej z opcji (lista). Zwraca indeks albo -1.</summary>
+    public static Task<int> Choose(Activity a, string title, string[] options)
+    {
+        var tcs = new TaskCompletionSource<int>();
+        new AlertDialog.Builder(a)
+            .SetTitle(title)!
+            .SetItems(options, (_, e) => tcs.TrySetResult(e.Which))!
+            .SetNegativeButton("Anuluj", (_, _) => tcs.TrySetResult(-1))!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(-1)))!
+            .Show();
+        return tcs.Task;
+    }
+
+    public static Task<string?> Password(Activity a, string archiveName, bool wrong)
+    {
+        var tcs = new TaskCompletionSource<string?>();
+        var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
+        int p = Dp(a, 20);
+        box.SetPadding(p, Dp(a, 8), p, 0);
+        var edit = new EditText(a) { Hint = "Hasło" };
+        edit.InputType = InputTypes.ClassText | InputTypes.TextVariationPassword;
+        var show = new CheckBox(a) { Text = "Pokaż hasło" };
+        show.CheckedChange += (_, e) =>
+            edit.InputType = InputTypes.ClassText | (e.IsChecked ? InputTypes.TextVariationVisiblePassword : InputTypes.TextVariationPassword);
+        box.AddView(edit);
+        box.AddView(show);
+        var dlg = new AlertDialog.Builder(a)
+            .SetTitle(wrong ? "Nieprawidłowe hasło" : "Archiwum z hasłem")!
+            .SetMessage((wrong ? "Hasło się nie zgadza. Spróbuj ponownie.\n\n" : "") + $"Podaj hasło do „{archiveName}”:")!
+            .SetView(box)!
+            .SetPositiveButton("OK", (_, _) => tcs.TrySetResult(string.IsNullOrEmpty(edit.Text) ? null : edit.Text))!
+            .SetNegativeButton("Anuluj", (_, _) => tcs.TrySetResult(null))!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
+            .Create()!;
+        dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        dlg.Show();
+        edit.RequestFocus();
+        return tcs.Task;
+    }
+
+    public sealed record PackOptions(string Name, OutputFormat Format, int Level, string? Password);
+
+    /// <summary>Okno „Spakuj”: nazwa, format, poziom, hasło.</summary>
+    public static Task<PackOptions?> Pack(Activity a, string suggestedName, int count)
+    {
+        var tcs = new TaskCompletionSource<PackOptions?>();
+        var formats = new[] { OutputFormat.Zip, OutputFormat.SevenZip, OutputFormat.TarGz };
+        var levels = new[] { ("Szybka", 3), ("Normalna", 5), ("Maksymalna", 9), ("Bez kompresji", 0) };
+
+        var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
+        int p = Dp(a, 20);
+        box.SetPadding(p, Dp(a, 4), p, 0);
+        TextView Label(string t) { var l = new TextView(a) { Text = t }; l.SetPadding(0, Dp(a, 12), 0, 0); l.SetTextColor(Color.Gray); return l; }
+
+        box.AddView(Label($"Pakujesz: {count} {(count == 1 ? "element" : "elementy/elementów")}"));
+        box.AddView(Label("Nazwa archiwum"));
+        var name = new EditText(a) { Text = suggestedName };
+        name.SetSingleLine(true);
+        box.AddView(name);
+
+        box.AddView(Label("Format"));
+        var fmt = new Spinner(a);
+        fmt.Adapter = new ArrayAdapter<string>(a, Android.Resource.Layout.SimpleSpinnerDropDownItem,
+            new[] { "ZIP (otworzy każdy telefon i komputer)", "7z (mniejszy plik)", "TAR.GZ" });
+        box.AddView(fmt);
+
+        box.AddView(Label("Kompresja"));
+        var lvl = new Spinner(a);
+        lvl.Adapter = new ArrayAdapter<string>(a, Android.Resource.Layout.SimpleSpinnerDropDownItem, levels.Select(l => l.Item1).ToArray());
+        box.AddView(lvl);
+
+        var passLabel = Label("Hasło (opcjonalnie, tylko ZIP – szyfrowanie AES-256)");
+        box.AddView(passLabel);
+        var pass = new EditText(a) { Hint = "bez hasła" };
+        pass.InputType = InputTypes.ClassText | InputTypes.TextVariationPassword;
+        box.AddView(pass);
+        var show = new CheckBox(a) { Text = "Pokaż hasło" };
+        show.CheckedChange += (_, e) => pass.InputType = InputTypes.ClassText | (e.IsChecked ? InputTypes.TextVariationVisiblePassword : InputTypes.TextVariationPassword);
+        box.AddView(show);
+        fmt.ItemSelected += (_, e) =>
+        {
+            bool zip = e.Position == 0;
+            pass.Enabled = show.Enabled = zip;
+            passLabel.Text = zip ? "Hasło (opcjonalnie, szyfrowanie AES-256)" : "Hasło – dostępne tylko dla ZIP";
+        };
+
+        var scroll = new ScrollView(a);
+        scroll.AddView(box);
+        new AlertDialog.Builder(a)
+            .SetTitle("Spakuj")!
+            .SetView(scroll)!
+            .SetPositiveButton("Pakuj", (_, _) =>
+            {
+                var n = Storage.SafeName(string.IsNullOrWhiteSpace(name.Text) ? "Archiwum" : name.Text!.Trim());
+                var f = formats[Math.Max(0, fmt.SelectedItemPosition)];
+                var pw = f == OutputFormat.Zip && !string.IsNullOrEmpty(pass.Text) ? pass.Text : null;
+                tcs.TrySetResult(new PackOptions(n, f, levels[Math.Max(0, lvl.SelectedItemPosition)].Item2, pw));
+            })!
+            .SetNegativeButton("Anuluj", (_, _) => tcs.TrySetResult(null))!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
+            .Show();
+        return tcs.Task;
+    }
+
+    private sealed class DismissListener(Action a) : Java.Lang.Object, IDialogInterfaceOnDismissListener
+    {
+        public void OnDismiss(IDialogInterface? dialog) => a();
+    }
+}
+
+/// <summary>Okno postępu z przyciskiem Anuluj.</summary>
+internal sealed class Busy : IDisposable
+{
+    private readonly Activity _a;
+    private readonly AlertDialog _dlg;
+    private readonly ProgressBar _bar;
+    private readonly TextView _text;
+    private long _lastUpdate;
+    public CancellationTokenSource Cts { get; } = new();
+
+    public Busy(Activity a, string title, bool indeterminate = false)
+    {
+        _a = a;
+        var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
+        int p = Dialogs.Dp(a, 20);
+        box.SetPadding(p, Dialogs.Dp(a, 8), p, 0);
+        _bar = new ProgressBar(a, null, Android.Resource.Attribute.ProgressBarStyleHorizontal) { Indeterminate = indeterminate, Max = 100 };
+        _text = new TextView(a) { Text = "" };
+        _text.SetSingleLine(true);
+        _text.Ellipsize = TextUtils.TruncateAt.Middle;
+        _text.SetTextColor(Color.Gray);
+        box.AddView(_bar);
+        box.AddView(_text);
+        _dlg = new AlertDialog.Builder(a)
+            .SetTitle(title)!
+            .SetView(box)!
+            .SetCancelable(false)!
+            .SetNegativeButton("Anuluj", (_, _) => Cts.Cancel())!
+            .Create()!;
+        _dlg.Show();
+    }
+
+    public IProgress<ProgressInfo> Progress => new Reporter(this);
+
+    private sealed class Reporter(Busy b) : IProgress<ProgressInfo>
+    {
+        public void Report(ProgressInfo v) => b.Set(v.Percent, $"{v.CurrentFile}  •  {v.FilesDone}/{v.FilesTotal}");
+    }
+
+    /// <summary>Wywoływane z dowolnego wątku.</summary>
+    public void Set(int percent, string text)
+    {
+        var now = Environment.TickCount64;
+        if (now - _lastUpdate < 120 && percent < 100) return;
+        _lastUpdate = now;
+        _a.RunOnUiThread(() =>
+        {
+            if (percent >= 0) { _bar.Indeterminate = false; _bar.Progress = percent; }
+            _text.Text = text;
+        });
+    }
+
+    public void Dispose()
+    {
+        try { _a.RunOnUiThread(() => { try { _dlg.Dismiss(); } catch { } }); } catch { }
+        Cts.Dispose();
+    }
+}
