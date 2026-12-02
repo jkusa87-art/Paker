@@ -39,6 +39,17 @@ Windows 11 chowa polecenia programów pod „Pokaż więcej opcji”. Instalator
 
 Wersja przenośna (bez instalacji): `Paker.exe` z paczki `Paker-…-przenosny.zip`.
 
+## Android
+
+Plik `Paker-…apk` z [najnowszego wydania](https://github.com/jkusa87-art/Paker/releases/latest) – Android 8 lub nowszy.
+
+- Otwieranie archiwów prosto z menedżera plików, przeglądarki i załączników (ZIP, RAR, RAR5, 7z, TAR, GZ… także z hasłem)
+- Przeglądanie jak folderu, podgląd plików, wypakowanie wszystkiego lub zaznaczonych do **Pobrane/Paker** albo wybranego folderu
+- Pakowanie plików i folderów do ZIP (z hasłem AES-256), 7z, TAR.GZ – także przez **Udostępnij → Spakuj w Pakerze**
+- Powiadomienie o nowej wersji i aktualizacja z poziomu aplikacji
+
+Źródła: `PakerAndroid` (.NET for Android, ten sam silnik `PakerCore` co wersja na Windows).
+
 ## Aktualizacje
 
 Paker raz na dobę sprawdza, czy na GitHubie jest nowsze wydanie, i proponuje aktualizację (pobiera instalator,
