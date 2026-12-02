@@ -38,9 +38,10 @@ jobs:
 
       - name: Wersja przenośna (ZIP)
         run: |
-          New-Item -ItemType Directory -Force Paker | Out-Null
-          Copy-Item portable\Paker.exe, README.md, LICENSE.txt, THIRD-PARTY-NOTICES.txt Paker\
-          Compress-Archive -Path Paker -DestinationPath Paker-${{ env.VERSION }}-przenosny.zip
+          # osobny katalog – „Paker\" to folder ze źródłami programu!
+          New-Item -ItemType Directory -Force dist\Paker | Out-Null
+          Copy-Item portable\Paker.exe, README.md, LICENSE.txt, THIRD-PARTY-NOTICES.txt dist\Paker\
+          Compress-Archive -Path dist\Paker -DestinationPath Paker-${{ env.VERSION }}-przenosny.zip
 
       - name: Publikacja wydania
         uses: softprops/action-gh-release@v2
