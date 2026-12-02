@@ -1,3 +1,4 @@
+using System.Text;
 using Paker.Core;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -162,6 +163,10 @@ internal static class ShellIntegration
                     if (!string.IsNullOrEmpty(current) && !current.StartsWith("Paker.")) backup.SetValue(f.Ext, current);
                     ek.SetValue("", f.ProgId);
                 }
+                // Jak Bandizip/7-Zip: wcześniejszy ręczny wybór użytkownika („UserChoice”) ma pierwszeństwo przed
+                // ustawieniem programu, więc go usuwamy – Windows wróci wtedy do domyślnego programu typu pliku, czyli Pakera.
+                // Robimy to tylko, gdy użytkownik sam zaznaczył „Otwieraj archiwa w Pakerze”.
+                if (want) ClearUserChoice(f.Ext, f.ProgId);
                 else if (!want && current != null && current.StartsWith("Paker."))
                     RestoreDefault(ek, backup, f.Ext);
             }
@@ -175,6 +180,44 @@ internal static class ShellIntegration
         SetWin11ClassicMenu(s.Win11ClassicMenu);
 
         NotifyShell();
+    }
+
+    /// <summary>Usuwa zapamiętany wybór „Zawsze otwieraj za pomocą…” dla rozszerzenia, jeśli wskazuje inny program.</summary>
+    private static void ClearUserChoice(string ext, string progId)
+    {
+        try
+        {
+            using var fe = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\" + ext, true);
+            if (fe == null) return;
+            foreach (var name in new[] { "UserChoice", "UserChoiceLatest" })
+            {
+                using (var uc = fe.OpenSubKey(name))
+                {
+                    if (uc == null) continue;
+                    var cur = uc.GetValue("ProgId") as string;
+                    if (string.Equals(cur, progId, StringComparison.OrdinalIgnoreCase)) continue;
+                }
+                try { fe.DeleteSubKeyTree(name, false); } catch { /* chronione przez Windows – zostaje wybór w Ustawieniach */ }
+            }
+        }
+        catch { }
+    }
+
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+    private static extern int AssocQueryString(int flags, int str, string pszAssoc, string? pszExtra, StringBuilder? pszOut, ref uint pcchOut);
+
+    /// <summary>Czy dane rozszerzenie otwiera się teraz w Pakerze (tak, jak widzi to Eksplorator).</summary>
+    public static bool IsDefaultFor(string ext)
+    {
+        try
+        {
+            uint len = 1024;
+            var sb = new StringBuilder((int)len);
+            const int ASSOCSTR_EXECUTABLE = 2;
+            if (AssocQueryString(0, ASSOCSTR_EXECUTABLE, ext, "open", sb, ref len) != 0) return false;
+            return string.Equals(Path.GetFullPath(sb.ToString()), Path.GetFullPath(ExePath), StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
     }
 
     private static void RestoreDefault(RegistryKey ek, RegistryKey backup, string ext)
@@ -372,6 +415,20 @@ internal static class ShellIntegration
     /// </summary>
     public static void ChooseDefaultFor(IWin32Window? owner, IEnumerable<string> extensions)
     {
+        // Najpierw tak, jak robią to inne archiwizatory: ustawiamy skojarzenia sami.
+        var exts = extensions.ToList();
+        var st = IntegrationSettings.Load();
+        st.Associate = true;
+        foreach (var e in exts) if (!st.Extensions.Contains(e)) st.Extensions.Add(e);
+        Apply(st);
+        var left = exts.Where(e => !IsDefaultFor(e)).ToList();
+        if (left.Count == 0)
+        {
+            MessageBox.Show(owner, L.F("Paker jest teraz programem domyślnym dla: {0}.", string.Join(", ", exts)), Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        // Gdy Windows nie pozwolił (np. zasady firmy) – instrukcja dla pozostałych rozszerzeń.
+        extensions = left;
         var list = string.Join(", ", extensions);
         var msg = IsWindows11
             ? L.T("Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n") +
