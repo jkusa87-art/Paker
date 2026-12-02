@@ -1,4 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">Paker</string>
-  <string name="pack_with_paker">Spakuj w Pakerze</string>
+  <string name="pack_with_paker">Pack with Paker</string>
 </resources>
