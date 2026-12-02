@@ -1,0 +1,52 @@
+# Buduje i publikuje nowe wydanie Pakera po wypchnięciu tagu, np.:
+#   git tag v1.3.0
+#   git push origin v1.3.0
+# Programy użytkowników same zauważą nową wersję (Pomoc → Sprawdź aktualizacje).
+name: Wydanie
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  wydanie:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Numer wersji z tagu
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Budowanie programu
+        run: |
+          dotnet publish Paker/Paker.csproj -c Release -o publish -p:PublishSingleFile=false -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
+          dotnet publish Paker/Paker.csproj -c Release -o portable -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
+
+      - name: Instalator (NSIS)
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\paker.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Wersja przenośna (ZIP)
+        run: |
+          New-Item -ItemType Directory -Force Paker | Out-Null
+          Copy-Item portable\Paker.exe, README.md, LICENSE.txt, THIRD-PARTY-NOTICES.txt Paker\
+          Compress-Archive -Path Paker -DestinationPath Paker-${{ env.VERSION }}-przenosny.zip
+
+      - name: Publikacja wydania
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Paker ${{ env.VERSION }}
+          generate_release_notes: true
+          files: |
+            installer/Paker-Setup-${{ env.VERSION }}.exe
+            Paker-${{ env.VERSION }}-przenosny.zip
