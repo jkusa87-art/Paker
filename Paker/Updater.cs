@@ -1,3 +1,4 @@
+using Paker.Core;
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -117,13 +118,13 @@ internal static class Updater
             var info = await GetLatestAsync();
             LastCheck = DateTime.UtcNow;
             if (info == null)
-                Ui.Info(owner, "Nie udało się sprawdzić aktualizacji (brak połączenia z internetem albo nie opublikowano jeszcze żadnej wersji).");
+                Ui.Info(owner, L.T("Nie udało się sprawdzić aktualizacji (brak połączenia z internetem albo nie opublikowano jeszcze żadnej wersji)."));
             else if (info.Version <= Current)
-                Ui.Info(owner, $"Masz najnowszą wersję Pakera ({Current.ToString(3)}).");
+                Ui.Info(owner, L.F("Masz najnowszą wersję Pakera ({0}).", Current.ToString(3)));
             else
                 UpdateForm.Show(owner, info, manual: true);
         }
-        catch (Exception ex) { Ui.Error(owner, "Nie udało się sprawdzić aktualizacji:\n" + ex.Message); }
+        catch (Exception ex) { Ui.Error(owner, L.T("Nie udało się sprawdzić aktualizacji:\n") + ex.Message); }
         finally { Cursor.Current = Cursors.Default; }
     }
 
@@ -153,13 +154,13 @@ internal static class Updater
             }
         }
         if (info.SetupSize > 0 && new FileInfo(file).Length != info.SetupSize)
-            throw new IOException("Pobrany plik ma nieprawidłowy rozmiar – spróbuj ponownie.");
+            throw new IOException(L.T("Pobrany plik ma nieprawidłowy rozmiar – spróbuj ponownie."));
         if (info.Sha256 != null)
         {
             using var fs = File.OpenRead(file);
             var hash = Convert.ToHexString(await SHA256.HashDataAsync(fs, ct));
             if (!hash.Equals(info.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new IOException("Suma kontrolna pobranego pliku się nie zgadza – plik mógł zostać uszkodzony.");
+                throw new IOException(L.T("Suma kontrolna pobranego pliku się nie zgadza – plik mógł zostać uszkodzony."));
         }
         return file;
     }
@@ -185,7 +186,7 @@ internal sealed class UpdateForm : Form
     private UpdateForm(ReleaseInfo info, bool manual)
     {
         _info = info;
-        Text = "Aktualizacja – " + Ui.AppName;
+        Text = L.T("Aktualizacja – ") + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -198,28 +199,28 @@ internal sealed class UpdateForm : Form
         var logo = new PictureBox { Image = Ui.AppIcon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(16, 14), Size = new Size(56, 56) };
         var title = new Label
         {
-            Text = $"Dostępna jest nowa wersja Pakera: {info.Version.ToString(3)}",
+            Text = L.F("Dostępna jest nowa wersja Pakera: {0}", info.Version.ToString(3)),
             Font = new Font("Segoe UI Semibold", 11f), Location = new Point(84, 16), Size = new Size(420, 26)
         };
-        var sub = new Label { Text = $"Masz wersję {Updater.Current.ToString(3)}. Co nowego:", Location = new Point(84, 44), Size = new Size(420, 20), ForeColor = Color.DimGray };
+        var sub = new Label { Text = L.F("Masz wersję {0}. Co nowego:", Updater.Current.ToString(3)), Location = new Point(84, 44), Size = new Size(420, 20), ForeColor = Color.DimGray };
         var notes = new TextBox
         {
             Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Location = new Point(16, 80), Size = new Size(488, 190),
             BackColor = SystemColors.Window,
-            Text = string.IsNullOrWhiteSpace(info.Notes) ? "(brak opisu zmian)" : info.Notes.Replace("\r\n", "\n").Replace("\n", "\r\n"),
+            Text = string.IsNullOrWhiteSpace(info.Notes) ? L.T("(brak opisu zmian)") : info.Notes.Replace("\r\n", "\n").Replace("\n", "\r\n"),
         };
-        var link = new LinkLabel { Text = "Strona wydania na GitHubie", Location = new Point(16, 276), AutoSize = true };
+        var link = new LinkLabel { Text = L.T("Strona wydania na GitHubie"), Location = new Point(16, 276), AutoSize = true };
         link.LinkClicked += (_, _) => { try { Process.Start(new ProcessStartInfo(info.PageUrl) { UseShellExecute = true }); } catch { } };
         _bar = new ProgressBar { Location = new Point(16, 300), Size = new Size(488, 16), Visible = false };
         _status = new Label { Location = new Point(16, 300), Size = new Size(488, 18), ForeColor = Color.DimGray };
 
         bool canInstall = info.SetupUrl != null && ShellIntegration.IsInstalled;
         if (!canInstall)
-            _status.Text = info.SetupUrl == null ? "To wydanie nie zawiera instalatora – pobierz je ze strony." : "Używasz wersji przenośnej – pobierz nową wersję ze strony.";
+            _status.Text = info.SetupUrl == null ? L.T("To wydanie nie zawiera instalatora – pobierz je ze strony.") : L.T("Używasz wersji przenośnej – pobierz nową wersję ze strony.");
 
-        _update = new Button { Text = canInstall ? "Zaktualizuj teraz" : "Otwórz stronę pobierania", Location = new Point(16, 334), Size = new Size(170, 32) };
-        _later = new Button { Text = "Później", Location = new Point(312, 334), Size = new Size(92, 32), DialogResult = DialogResult.Cancel };
-        _skip = new Button { Text = "Pomiń tę wersję", Location = new Point(194, 334), Size = new Size(112, 32), Visible = !manual };
+        _update = new Button { Text = canInstall ? L.T("Zaktualizuj teraz") : L.T("Otwórz stronę pobierania"), Location = new Point(16, 334), Size = new Size(170, 32) };
+        _later = new Button { Text = L.T("Później"), Location = new Point(312, 334), Size = new Size(92, 32), DialogResult = DialogResult.Cancel };
+        _skip = new Button { Text = L.T("Pomiń tę wersję"), Location = new Point(194, 334), Size = new Size(112, 32), Visible = !manual };
         _skip.Click += (_, _) => { Updater.Skip(_info); Close(); };
         _update.Click += async (_, _) =>
         {
@@ -231,7 +232,7 @@ internal sealed class UpdateForm : Form
             }
             await DownloadAndInstall();
         };
-        var close = new Button { Text = "Zamknij", Location = new Point(412, 334), Size = new Size(92, 32), DialogResult = DialogResult.Cancel, Visible = false };
+        var close = new Button { Text = L.T("Zamknij"), Location = new Point(412, 334), Size = new Size(92, 32), DialogResult = DialogResult.Cancel, Visible = false };
 
         Controls.AddRange(new Control[] { logo, title, sub, notes, link, _bar, _status, _update, _skip, _later });
         CancelButton = _later;
@@ -241,15 +242,15 @@ internal sealed class UpdateForm : Form
     private async Task DownloadAndInstall()
     {
         _update.Enabled = _skip.Enabled = false;
-        _later.Text = "Anuluj";
+        _later.Text = L.T("Anuluj");
         _status.Visible = false;
         _bar.Visible = true;
         _cts = new CancellationTokenSource();
-        var progress = new Progress<int>(p => { _bar.Value = Math.Clamp(p, 0, 100); Text = $"{p}% – Pobieranie aktualizacji"; });
+        var progress = new Progress<int>(p => { _bar.Value = Math.Clamp(p, 0, 100); Text = L.F("{0}% – Pobieranie aktualizacji", p); });
         try
         {
             var file = await Updater.DownloadAsync(_info, progress, _cts.Token);
-            Text = "Instalowanie aktualizacji – " + Ui.AppName;
+            Text = L.T("Instalowanie aktualizacji – ") + Ui.AppName;
             Updater.RunInstallerAndExit(file);
         }
         catch (OperationCanceledException) { Close(); }
@@ -258,9 +259,9 @@ internal sealed class UpdateForm : Form
             _bar.Visible = false;
             _status.Visible = true;
             _status.ForeColor = Color.Firebrick;
-            _status.Text = "Nie udało się pobrać aktualizacji: " + ex.Message;
+            _status.Text = L.T("Nie udało się pobrać aktualizacji: ") + ex.Message;
             _update.Enabled = true;
-            _later.Text = "Później";
+            _later.Text = L.T("Później");
         }
     }
 
