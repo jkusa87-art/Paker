@@ -1,6 +1,47 @@
-# Paker – darmowy archiwizator dla Windows i Androida
+# Paker – free WinRAR / WinZip alternative for Windows & Android
 
-![Paker](art/paker-512.png)
+**Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows i Androida.**
+
+<p align="center"><img src="art/paker-512.png" width="220" alt="Paker – free archiver, WinRAR alternative"></p>
+
+<p align="center">
+  <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
+  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
+</p>
+
+## 🇬🇧 In English
+
+**Paker** is a **free, open-source file archiver** – a no-nag, no-trial, no-ads replacement for paid tools like **WinRAR**, **WinZip**, **Bandizip Pro** or **PowerArchiver**, and a friendlier alternative to **7-Zip**.
+
+- **Extract:** ZIP, **RAR** (RAR4 & RAR5, multi-volume, password-protected), **7z**, TAR, TAR.GZ, TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, GZ, BZ2, XZ, ARJ, ZIPX
+- **Create:** ZIP (with **AES-256 password**), 7z, TAR, TAR.GZ, TAR.BZ2, GZ
+- **Windows Explorer right-click menu:** *Extract here*, *Extract to folder*, *Add to archive…*, *Compress to ZIP / 7z* – just like WinRAR
+- **Android app:** open ZIP / RAR / 7z from any app, share files to pack them
+- Double-click installer, **no admin rights** needed, portable version available
+- Built-in auto-update, **14 languages** (English, Polski, Deutsch, Français, Español, Italiano, Português, Nederlands, Čeština, Slovenčina, Українська, Русский, Türkçe, 中文)
+- **100% free – also for commercial use** (MIT license). No 40-day trial, no license nag screen.
+
+👉 **[Download the latest version](https://github.com/jkusa87-art/Paker/releases/latest)** (Windows installer `.exe`, portable `.zip`, Android `.apk`).
+
+| | Paker | WinRAR | WinZip | 7-Zip |
+|---|:-:|:-:|:-:|:-:|
+| Price | **Free** | Paid (trial) | Paid (trial) | Free |
+| Open RAR / ZIP / 7z | ✅ | ✅ | ✅ | ✅ |
+| Right-click menu | ✅ | ✅ | ✅ | ✅ |
+| AES-256 ZIP password | ✅ | ✅ | ✅ | ✅ |
+| Android app | ✅ | ✅ | ✅ | ❌ |
+| Modern UI, 14 languages | ✅ | – | – | – |
+| Open source | ✅ (MIT) | ❌ | ❌ | ✅ (LGPL) |
+
+<sub>WinRAR, WinZip, 7-Zip, Bandizip and PowerArchiver are trademarks of their respective owners. Paker is an independent project, not affiliated with them. Creating RAR archives is not supported (RAR format is proprietary) – Paker extracts RAR.</sub>
+
+---
+
+## 🇵🇱 Po polsku
+
+**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja MIT).
 
 ## 📥 Pobierz
 
