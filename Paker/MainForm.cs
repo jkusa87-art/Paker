@@ -35,53 +35,54 @@ internal sealed class MainForm : Form
 
         // ── menu ──
         var menu = new MenuStrip();
-        var mFile = new ToolStripMenuItem("&Plik");
-        mFile.DropDownItems.Add(Item("Otwórz archiwum…", Keys.Control | Keys.O, (_, _) => OpenDialog()));
-        mFile.DropDownItems.Add(Item("Spakuj pliki…", Keys.Control | Keys.N, (_, _) => PackFilesDialog()));
-        mFile.DropDownItems.Add(Item("Spakuj folder…", Keys.Control | Keys.Shift | Keys.N, (_, _) => PackFolderDialog()));
+        var mFile = new ToolStripMenuItem(L.T("&Plik"));
+        mFile.DropDownItems.Add(Item(L.T("Otwórz archiwum…"), Keys.Control | Keys.O, (_, _) => OpenDialog()));
+        mFile.DropDownItems.Add(Item(L.T("Spakuj pliki…"), Keys.Control | Keys.N, (_, _) => PackFilesDialog()));
+        mFile.DropDownItems.Add(Item(L.T("Spakuj folder…"), Keys.Control | Keys.Shift | Keys.N, (_, _) => PackFolderDialog()));
         mFile.DropDownItems.Add(new ToolStripSeparator());
-        mFile.DropDownItems.Add(Reg("close", Item("Zamknij archiwum", Keys.Control | Keys.W, (_, _) => CloseArchive())));
-        mFile.DropDownItems.Add(Reg("props", Item("Właściwości archiwum", Keys.Alt | Keys.Enter, (_, _) => ShowProperties())));
+        mFile.DropDownItems.Add(Reg("close", Item(L.T("Zamknij archiwum"), Keys.Control | Keys.W, (_, _) => CloseArchive())));
+        mFile.DropDownItems.Add(Reg("props", Item(L.T("Właściwości archiwum"), Keys.Alt | Keys.Enter, (_, _) => ShowProperties())));
         mFile.DropDownItems.Add(new ToolStripSeparator());
-        mFile.DropDownItems.Add(Item("Wyjście", Keys.Alt | Keys.F4, (_, _) => Close()));
+        mFile.DropDownItems.Add(Item(L.T("Wyjście"), Keys.Alt | Keys.F4, (_, _) => Close()));
 
-        var mCmd = new ToolStripMenuItem("P&olecenia");
-        mCmd.DropDownItems.Add(Reg("extract", Item("Wypakuj do…", Keys.Control | Keys.E, (_, _) => ExtractDialog(false))));
-        mCmd.DropDownItems.Add(Reg("extractSel", Item("Wypakuj zaznaczone do…", Keys.Control | Keys.Shift | Keys.E, (_, _) => ExtractDialog(true))));
-        mCmd.DropDownItems.Add(Reg("extractHere", Item("Wypakuj obok archiwum", Keys.None, (_, _) => ExtractNextTo())));
-        mCmd.DropDownItems.Add(Reg("test", Item("Testuj archiwum", Keys.Control | Keys.T, (_, _) => TestArchive())));
+        var mCmd = new ToolStripMenuItem(L.T("P&olecenia"));
+        mCmd.DropDownItems.Add(Reg("extract", Item(L.T("Wypakuj do…"), Keys.Control | Keys.E, (_, _) => ExtractDialog(false))));
+        mCmd.DropDownItems.Add(Reg("extractSel", Item(L.T("Wypakuj zaznaczone do…"), Keys.Control | Keys.Shift | Keys.E, (_, _) => ExtractDialog(true))));
+        mCmd.DropDownItems.Add(Reg("extractHere", Item(L.T("Wypakuj obok archiwum"), Keys.None, (_, _) => ExtractNextTo())));
+        mCmd.DropDownItems.Add(Reg("test", Item(L.T("Testuj archiwum"), Keys.Control | Keys.T, (_, _) => TestArchive())));
         mCmd.DropDownItems.Add(new ToolStripSeparator());
-        mCmd.DropDownItems.Add(Reg("add", Item("Dodaj pliki do archiwum…", Keys.Control | Keys.Shift | Keys.A, (_, _) => AddFilesDialog())));
-        mCmd.DropDownItems.Add(Reg("delete", Item("Usuń zaznaczone z archiwum", Keys.None, (_, _) => DeleteSelected())));
+        mCmd.DropDownItems.Add(Reg("add", Item(L.T("Dodaj pliki do archiwum…"), Keys.Control | Keys.Shift | Keys.A, (_, _) => AddFilesDialog())));
+        mCmd.DropDownItems.Add(Reg("delete", Item(L.T("Usuń zaznaczone z archiwum"), Keys.None, (_, _) => DeleteSelected())));
         mCmd.DropDownItems.Add(new ToolStripSeparator());
-        mCmd.DropDownItems.Add(Reg("selectAll", Item("Zaznacz wszystko", Keys.Control | Keys.A, (_, _) => SelectAll())));
+        mCmd.DropDownItems.Add(Reg("selectAll", Item(L.T("Zaznacz wszystko"), Keys.Control | Keys.A, (_, _) => SelectAll())));
 
-        var mTools = new ToolStripMenuItem("&Narzędzia");
-        mTools.DropDownItems.Add(Item("Ustawienia integracji z Windows…", Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
-        var mHelp = new ToolStripMenuItem("Pomo&c");
-        mHelp.DropDownItems.Add(Item("Sprawdź aktualizacje…", Keys.None, (_, _) => Updater.CheckManually(this)));
-        var autoUpd = new ToolStripMenuItem("Sprawdzaj aktualizacje automatycznie") { Checked = Updater.AutoCheck, CheckOnClick = true };
+        var mTools = new ToolStripMenuItem(L.T("&Narzędzia"));
+        mTools.DropDownItems.Add(BuildLanguageMenu());
+        mTools.DropDownItems.Add(Item(L.T("Ustawienia integracji z Windows…"), Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
+        var mHelp = new ToolStripMenuItem(L.T("Pomo&c"));
+        mHelp.DropDownItems.Add(Item(L.T("Sprawdź aktualizacje…"), Keys.None, (_, _) => Updater.CheckManually(this)));
+        var autoUpd = new ToolStripMenuItem(L.T("Sprawdzaj aktualizacje automatycznie")) { Checked = Updater.AutoCheck, CheckOnClick = true };
         autoUpd.CheckedChanged += (_, _) => Updater.AutoCheck = autoUpd.Checked;
         mHelp.DropDownItems.Add(autoUpd);
-        mHelp.DropDownItems.Add(Item("Strona programu (GitHub)", Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true }); } catch { } }));
+        mHelp.DropDownItems.Add(Item(L.T("Strona programu (GitHub)"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(new ToolStripSeparator());
-        mHelp.DropDownItems.Add(Item("O programie", Keys.F1, (_, _) => About()));
+        mHelp.DropDownItems.Add(Item(L.T("O programie"), Keys.F1, (_, _) => About()));
         menu.Items.AddRange(new ToolStripItem[] { mFile, mCmd, mTools, mHelp });
 
         // ── pasek narzędzi ──
         int iconPx = LogicalToDeviceUnits(28);
         var tools = new ToolStrip { ImageScalingSize = new Size(iconPx, iconPx), GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4), RenderMode = ToolStripRenderMode.System };
-        tools.Items.Add(Tool("Otwórz", '', (_, _) => OpenDialog()));
-        tools.Items.Add(Tool("Spakuj", '', (_, _) => PackFilesDialog()));
+        tools.Items.Add(Tool(L.T("Otwórz"), '', (_, _) => OpenDialog()));
+        tools.Items.Add(Tool(L.T("Spakuj"), '', (_, _) => PackFilesDialog()));
         tools.Items.Add(new ToolStripSeparator());
-        tools.Items.Add(Reg("tExtract", Tool("Wypakuj", '', (_, _) => ExtractDialog(_list!.SelectedItems.Count > 0 && !IsUpSelected()))));
-        tools.Items.Add(Reg("tExtractHere", Tool("Wypakuj tutaj", '', (_, _) => ExtractNextTo())));
-        tools.Items.Add(Reg("tTest", Tool("Testuj", '', (_, _) => TestArchive())));
+        tools.Items.Add(Reg("tExtract", Tool(L.T("Wypakuj"), '', (_, _) => ExtractDialog(_list!.SelectedItems.Count > 0 && !IsUpSelected()))));
+        tools.Items.Add(Reg("tExtractHere", Tool(L.T("Wypakuj tutaj"), '', (_, _) => ExtractNextTo())));
+        tools.Items.Add(Reg("tTest", Tool(L.T("Testuj"), '', (_, _) => TestArchive())));
         tools.Items.Add(new ToolStripSeparator());
-        tools.Items.Add(Reg("tAdd", Tool("Dodaj", '', (_, _) => AddFilesDialog())));
-        tools.Items.Add(Reg("tDelete", Tool("Usuń", '', (_, _) => DeleteSelected())));
+        tools.Items.Add(Reg("tAdd", Tool(L.T("Dodaj"), '', (_, _) => AddFilesDialog())));
+        tools.Items.Add(Reg("tDelete", Tool(L.T("Usuń"), '', (_, _) => DeleteSelected())));
         tools.Items.Add(new ToolStripSeparator());
-        tools.Items.Add(Reg("tInfo", Tool("Informacje", '', (_, _) => ShowProperties())));
+        tools.Items.Add(Reg("tInfo", Tool(L.T("Informacje"), '', (_, _) => ShowProperties())));
         foreach (ToolStripItem t in tools.Items) if (t is ToolStripButton b) { b.TextImageRelation = TextImageRelation.ImageAboveText; b.Padding = new Padding(6, 0, 6, 0); }
 
         // ── pasek adresu ──
@@ -89,7 +90,7 @@ internal sealed class MainForm : Form
         var up = new Button { Dock = DockStyle.Left, Width = LogicalToDeviceUnits(34), FlatStyle = FlatStyle.Flat, Image = Ui.Glyph('', LogicalToDeviceUnits(16), Ui.Ink) };
         up.FlatAppearance.BorderSize = 0;
         up.Click += (_, _) => GoUp();
-        new ToolTip().SetToolTip(up, "Do folderu nadrzędnego (Backspace)");
+        new ToolTip().SetToolTip(up, L.T("Do folderu nadrzędnego (Backspace)"));
         _address = new TextBox { Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = SystemColors.Window };
         addrPanel.Controls.Add(_address);
         addrPanel.Controls.Add(up);
@@ -102,12 +103,12 @@ internal sealed class MainForm : Form
             Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = true, HideSelection = false,
             SmallImageList = _icons, AllowDrop = true, BorderStyle = BorderStyle.None,
         };
-        _list.Columns.Add("Nazwa", LogicalToDeviceUnits(320));
-        _list.Columns.Add("Rozmiar", LogicalToDeviceUnits(100), HorizontalAlignment.Right);
-        _list.Columns.Add("Spakowany", LogicalToDeviceUnits(100), HorizontalAlignment.Right);
-        _list.Columns.Add("Typ", LogicalToDeviceUnits(150));
-        _list.Columns.Add("Zmodyfikowano", LogicalToDeviceUnits(140));
-        _list.Columns.Add("Metoda", LogicalToDeviceUnits(110));
+        _list.Columns.Add(L.T("Nazwa"), LogicalToDeviceUnits(320));
+        _list.Columns.Add(L.T("Rozmiar"), LogicalToDeviceUnits(100), HorizontalAlignment.Right);
+        _list.Columns.Add(L.T("Spakowany"), LogicalToDeviceUnits(100), HorizontalAlignment.Right);
+        _list.Columns.Add(L.T("Typ"), LogicalToDeviceUnits(150));
+        _list.Columns.Add(L.T("Zmodyfikowano"), LogicalToDeviceUnits(140));
+        _list.Columns.Add(L.T("Metoda"), LogicalToDeviceUnits(110));
         _list.Columns.Add("CRC32", LogicalToDeviceUnits(80));
         _list.ItemActivate += (_, _) => ActivateSelected();
         _list.ColumnClick += (_, e) => { _sortDesc = e.Column == _sortColumn && !_sortDesc; _sortColumn = e.Column; ShowFolder(_folder); };
@@ -120,18 +121,18 @@ internal sealed class MainForm : Form
         var logo = new PictureBox { Image = Ui.AppIcon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(LogicalToDeviceUnits(96), LogicalToDeviceUnits(96)) };
         var hello = new Label
         {
-            Text = "Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować.",
+            Text = L.T("Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować."),
             AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f), ForeColor = Color.DimGray,
             Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(60))
         };
         var formats = new Label
         {
-            Text = "Rozpakowuje: ZIP, RAR (także RAR5 i wieloczęściowe), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ, ZIPX\nPakuje: ZIP (także z hasłem AES-256), 7z, TAR, TAR.GZ, TAR.BZ2, GZ",
+            Text = L.T("Rozpakowuje: ZIP, RAR (także RAR5 i wieloczęściowe), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ, ZIPX\nPakuje: ZIP (także z hasłem AES-256), 7z, TAR, TAR.GZ, TAR.BZ2, GZ"),
             AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.Gray,
             Size = new Size(LogicalToDeviceUnits(620), LogicalToDeviceUnits(44))
         };
-        var bOpen = new Button { Text = "Otwórz archiwum…", Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
-        var bPack = new Button { Text = "Spakuj pliki…", Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
+        var bOpen = new Button { Text = L.T("Otwórz archiwum…"), Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
+        var bPack = new Button { Text = L.T("Spakuj pliki…"), Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
         bOpen.Click += (_, _) => OpenDialog();
         bPack.Click += (_, _) => PackFilesDialog();
         _welcome.Controls.AddRange(new Control[] { logo, hello, formats, bOpen, bPack });
@@ -180,6 +181,37 @@ internal sealed class MainForm : Form
         return i;
     }
 
+    private ToolStripMenuItem BuildLanguageMenu()
+    {
+        var current = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Settings")?.GetValue("Language") as string ?? "auto";
+        var title = L.Language == "en" ? "Language" : L.T("Język") + " / Language";
+        var m = new ToolStripMenuItem("🌐 " + title);
+        void Add(string code, string name)
+        {
+            var it = new ToolStripMenuItem(name) { Checked = current == code };
+            it.Click += (_, _) => ChangeLanguage(code);
+            m.DropDownItems.Add(it);
+        }
+        Add("auto", L.T("Automatycznie (język systemu)"));
+        m.DropDownItems.Add(new ToolStripSeparator());
+        foreach (var (code, name) in L.Languages) Add(code, name);
+        return m;
+    }
+
+    private void ChangeLanguage(string code)
+    {
+        using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Paker\Settings"))
+            k.SetValue("Language", code);
+        L.Init(code);
+        // napisy w menu pod prawym przyciskiem myszy też w nowym języku
+        try { if (Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Capabilities") != null) ShellIntegration.Apply(IntegrationSettings.Load()); } catch { }
+        if (Ui.Confirm(this, L.T("Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?")))
+        {
+            Application.Restart();
+            Environment.Exit(0);
+        }
+    }
+
     private ToolStripButton Tool(string text, char glyph, EventHandler click) =>
         new(text, Ui.Glyph(glyph, LogicalToDeviceUnits(28), Ui.Accent), click) { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };
 
@@ -188,11 +220,11 @@ internal sealed class MainForm : Form
     private ContextMenuStrip BuildContextMenu()
     {
         var m = new ContextMenuStrip();
-        m.Items.Add(Reg("cOpen", new ToolStripMenuItem("Otwórz", null, (_, _) => ActivateSelected()) { Font = new Font(Font, FontStyle.Bold) }));
-        m.Items.Add(Reg("cExtract", new ToolStripMenuItem("Wypakuj zaznaczone do…", null, (_, _) => ExtractDialog(true))));
+        m.Items.Add(Reg("cOpen", new ToolStripMenuItem(L.T("Otwórz"), null, (_, _) => ActivateSelected()) { Font = new Font(Font, FontStyle.Bold) }));
+        m.Items.Add(Reg("cExtract", new ToolStripMenuItem(L.T("Wypakuj zaznaczone do…"), null, (_, _) => ExtractDialog(true))));
         m.Items.Add(new ToolStripSeparator());
-        m.Items.Add(Reg("cDelete", new ToolStripMenuItem("Usuń z archiwum", null, (_, _) => DeleteSelected())));
-        m.Items.Add(Reg("cAdd", new ToolStripMenuItem("Dodaj pliki tutaj…", null, (_, _) => AddFilesDialog())));
+        m.Items.Add(Reg("cDelete", new ToolStripMenuItem(L.T("Usuń z archiwum"), null, (_, _) => DeleteSelected())));
+        m.Items.Add(Reg("cAdd", new ToolStripMenuItem(L.T("Dodaj pliki tutaj…"), null, (_, _) => AddFilesDialog())));
         m.Opening += (_, e) => { if (_archive == null) e.Cancel = true; UpdateActions(); };
         return m;
     }
@@ -225,8 +257,8 @@ internal sealed class MainForm : Form
     {
         using var d = new OpenFileDialog
         {
-            Title = "Otwórz archiwum",
-            Filter = "Archiwa|" + string.Join(";", ArchiveService.KnownExtensions.Select(e => "*" + e)) + ";*.r00;*.z01;*.part1.rar|Wszystkie pliki|*.*",
+            Title = L.T("Otwórz archiwum"),
+            Filter = L.T("Archiwa") + "|" + string.Join(";", ArchiveService.KnownExtensions.Select(e => "*" + e)) + ";*.r00;*.z01;*.part1.rar|" + L.T("Wszystkie pliki") + "|*.*",
         };
         if (d.ShowDialog(this) == DialogResult.OK) OpenArchive(d.FileName);
     }
@@ -235,7 +267,7 @@ internal sealed class MainForm : Form
     {
         string? pw = _archive?.FilePath == path ? _password : null;
         ArchiveContents? result = null;
-        var ok = Ui.Run(this, "Otwieranie archiwum", Path.GetFileName(path), ref pw,
+        var ok = Ui.Run(this, L.T("Otwieranie archiwum"), Path.GetFileName(path), ref pw,
             (p, pf, prog, ct) => result = ArchiveService.List(path, p), indeterminate: true);
         if (!ok || result == null) return false;
 
@@ -328,7 +360,7 @@ internal sealed class MainForm : Form
 
         int files = items.Count(i => !i.IsDirectory), dirs = items.Count(i => i.IsDirectory);
         var total = _archive.Items.Where(i => !i.IsDirectory).ToList();
-        _status.Text = $"Tutaj: {dirs} folderów, {files} plików   |   Razem w archiwum: {total.Count} plików, {Ui.Size(total.Sum(i => i.Size))}" +
+        _status.Text = L.F("Tutaj: {0} folderów, {1} plików   |   Razem w archiwum: {2} plików, {3}", dirs, files, total.Count, Ui.Size(total.Sum(i => i.Size))) +
                        (_archive.TotalPacked > 0 && _archive.TotalSize > 0 ? $" (spakowane do {Ui.Size(_archive.TotalPacked)}, {100.0 * _archive.TotalPacked / _archive.TotalSize:0}%)" : "");
         UpdateActions();
     }
@@ -367,13 +399,13 @@ internal sealed class MainForm : Form
         var files = ExtractTemp(new[] { item.Path });
         if (files == null || files.Count == 0) return;
         var f = files[0];
-        if (ArchiveService.LooksLikeArchive(f) && Ui.Confirm(this, $"„{item.Name}” to archiwum. Otworzyć je w Pakerze?"))
+        if (ArchiveService.LooksLikeArchive(f) && Ui.Confirm(this, L.F("„{0}” to archiwum. Otworzyć je w Pakerze?", item.Name)))
         {
             OpenArchive(f);
             return;
         }
         try { Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
-        catch (Exception ex) { Ui.Error(this, $"Nie można otworzyć pliku:\n{ex.Message}"); }
+        catch (Exception ex) { Ui.Error(this, L.F("Nie można otworzyć pliku:\n{0}", ex.Message)); }
     }
 
     private List<string>? ExtractTemp(IReadOnlyCollection<string> paths)
@@ -383,7 +415,7 @@ internal sealed class MainForm : Form
         var arc = _archive.FilePath;
         var folder = _folder.Length > 0 ? _folder : null;
         string? pw = _password;
-        var ok = Ui.Run(this, "Przygotowywanie plików", Path.GetFileName(arc), ref pw,
+        var ok = Ui.Run(this, L.T("Przygotowywanie plików"), Path.GetFileName(arc), ref pw,
             (p, pf, prog, ct) => result = ArchiveService.ExtractToTemp(arc, p, paths, folder, prog, ct));
         _password = pw;
         return ok ? result : null;
@@ -409,7 +441,7 @@ internal sealed class MainForm : Form
         var arc = _archive.FilePath;
         string? result = null;
         string? pw = _password;
-        var ok = Ui.Run(this, "Wypakowywanie", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+        var ok = Ui.Run(this, L.T("Wypakowywanie"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
             result = ArchiveService.SmartExtract(arc, new ExtractOptions { Password = p, OnConflict = Ui.ConflictAsker(pf, OverwriteMode.Ask) }, prog, ct));
         _password = pw;
         if (ok && result != null) Ui.OpenInExplorer(result);
@@ -422,14 +454,14 @@ internal sealed class MainForm : Form
         var strip = only != null && _folder.Length > 0 ? _folder : null;
         string? pw = _password;
         int count = 0;
-        var ok = Ui.Run(this, "Wypakowywanie", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+        var ok = Ui.Run(this, L.T("Wypakowywanie"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
             count = ArchiveService.Extract(arc, dest, new ExtractOptions
             {
                 Password = p, OnlyPaths = only, StripPrefix = strip, KeepFolders = keepFolders, OnConflict = Ui.ConflictAsker(pf, mode)
             }, prog, ct));
         _password = pw;
         if (!ok) return;
-        _status.Text = $"Wypakowano {count} plików do: {dest}";
+        _status.Text = L.F("Wypakowano {0} plików do: {1}", count, dest);
         if (openAfter) Ui.OpenInExplorer(dest);
     }
 
@@ -439,19 +471,17 @@ internal sealed class MainForm : Form
         var arc = _archive.FilePath;
         (int ok, List<string> errors) res = default;
         string? pw = _password;
-        if (!Ui.Run(this, "Testowanie archiwum", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+        if (!Ui.Run(this, L.T("Testowanie archiwum"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
             {
                 res = ArchiveService.Test(arc, p, prog, ct);
-                if (res.errors.Count > 0 && res.errors.All(e => e.Contains("hasło", StringComparison.OrdinalIgnoreCase)))
-                    throw new WrongPasswordException();
             })) return;
         _password = pw;
         res.errors ??= new();
         if (res.errors.Count == 0)
-            Ui.Info(this, $"Archiwum jest poprawne.\nSprawdzono plików: {res.ok}. Nie wykryto błędów.");
+            Ui.Info(this, L.F("Archiwum jest poprawne.\nSprawdzono plików: {0}. Nie wykryto błędów.", res.ok));
         else
-            MessageBox.Show(this, $"Wykryto błędy ({res.errors.Count}), poprawnych plików: {res.ok}.\n\n" + string.Join("\n", res.errors.Take(20)) +
-                                  (res.errors.Count > 20 ? $"\n… i {res.errors.Count - 20} więcej" : ""),
+            MessageBox.Show(this, L.F("Wykryto błędy ({0}), poprawnych plików: {1}.\n\n", res.errors.Count, res.ok) + string.Join("\n", res.errors.Take(20)) +
+                                  (res.errors.Count > 20 ? L.F("\n… i {0} więcej", res.errors.Count - 20) : ""),
                 Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
@@ -460,7 +490,7 @@ internal sealed class MainForm : Form
     private void AddFilesDialog()
     {
         if (_archive?.CanModify != true) return;
-        using var d = new OpenFileDialog { Title = "Dodaj pliki do archiwum", Multiselect = true };
+        using var d = new OpenFileDialog { Title = L.T("Dodaj pliki do archiwum"), Multiselect = true };
         if (d.ShowDialog(this) == DialogResult.OK) AddToArchive(d.FileNames);
     }
 
@@ -469,10 +499,10 @@ internal sealed class MainForm : Form
         if (_archive?.CanModify != true) return;
         var arc = _archive.FilePath;
         var folder = _folder;
-        var where = folder.Length > 0 ? $"do folderu „{folder}”" : "do archiwum";
-        if (!Ui.Confirm(this, $"Dodać {files.Count} element(y) {where}?\n\nIstniejące pliki o tych samych nazwach zostaną zastąpione.")) return;
+        var where = folder.Length > 0 ? L.F("do folderu „{0}”", folder) : L.T("do archiwum");
+        if (!Ui.Confirm(this, L.F("Dodać {0} element(y) {1}?\n\nIstniejące pliki o tych samych nazwach zostaną zastąpione.", files.Count, where))) return;
         string? pw = _password;
-        if (Ui.Run(this, "Dodawanie do archiwum", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+        if (Ui.Run(this, L.T("Dodawanie do archiwum"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
                 ArchiveService.Modify(arc, p, Array.Empty<string>(), files, folder, 5, prog, ct)))
         {
             _password = pw;
@@ -485,12 +515,12 @@ internal sealed class MainForm : Form
         if (_archive?.CanModify != true) return;
         var sel = SelectedItems();
         if (sel.Count == 0) return;
-        if (!Ui.Confirm(this, sel.Count == 1 ? $"Usunąć „{sel[0].Name}” z archiwum?" : $"Usunąć {sel.Count} elementów z archiwum?")) return;
+        if (!Ui.Confirm(this, sel.Count == 1 ? L.F("Usunąć „{0}” z archiwum?", sel[0].Name) : L.F("Usunąć {0} elementów z archiwum?", sel.Count))) return;
         var arc = _archive.FilePath;
         var folder = _folder;
         var paths = sel.Select(s => s.Path).ToList();
         string? pw = _password;
-        if (Ui.Run(this, "Usuwanie z archiwum", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+        if (Ui.Run(this, L.T("Usuwanie z archiwum"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
                 ArchiveService.Modify(arc, p, paths, Array.Empty<string>(), "", 5, prog, ct)))
         {
             _password = pw;
@@ -502,20 +532,20 @@ internal sealed class MainForm : Form
 
     private void PackFilesDialog()
     {
-        using var d = new OpenFileDialog { Title = "Wybierz pliki do spakowania", Multiselect = true };
+        using var d = new OpenFileDialog { Title = L.T("Wybierz pliki do spakowania"), Multiselect = true };
         if (d.ShowDialog(this) == DialogResult.OK) Pack(d.FileNames);
     }
 
     private void PackFolderDialog()
     {
-        using var d = new FolderBrowserDialog { Description = "Wybierz folder do spakowania", UseDescriptionForTitle = true };
+        using var d = new FolderBrowserDialog { Description = L.T("Wybierz folder do spakowania"), UseDescriptionForTitle = true };
         if (d.ShowDialog(this) == DialogResult.OK) Pack(new[] { d.SelectedPath });
     }
 
     public void Pack(IReadOnlyList<string> sources)
     {
         var created = CreateArchiveForm.ShowAndCreate(this, sources);
-        if (created != null && Ui.Confirm(this, $"Utworzono archiwum:\n{created}\n\nOtworzyć je teraz w Pakerze?"))
+        if (created != null && Ui.Confirm(this, L.F("Utworzono archiwum:\n{0}\n\nOtworzyć je teraz w Pakerze?", created)))
             OpenArchive(created);
     }
 
@@ -537,7 +567,7 @@ internal sealed class MainForm : Form
     private void HandleDrop(string[] files)
     {
         if (files.Length == 1 && File.Exists(files[0]) && ArchiveService.LooksLikeArchive(files[0]) &&
-            (_archive == null || !_archive.CanModify || Ui.Confirm(this, "Otworzyć upuszczone archiwum?\n\n(„Nie” – dodaj je jako plik do bieżącego archiwum)")))
+            (_archive == null || !_archive.CanModify || Ui.Confirm(this, L.T("Otworzyć upuszczone archiwum?\n\n(„Nie” – dodaj je jako plik do bieżącego archiwum)"))))
         {
             OpenArchive(files[0]);
             return;
@@ -585,23 +615,23 @@ internal sealed class MainForm : Form
         var fi = new FileInfo(a.FilePath);
         int files = a.Items.Count(i => !i.IsDirectory), dirs = a.Items.Count(i => i.IsDirectory);
         Ui.Info(this,
-            $"Plik: {a.FilePath}\n" +
-            $"Rozmiar pliku: {Ui.Size(fi.Exists ? fi.Length : 0)}\n" +
-            $"Format: {a.FormatName}\n" +
-            $"Archiwum ciągłe (solid): {(a.IsSolid ? "tak" : "nie")}\n" +
-            $"Szyfrowanie: {(a.IsEncrypted ? "tak" : "nie")}\n" +
-            $"Plików: {files}, folderów: {dirs}\n" +
-            $"Rozmiar po rozpakowaniu: {Ui.Size(a.TotalSize)}\n" +
-            (a.TotalPacked > 0 && a.TotalSize > 0 ? $"Stopień kompresji: {100.0 * a.TotalPacked / a.TotalSize:0.0}%\n" : "") +
-            $"Modyfikacja (dodawanie/usuwanie): {(a.CanModify ? "możliwa" : "niedostępna dla tego formatu")}");
+            L.F("Plik: {0}\n", a.FilePath) +
+            L.F("Rozmiar pliku: {0}\n", Ui.Size(fi.Exists ? fi.Length : 0)) +
+            L.F("Format: {0}\n", a.FormatName) +
+            L.F("Archiwum ciągłe (solid): {0}\n", (a.IsSolid ? L.T("tak") : L.T("nie"))) +
+            L.F("Szyfrowanie: {0}\n", (a.IsEncrypted ? L.T("tak") : L.T("nie"))) +
+            L.F("Plików: {0}, folderów: {1}\n", files, dirs) +
+            L.F("Rozmiar po rozpakowaniu: {0}\n", Ui.Size(a.TotalSize)) +
+            (a.TotalPacked > 0 && a.TotalSize > 0 ? L.F("Stopień kompresji: {0:0.0}%\n", 100.0 * a.TotalPacked / a.TotalSize) : "") +
+            L.F("Modyfikacja (dodawanie/usuwanie): {0}", (a.CanModify ? L.T("możliwa") : L.T("niedostępna dla tego formatu"))));
     }
 
     private void About() =>
         Ui.Info(this,
             $"{Ui.AppName} {Application.ProductVersion.Split('+')[0]}\n" +
-            "Darmowy archiwizator dla Windows – licencja MIT.\n" + $"https://github.com/{Updater.Repo}\n\n" +
-            "Rozpakowuje: ZIP, ZIPX, RAR 1.5–5 (również wieloczęściowe i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, Z, ARJ.\n" +
-            "Tworzy: ZIP (opcjonalnie z hasłem AES-256), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ.\n\n" +
-            "Wykorzystuje bibliotekę SharpCompress (licencja MIT).\n" +
-            "Format RAR można tylko rozpakowywać – tworzenie archiwów RAR jest zastrzeżone przez jego autora.");
+            L.T("Darmowy archiwizator dla Windows – licencja MIT.\n") + $"https://github.com/{Updater.Repo}\n\n" +
+            L.T("Rozpakowuje: ZIP, ZIPX, RAR 1.5–5 (również wieloczęściowe i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, Z, ARJ.\n") +
+            L.T("Tworzy: ZIP (opcjonalnie z hasłem AES-256), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ.\n\n") +
+            L.T("Wykorzystuje bibliotekę SharpCompress (licencja MIT).\n") +
+            L.T("Format RAR można tylko rozpakowywać – tworzenie archiwów RAR jest zastrzeżone przez jego autora."));
 }

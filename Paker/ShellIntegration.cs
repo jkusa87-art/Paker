@@ -1,3 +1,4 @@
+using Paker.Core;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
@@ -52,23 +53,23 @@ internal static class ShellIntegration
     /// <summary>Obsługiwane rozszerzenia: ProgID, ikona pliku, opis typu.</summary>
     public static readonly FormatInfo[] Formats =
     {
-        new(".zip", "Paker.zip", "file-zip.ico", "Archiwum ZIP"),
-        new(".rar", "Paker.rar", "file-rar.ico", "Archiwum RAR"),
-        new(".7z", "Paker.7z", "file-7z.ico", "Archiwum 7z"),
-        new(".tar", "Paker.tar", "file-tar.ico", "Archiwum TAR"),
-        new(".tgz", "Paker.tar", "file-tar.ico", "Archiwum TAR"),
-        new(".tbz2", "Paker.tar", "file-tar.ico", "Archiwum TAR"),
-        new(".txz", "Paker.tar", "file-tar.ico", "Archiwum TAR"),
-        new(".gz", "Paker.gz", "file-gz.ico", "Archiwum GZ"),
-        new(".bz2", "Paker.gz", "file-gz.ico", "Archiwum BZ2"),
-        new(".xz", "Paker.gz", "file-gz.ico", "Archiwum XZ"),
-        new(".zst", "Paker.gz", "file-gz.ico", "Archiwum Zstandard"),
-        new(".lz", "Paker.gz", "file-gz.ico", "Archiwum LZ"),
-        new(".zipx", "Paker.zip", "file-zip.ico", "Archiwum ZIPX"),
-        new(".arj", "Paker.arc", "file-arc.ico", "Archiwum ARJ"),
-        new(".001", "Paker.arc", "file-arc.ico", "Część archiwum"),
-        new(".cbz", "Paker.zip", "file-zip.ico", "Komiks (ZIP)"),
-        new(".cbr", "Paker.rar", "file-rar.ico", "Komiks (RAR)"),
+        new(".zip", "Paker.zip", "file-zip.ico", L.T("Archiwum ZIP")),
+        new(".rar", "Paker.rar", "file-rar.ico", L.T("Archiwum RAR")),
+        new(".7z", "Paker.7z", "file-7z.ico", L.T("Archiwum 7z")),
+        new(".tar", "Paker.tar", "file-tar.ico", L.T("Archiwum TAR")),
+        new(".tgz", "Paker.tar", "file-tar.ico", L.T("Archiwum TAR")),
+        new(".tbz2", "Paker.tar", "file-tar.ico", L.T("Archiwum TAR")),
+        new(".txz", "Paker.tar", "file-tar.ico", L.T("Archiwum TAR")),
+        new(".gz", "Paker.gz", "file-gz.ico", L.T("Archiwum GZ")),
+        new(".bz2", "Paker.gz", "file-gz.ico", L.T("Archiwum BZ2")),
+        new(".xz", "Paker.gz", "file-gz.ico", L.T("Archiwum XZ")),
+        new(".zst", "Paker.gz", "file-gz.ico", L.T("Archiwum Zstandard")),
+        new(".lz", "Paker.gz", "file-gz.ico", L.T("Archiwum LZ")),
+        new(".zipx", "Paker.zip", "file-zip.ico", L.T("Archiwum ZIPX")),
+        new(".arj", "Paker.arc", "file-arc.ico", L.T("Archiwum ARJ")),
+        new(".001", "Paker.arc", "file-arc.ico", L.T("Część archiwum")),
+        new(".cbz", "Paker.zip", "file-zip.ico", L.T("Komiks (ZIP)")),
+        new(".cbr", "Paker.rar", "file-rar.ico", L.T("Komiks (RAR)")),
     };
 
     private const string Win11ClassicKey = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
@@ -121,7 +122,7 @@ internal static class ShellIntegration
             p.SetValue("FriendlyTypeName", f.Name);
             using (var ic = p.CreateSubKey("DefaultIcon")) ic.SetValue("", Path.Combine(IconDir, f.Icon));
             using (var sh = p.CreateSubKey("shell")) sh.SetValue("", "open");
-            using (var o = p.CreateSubKey(@"shell\open")) { o.SetValue("", "Otwórz w Pakerze"); o.SetValue("Icon", $"\"{exe}\",0"); }
+            using (var o = p.CreateSubKey(@"shell\open")) { o.SetValue("", L.T("Otwórz w Pakerze")); o.SetValue("Icon", $"\"{exe}\",0"); }
             using (var c = p.CreateSubKey(@"shell\open\command")) c.SetValue("", Cmd(exe, "\"%1\""));
         }
         classes.DeleteSubKeyTree("Paker.Archive", false); // ProgID z wersji 1.0
@@ -137,7 +138,7 @@ internal static class ShellIntegration
         using (var cap = Registry.CurrentUser.CreateSubKey(@"Software\Paker\Capabilities"))
         {
             cap.SetValue("ApplicationName", "Paker");
-            cap.SetValue("ApplicationDescription", "Darmowy archiwizator ZIP, 7z, RAR, TAR");
+            cap.SetValue("ApplicationDescription", L.T("Darmowy archiwizator ZIP, 7z, RAR, TAR"));
             cap.SetValue("ApplicationIcon", $"\"{exe}\",0");
             using var fa = cap.CreateSubKey("FileAssociations");
             foreach (var f in Formats) fa.SetValue(f.Ext, f.ProgId);
@@ -186,18 +187,18 @@ internal static class ShellIntegration
 
     private static readonly Verb[] FileVerbs =
     {
-        new("add", "Dodaj do archiwum…", "/add"),
-        new("zip", "Spakuj do ZIP", "/zip"),
-        new("7z", "Spakuj do 7z", "/7z"),
+        new("add", L.T("Dodaj do archiwum…"), "/add"),
+        new("zip", L.T("Spakuj do ZIP"), "/zip"),
+        new("7z", L.T("Spakuj do 7z"), "/7z"),
     };
 
     private static readonly Verb[] ArchiveVerbs =
     {
-        new("open", "Otwórz w Pakerze", ""),
-        new("xto", "Wypakuj pliki…", "/extract-to"),
-        new("xhere", "Wypakuj tutaj", "/extract-here"),
-        new("xfolder", "Wypakuj do osobnego folderu", "/extract-folder"),
-        new("test", "Testuj archiwum", "/test"),
+        new("open", L.T("Otwórz w Pakerze"), ""),
+        new("xto", L.T("Wypakuj pliki…"), "/extract-to"),
+        new("xhere", L.T("Wypakuj tutaj"), "/extract-here"),
+        new("xfolder", L.T("Wypakuj do osobnego folderu"), "/extract-folder"),
+        new("test", L.T("Testuj archiwum"), "/test"),
     };
 
     private static IEnumerable<string> MenuRoots() =>
@@ -207,9 +208,9 @@ internal static class ShellIntegration
     {
         var icon = $"\"{exe}\",0";
         foreach (var root in new[] { @"*\shell", @"Directory\shell" })
-            AddGroup(classes, root, "PakerPack", "Paker – spakuj", FileVerbs, exe, icon, flat);
+            AddGroup(classes, root, "PakerPack", L.T("Paker – spakuj"), FileVerbs, exe, icon, flat);
         foreach (var f in Formats)
-            AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", "Paker – rozpakuj", ArchiveVerbs, exe, icon, flat);
+            AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", L.T("Paker – rozpakuj"), ArchiveVerbs, exe, icon, flat);
     }
 
     private static void AddGroup(RegistryKey classes, string root, string groupId, string groupText, Verb[] verbs, string exe, string icon, bool flat)
@@ -373,12 +374,12 @@ internal static class ShellIntegration
     {
         var list = string.Join(", ", extensions);
         var msg = IsWindows11
-            ? $"Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n" +
-              $"1. W polu „Ustaw wartość domyślną dla typu pliku” wpisz .zip i kliknij strzałkę.\n" +
-              $"2. Kliknij aktualny program i wybierz „Paker”.\n3. Powtórz dla: {list}."
-            : $"Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n" +
-              $"1. Przewiń w dół i kliknij „Wybierz aplikacje domyślne według typu pliku”.\n" +
-              $"2. Znajdź .zip, kliknij program obok i wybierz „Paker”.\n3. Powtórz dla: {list}.";
+            ? L.T("Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n") +
+              L.T("1. W polu „Ustaw wartość domyślną dla typu pliku” wpisz .zip i kliknij strzałkę.\n") +
+              L.F("2. Kliknij aktualny program i wybierz „Paker”.\n3. Powtórz dla: {0}.", list)
+            : L.T("Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n") +
+              L.T("1. Przewiń w dół i kliknij „Wybierz aplikacje domyślne według typu pliku”.\n") +
+              L.F("2. Znajdź .zip, kliknij program obok i wybierz „Paker”.\n3. Powtórz dla: {0}.", list);
         if (MessageBox.Show(owner, msg, Ui.AppName, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return;
         OpenDefaultAppsSettings();
     }
@@ -413,7 +414,7 @@ internal sealed class IntegrationForm : Form
 
     public IntegrationForm()
     {
-        Text = "Ustawienia integracji z Windows – " + Ui.AppName;
+        Text = L.T("Ustawienia integracji z Windows – ") + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -430,27 +431,27 @@ internal sealed class IntegrationForm : Form
             Controls.Add(new Label
             {
                 Location = new Point(16, y), Size = new Size(548, 36), ForeColor = Color.FromArgb(160, 70, 0),
-                Text = "Paker działa w trybie przenośnym. Najwygodniej zainstalować go plikiem Paker-Setup.exe. " +
-                       "Ustawienia poniżej będą wskazywać na obecne położenie Paker.exe."
+                Text = L.T("Paker działa w trybie przenośnym. Najwygodniej zainstalować go plikiem Paker-Setup.exe. ") +
+                       L.T("Ustawienia poniżej będą wskazywać na obecne położenie Paker.exe.")
             });
             y += 42;
         }
 
-        _menu = new CheckBox { Text = "Pokazuj Pakera w menu pod prawym przyciskiem myszy", Location = new Point(16, y), AutoSize = true, Checked = s.ContextMenu };
+        _menu = new CheckBox { Text = L.T("Pokazuj Pakera w menu pod prawym przyciskiem myszy"), Location = new Point(16, y), AutoSize = true, Checked = s.ContextMenu };
         y += 28;
-        _flat = new RadioButton { Text = "Pozycje bezpośrednio w menu (jak w WinRAR)", Location = new Point(36, y), AutoSize = true, Checked = s.FlatMenu };
+        _flat = new RadioButton { Text = L.T("Pozycje bezpośrednio w menu (jak w WinRAR)"), Location = new Point(36, y), AutoSize = true, Checked = s.FlatMenu };
         y += 24;
-        _cascade = new RadioButton { Text = "Zgrupowane w podmenu „Paker”", Location = new Point(36, y), AutoSize = true, Checked = !s.FlatMenu };
+        _cascade = new RadioButton { Text = L.T("Zgrupowane w podmenu „Paker”"), Location = new Point(36, y), AutoSize = true, Checked = !s.FlatMenu };
         y += 30;
         _classic = new CheckBox
         {
-            Text = "Windows 11: pokazuj pełne menu od razu (bez „Pokaż więcej opcji”)", Location = new Point(16, y), AutoSize = true,
+            Text = L.T("Windows 11: pokazuj pełne menu od razu (bez „Pokaż więcej opcji”)"), Location = new Point(16, y), AutoSize = true,
             Checked = ShellIntegration.IsWin11ClassicMenuOn, Enabled = ShellIntegration.IsWindows11,
         };
         y += 36;
         _menu.CheckedChanged += (_, _) => _flat.Enabled = _cascade.Enabled = _menu.Checked;
 
-        _assoc = new CheckBox { Text = "Otwieraj w Pakerze (podwójnym kliknięciem) pliki:", Location = new Point(16, y), AutoSize = true, Checked = s.Associate };
+        _assoc = new CheckBox { Text = L.T("Otwieraj w Pakerze (podwójnym kliknięciem) pliki:"), Location = new Point(16, y), AutoSize = true, Checked = s.Associate };
         y += 26;
         _exts = new CheckedListBox { Location = new Point(36, y), Size = new Size(528, 130), MultiColumn = true, ColumnWidth = 96, CheckOnClick = true };
         foreach (var f in ShellIntegration.Formats) _exts.Items.Add(f.Ext, s.Extensions.Contains(f.Ext));
@@ -460,16 +461,16 @@ internal sealed class IntegrationForm : Form
         var note = new Label
         {
             Location = new Point(16, y), Size = new Size(548, 52), ForeColor = Color.DimGray,
-            Text = "Jeśli archiwa nadal otwierają się innym programem (np. wbudowanym podglądem ZIP), kliknij przycisk poniżej – " +
-                   "Windows zapyta o program dla każdego typu, wybierz „Paker” i „Zawsze”."
+            Text = L.T("Jeśli archiwa nadal otwierają się innym programem (np. wbudowanym podglądem ZIP), kliknij przycisk poniżej – ") +
+                   L.T("Windows zapyta o program dla każdego typu, wybierz „Paker” i „Zawsze”.")
         };
         y += 56;
-        var defaults = new Button { Text = "Ustaw Pakera jako domyślny (ZIP, RAR, 7z)…", Location = new Point(16, y), Size = new Size(300, 32) };
+        var defaults = new Button { Text = L.T("Ustaw Pakera jako domyślny (ZIP, RAR, 7z)…"), Location = new Point(16, y), Size = new Size(300, 32) };
         defaults.Click += (_, _) => ShellIntegration.ChooseDefaultFor(this, new[] { ".zip", ".rar", ".7z" });
 
-        var remove = new Button { Text = ShellIntegration.IsInstalled ? "Odinstaluj Pakera…" : "Usuń integrację", Location = new Point(16, 494), Size = new Size(150, 32) };
-        var save = new Button { Text = "Zapisz", Location = new Point(372, 494), Size = new Size(92, 32) };
-        var close = new Button { Text = "Anuluj", DialogResult = DialogResult.Cancel, Location = new Point(472, 494), Size = new Size(92, 32) };
+        var remove = new Button { Text = ShellIntegration.IsInstalled ? L.T("Odinstaluj Pakera…") : L.T("Usuń integrację"), Location = new Point(16, 494), Size = new Size(150, 32) };
+        var save = new Button { Text = L.T("Zapisz"), Location = new Point(372, 494), Size = new Size(92, 32) };
+        var close = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(472, 494), Size = new Size(92, 32) };
         save.Click += (_, _) => Save();
         remove.Click += (_, _) => Remove();
 
@@ -494,10 +495,10 @@ internal sealed class IntegrationForm : Form
         {
             ShellIntegration.Apply(s);
             if (ShellIntegration.IsWin11ClassicMenuOn != classicBefore)
-                Ui.Info(this, "Zmiana wyglądu menu zadziała po ponownym uruchomieniu komputera (albo po wylogowaniu i zalogowaniu).");
+                Ui.Info(this, L.T("Zmiana wyglądu menu zadziała po ponownym uruchomieniu komputera (albo po wylogowaniu i zalogowaniu)."));
             DialogResult = DialogResult.OK;
         }
-        catch (Exception ex) { Ui.Error(this, "Nie udało się zapisać ustawień:\n" + ex.Message); }
+        catch (Exception ex) { Ui.Error(this, L.T("Nie udało się zapisać ustawień:\n") + ex.Message); }
     }
 
     private void Remove()
@@ -512,9 +513,9 @@ internal sealed class IntegrationForm : Form
             catch (Exception ex) { Ui.Error(this, ex.Message); }
             return;
         }
-        if (!Ui.Confirm(this, "Usunąć menu Pakera i skojarzenia plików?")) return;
+        if (!Ui.Confirm(this, L.T("Usunąć menu Pakera i skojarzenia plików?"))) return;
         ShellIntegration.Unregister();
-        Ui.Info(this, "Integracja została usunięta.");
+        Ui.Info(this, L.T("Integracja została usunięta."));
         DialogResult = DialogResult.OK;
     }
 }
