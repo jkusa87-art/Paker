@@ -13,6 +13,15 @@
 #include <string>
 #include <vector>
 
+#ifdef _MSC_VER
+#pragma comment(lib, "user32.lib")
+#pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "ole32.lib")
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "shlwapi.lib")
+#pragma comment(lib, "uuid.lib")
+#endif
+
 // {4C7E5B1A-6F2D-4E3B-9A8C-1D2E3F4A5B6C}
 static const CLSID CLSID_PakerCommand = { 0x4c7e5b1a, 0x6f2d, 0x4e3b, { 0x9a, 0x8c, 0x1d, 0x2e, 0x3f, 0x4a, 0x5b, 0x6c } };
 
