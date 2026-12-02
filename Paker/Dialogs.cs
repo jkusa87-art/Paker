@@ -4,6 +4,9 @@ using Paker.Core;
 namespace Paker;
 
 /// <summary>Okno postępu – uruchamia zadanie w tle, pozwala je anulować.</summary>
+/// <summary>Jak zmieniają się mięśnie Pakera w trakcie operacji.</summary>
+internal enum LiftMode { Steady, Grow, Shrink }
+
 internal sealed class ProgressForm : Form
 {
     public Action<IProgress<ProgressInfo>, CancellationToken>? Work { get; set; }
@@ -16,13 +19,17 @@ internal sealed class ProgressForm : Form
     private readonly string _baseTitle;
     private readonly Stopwatch _sw = new();
     private readonly PictureBox _lifter;
-    private readonly Bitmap[] _frames;
+    private readonly Bitmap[][] _frames;
+    private readonly LiftMode _liftMode;
+    private int _level;
     private readonly System.Windows.Forms.Timer _anim = new();
     private int _frame;
 
-    public ProgressForm(string title, bool indeterminate)
+    public ProgressForm(string title, bool indeterminate, LiftMode lift = LiftMode.Steady)
     {
         _baseTitle = title;
+        _liftMode = lift;
+        _level = lift switch { LiftMode.Grow => 0, LiftMode.Shrink => 5, _ => 3 };
         Text = title + " – " + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -48,12 +55,13 @@ internal sealed class ProgressForm : Form
         _lifter = new PictureBox { Dock = DockStyle.Left, Width = 128, SizeMode = PictureBoxSizeMode.CenterImage };
         if (_frames.Length > 0)
         {
-            _lifter.Image = _frames[0];
+            _lifter.Image = _frames[_level][0];
             _anim.Interval = 70;
             _anim.Tick += (_, _) =>
             {
-                _frame = (_frame + 1) % _frames.Length;
-                _lifter.Image = _frames[_frame];
+                var f = _frames[_level];
+                _frame = (_frame + 1) % f.Length;
+                _lifter.Image = f[_frame];
                 // przytrzymanie sztangi nad głową i krótki oddech na dole
                 _anim.Interval = _frame is >= 8 and <= 10 ? 160 : _frame == 0 ? 260 : 70;
             };
@@ -72,7 +80,7 @@ internal sealed class ProgressForm : Form
         Controls.Add(_lifter);
         Controls.Add(bottom);
         CancelButton = _cancel;
-        FormClosed += (_, _) => { _anim.Stop(); _anim.Dispose(); _lifter.Image = null; foreach (var f in _frames) f.Dispose(); };
+        FormClosed += (_, _) => { _anim.Stop(); _anim.Dispose(); _lifter.Image = null; foreach (var lv in _frames) foreach (var f in lv) f.Dispose(); };
     }
 
     protected override void OnShown(EventArgs e)
@@ -99,7 +107,25 @@ internal sealed class ProgressForm : Form
         {
             Error = t.Exception?.InnerException;
             if (Error is AggregateException ag) Error = ag.InnerException;
-            try { BeginInvoke(new Action(() => { _finished = true; Close(); })); } catch { }
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    if (Error == null && _liftMode == LiftMode.Grow && Opacity > 0 && _frames.Length > 0)
+                    {
+                        // gotowe: sztanga odłożona, Paker pręży wielkie muły – jak na ikonie
+                        _anim.Stop();
+                        _lifter.Image = Ui.Logo(LogicalToDeviceUnits(112));
+                        _bar.Value = 100;
+                        var done = new System.Windows.Forms.Timer { Interval = 700 };
+                        done.Tick += (_, _) => { done.Dispose(); _finished = true; Close(); };
+                        done.Start();
+                        return;
+                    }
+                    _finished = true; Close();
+                }));
+            }
+            catch { }
         });
     }
 
@@ -109,6 +135,7 @@ internal sealed class ProgressForm : Form
         if (_bar.Style != ProgressBarStyle.Marquee && p.BytesTotal > 0)
         {
             _bar.Value = p.Percent;
+            SetMuscles(p.Percent);
             Text = $"{p.Percent}% – {_baseTitle}";
             if (Opacity > 0) Taskbar.SetValue(Handle, p.Percent);
         }
@@ -118,6 +145,16 @@ internal sealed class ProgressForm : Form
         var eta = speed > 0 && p.BytesTotal > p.BytesDone ? TimeSpan.FromSeconds((p.BytesTotal - p.BytesDone) / speed) : TimeSpan.Zero;
         _stats.Text = L.F("{0} z {1} plików   •   {2} z {3}   •   {4}/s", p.FilesDone, p.FilesTotal, Ui.Size(p.BytesDone), Ui.Size(p.BytesTotal), Ui.Size((long)speed)) +
                       (eta.TotalSeconds >= 2 ? L.F("   •   pozostało ok. {0}", (eta.TotalHours >= 1 ? eta.ToString(@"h\:mm\:ss") : eta.ToString(@"m\:ss"))) : "");
+    }
+
+    /// <summary>Pakowanie: mięśnie rosną do końca. Wypakowywanie: maleją.</summary>
+    private void SetMuscles(int percent)
+    {
+        if (_frames.Length == 0 || _liftMode == LiftMode.Steady) return;
+        var x = Math.Clamp(percent, 0, 100) / 100.0;
+        if (_liftMode == LiftMode.Shrink) x = 1 - x;
+        var lvl = (int)Math.Round(x * (_frames.Length - 1));
+        if (lvl != _level) { _level = lvl; _lifter.Image = _frames[_level][_frame]; }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
