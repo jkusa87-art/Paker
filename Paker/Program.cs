@@ -12,10 +12,11 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        L.Init(Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Settings")?.GetValue("Language") as string);
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.ThreadException += (_, e) => Ui.Error(null, "Nieoczekiwany błąd:\n" + e.Exception.Message);
+        Application.ThreadException += (_, e) => Ui.Error(null, L.T("Nieoczekiwany błąd:\n") + e.Exception.Message);
 
         string? cmd = args.Length > 0 && args[0].StartsWith('/') ? args[0].ToLowerInvariant() : null;
         var files = (cmd == null ? args : args.Skip(1)).Where(a => a.Length > 0).ToList();
@@ -79,10 +80,10 @@ internal static class Program
                     break;
                 default:
                     Ui.Info(null,
-                        "Użycie:\n" +
-                        "Paker.exe [archiwum]\n" +
-                        "Paker.exe /add | /zip | /7z  pliki…\n" +
-                        "Paker.exe /extract-here | /extract-folder | /extract-to | /test  archiwum…\n" +
+                        L.T("Użycie:\n") +
+                        L.T("Paker.exe [archiwum]\n") +
+                        L.T("Paker.exe /add | /zip | /7z  pliki…\n") +
+                        L.T("Paker.exe /extract-here | /extract-folder | /extract-to | /test  archiwum…\n") +
                         "Paker.exe /settings | /register | /unregister");
                     break;
             }
@@ -111,7 +112,7 @@ internal static class Program
     {
         string? pw = null;
         string? result = null;
-        Ui.Run(null, "Wypakowywanie: " + Path.GetFileName(archive), Path.GetFileName(archive), ref pw, (p, pf, prog, ct) =>
+        Ui.Run(null, L.T("Wypakowywanie: ") + Path.GetFileName(archive), Path.GetFileName(archive), ref pw, (p, pf, prog, ct) =>
         {
             var o = new ExtractOptions { Password = p, OnConflict = Ui.ConflictAsker(pf, OverwriteMode.Ask) };
             if (smart) result = ArchiveService.SmartExtract(archive, o, prog, ct);
@@ -132,7 +133,7 @@ internal static class Program
         string dest = f.Destination, title = Path.GetFileName(archive);
         bool keep = f.KeepFolders; var mode = f.Mode;
         string? pw = null;
-        if (Ui.Run(null, "Wypakowywanie: " + title, title, ref pw, (p, pf, prog, ct) =>
+        if (Ui.Run(null, L.T("Wypakowywanie: ") + title, title, ref pw, (p, pf, prog, ct) =>
                 ArchiveService.Extract(archive, dest, new ExtractOptions { Password = p, KeepFolders = keep, OnConflict = Ui.ConflictAsker(pf, mode) }, prog, ct))
             && f.OpenAfter)
             Ui.OpenInExplorer(dest);
@@ -143,10 +144,10 @@ internal static class Program
         string? pw = null;
         (int ok, List<string> errors) res = default;
         var name = Path.GetFileName(archive);
-        if (!Ui.Run(null, "Testowanie: " + name, name, ref pw, (p, pf, prog, ct) => res = ArchiveService.Test(archive, p, prog, ct))) return;
+        if (!Ui.Run(null, L.T("Testowanie: ") + name, name, ref pw, (p, pf, prog, ct) => res = ArchiveService.Test(archive, p, prog, ct))) return;
         res.errors ??= new();
-        if (res.errors.Count == 0) Ui.Info(null, $"{name}\n\nArchiwum jest poprawne. Sprawdzono plików: {res.ok}.");
-        else MessageBox.Show($"{name}\n\nWykryto błędy ({res.errors.Count}):\n" + string.Join("\n", res.errors.Take(15)), Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        if (res.errors.Count == 0) Ui.Info(null, L.F("{0}\n\nArchiwum jest poprawne. Sprawdzono plików: {1}.", name, res.ok));
+        else MessageBox.Show(L.F("{0}\n\nWykryto błędy ({1}):\n", name, res.errors.Count) + string.Join("\n", res.errors.Take(15)), Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     /// <summary>

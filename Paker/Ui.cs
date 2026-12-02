@@ -96,7 +96,7 @@ internal static class Ui
         var ext = isDir ? "<folder>" : Path.GetExtension(name).ToLowerInvariant();
         if (ext.Length == 0) ext = "<plik>";
         if (TypeNames.TryGetValue(ext, out var t) && !string.IsNullOrWhiteSpace(t)) return t;
-        return isDir ? "Folder plików" : ext.StartsWith('<') ? "Plik" : "Plik " + ext.TrimStart('.').ToUpperInvariant();
+        return isDir ? L.T("Folder plików") : ext.StartsWith('<') ? "Plik" : L.T("Plik ") + ext.TrimStart('.').ToUpperInvariant();
     }
 
     // ───────── formatowanie ─────────
@@ -152,13 +152,13 @@ internal static class Ui
                     Error(owner, pe.Message);
                     return false;
                 case UnauthorizedAccessException:
-                    Error(owner, "Brak uprawnień do zapisu w tym miejscu.\n\n" + pf.Error.Message);
+                    Error(owner, L.T("Brak uprawnień do zapisu w tym miejscu.\n\n") + pf.Error.Message);
                     return false;
                 case IOException io:
-                    Error(owner, "Błąd odczytu lub zapisu pliku:\n\n" + io.Message);
+                    Error(owner, L.T("Błąd odczytu lub zapisu pliku:\n\n") + io.Message);
                     return false;
                 default:
-                    Error(owner, "Nieoczekiwany błąd:\n\n" + pf.Error.Message);
+                    Error(owner, L.T("Nieoczekiwany błąd:\n\n") + pf.Error.Message);
                     return false;
             }
         }
