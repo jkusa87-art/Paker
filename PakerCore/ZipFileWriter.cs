@@ -21,7 +21,7 @@ internal sealed class ZipFileWriter : IDisposable
 
     public ZipFileWriter(Stream output, string? password, int level)
     {
-        if (!output.CanSeek) throw new ArgumentException("Wymagany strumień z możliwością przewijania.");
+        if (!output.CanSeek) throw new ArgumentException(L.T("Wymagany strumień z możliwością przewijania."));
         _out = output;
         _password = string.IsNullOrEmpty(password) ? null : Encoding.UTF8.GetBytes(password);
         _level = level <= 0 ? null : level <= 3 ? CompressionLevel.Fastest : level >= 8 ? CompressionLevel.SmallestSize : CompressionLevel.Optimal;
@@ -111,7 +111,7 @@ internal sealed class ZipFileWriter : IDisposable
                 continue;
             }
             if (!zip64 && (compSize >= 0xFFFFFFFFL || size >= 0xFFFFFFFFL))
-                throw new PakerException("Plik przekroczył 4 GB w trakcie pakowania – spróbuj ponownie.");
+                throw new PakerException(L.T("Plik przekroczył 4 GB w trakcie pakowania – spróbuj ponownie."));
 
             uint crc = enc ? 0u : counter.Crc; // AE-2: CRC = 0
             _out.Position = crcPos; W32(_out, crc);

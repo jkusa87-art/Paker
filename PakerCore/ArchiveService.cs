@@ -106,15 +106,15 @@ public static class ArchiveService
             return new WrongPasswordException(ex);
         if (ex is SharpCompress.Common.InvalidFormatException && ex.StackTrace?.Contains("SevenZip") == true)
             return string.IsNullOrEmpty(password)
-                ? new PakerException("Nie można odczytać archiwum 7z – jest zaszyfrowane (podaj hasło) albo uszkodzone.", ex) { NeedsPassword = true }
+                ? new PakerException(L.T("Nie można odczytać archiwum 7z – jest zaszyfrowane (podaj hasło) albo uszkodzone."), ex) { NeedsPassword = true }
                 : new WrongPasswordException(ex);
         if (msg.Contains("crc"))
             return string.IsNullOrEmpty(password)
-                ? new PakerException("Błąd sumy kontrolnej (CRC) – archiwum jest uszkodzone.", ex)
+                ? new PakerException(L.T("Błąd sumy kontrolnej (CRC) – archiwum jest uszkodzone."), ex)
                 : new WrongPasswordException(ex);
         if (ex is InvalidOperationException && msg.Contains("cannot determine"))
-            return new PakerException("Nie rozpoznano formatu pliku – to nie jest obsługiwane archiwum.", ex);
-        return new PakerException("Błąd archiwum: " + ex.Message, ex);
+            return new PakerException(L.T("Nie rozpoznano formatu pliku – to nie jest obsługiwane archiwum."), ex);
+        return new PakerException(L.T("Błąd archiwum: ") + ex.Message, ex);
     }
 
     /// <summary>Normalizuje ścieżkę wpisu i zabezpiecza przed wyjściem poza folder docelowy („zip slip”).</summary>
@@ -148,7 +148,7 @@ public static class ArchiveService
 
     private static string MethodName(CompressionType c) => c switch
     {
-        CompressionType.None => "Bez kompresji",
+        CompressionType.None => L.T("Bez kompresji"),
         CompressionType.LZMA2 => "LZMA2",
         CompressionType.PPMd => "PPMd",
         CompressionType.ZStandard => "Zstandard",
@@ -161,8 +161,8 @@ public static class ArchiveService
 
     private static string SafeMethod(IEntry e)
     {
-        try { return MethodName(e.CompressionType) + (e.IsEncrypted ? " (szyfrowane)" : ""); }
-        catch { return e.IsEncrypted ? "Szyfrowane" : "?"; }
+        try { return MethodName(e.CompressionType) + (e.IsEncrypted ? L.T(" (szyfrowane)") : ""); }
+        catch { return e.IsEncrypted ? L.T("Szyfrowane") : "?"; }
     }
 
     /// <summary>Uzupełnia brakujące foldery (wiele archiwów nie zawiera osobnych wpisów dla folderów).</summary>
@@ -410,7 +410,7 @@ public static class ArchiveService
             @"(\.part\d+)?\.(rar|zip|zipx|7z|tar|tgz|tbz2?|txz|tlz|gz|bz2|xz|lz|zst|arj|arc|ace|cbz|cbr|jar|apk|epub)(\.\d{3})?$|\.(tar)\.(gz|bz2|xz|lz|zst)$|\.\d{3}$",
             "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         n = System.Text.RegularExpressions.Regex.Replace(n, @"\.tar$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        return n.Length == 0 ? "archiwum" : n;
+        return n.Length == 0 ? L.T("archiwum") : n;
     }
 
     /// <summary>Przechodzi kolejno przez wszystkie wpisy w najwydajniejszy sposób dla danego archiwum.</summary>
@@ -446,7 +446,7 @@ public static class ArchiveService
         if (contents.IsEncrypted && string.IsNullOrEmpty(password)) throw new PasswordRequiredException();
         var st = new ExtractState { Total = contents.TotalSize, FilesTotal = contents.Items.Count(i => !i.IsDirectory) };
         var errors = new List<string>();
-        int ok = 0;
+        int ok = 0, pwErrors = 0;
         try
         {
             using var fs = File.OpenRead(path);
@@ -465,7 +465,12 @@ public static class ArchiveService
                         ok++;
                     }
                     catch (OperationCanceledException) { throw; }
-                    catch (Exception ex) { errors.Add($"{name}: {TranslateException(ex, password).Message}"); }
+                    catch (Exception ex)
+                    {
+                        var te = TranslateException(ex, password);
+                        if (te is PakerException { NeedsPassword: true }) pwErrors++;
+                        errors.Add($"{name}: {te.Message}");
+                    }
                     st.Files++;
                 }
             }
@@ -474,6 +479,7 @@ public static class ArchiveService
         {
             errors.Add(TranslateException(ex, password).Message);
         }
+        if (errors.Count > 0 && ok == 0 && pwErrors == errors.Count) throw new WrongPasswordException();
         return (ok, errors);
     }
 
@@ -506,7 +512,7 @@ public static class ArchiveService
                         list.Add(new SourceEntry(prefix + baseName + rel, f.FullName, false, f.Length, f.LastWriteTime));
                 }
             }
-            else throw new PakerException($"Nie znaleziono: {raw}");
+            else throw new PakerException(L.F("Nie znaleziono: {0}", raw));
         }
         return list;
     }
@@ -548,7 +554,7 @@ public static class ArchiveService
         destPath = Path.GetFullPath(destPath);
         var entries = CollectSources(sources, "", o.ContentsOnly, destPath);
         if (o.Format == OutputFormat.GZip && entries.Count(e => !e.IsDir) != 1)
-            throw new PakerException("Format GZ mieści tylko jeden plik. Do wielu plików wybierz TAR.GZ, ZIP albo 7z.");
+            throw new PakerException(L.T("Format GZ mieści tylko jeden plik. Do wielu plików wybierz TAR.GZ, ZIP albo 7z."));
         WriteArchive(destPath, o, entries, null, null, progress, ct);
     }
 
@@ -559,10 +565,10 @@ public static class ArchiveService
     public static void Modify(string archivePath, string? password, IReadOnlyCollection<string> removePaths,
         IReadOnlyList<string> addSources, string targetFolder, int level, IProgress<ProgressInfo>? progress = null, CancellationToken ct = default)
     {
-        var fmt = OutputFormats.FromFileName(archivePath) ?? throw new PakerException("Ten format archiwum można tylko rozpakować – modyfikacja działa dla ZIP, 7z i TAR.");
+        var fmt = OutputFormats.FromFileName(archivePath) ?? throw new PakerException(L.T("Ten format archiwum można tylko rozpakować – modyfikacja działa dla ZIP, 7z i TAR."));
         var contents = List(archivePath, password);
         if (contents.IsEncrypted && fmt != OutputFormat.Zip)
-            throw new PakerException("Zaszyfrowanego archiwum 7z nie można modyfikować (po zapisie straciłoby hasło). Wypakuj je i utwórz nowe.");
+            throw new PakerException(L.T("Zaszyfrowanego archiwum 7z nie można modyfikować (po zapisie straciłoby hasło). Wypakuj je i utwórz nowe."));
         if (contents.IsEncrypted && string.IsNullOrEmpty(password)) throw new PasswordRequiredException();
         var adds = CollectSources(addSources, targetFolder, false, Path.GetFullPath(archivePath));
         var addNames = new HashSet<string>(adds.Select(a => a.EntryName), StringComparer.OrdinalIgnoreCase);
