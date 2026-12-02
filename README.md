@@ -1,10 +1,21 @@
-# Paker – darmowy archiwizator dla Windows
+# Paker – darmowy archiwizator dla Windows i Androida
 
 ![Paker](art/paker-512.png)
 
-**Pobierz:** [najnowsza wersja](https://github.com/jkusa87-art/Paker/releases/latest) – plik `Paker-Setup-…exe`.
+## 📥 Pobierz
 
-Licencja: **MIT** (darmowy także do użytku komercyjnego). Interfejs po polsku.
+Paker jest dostępny w dwóch wersjach – obie za darmo, w 14 językach:
+
+| | Wersja | Plik do pobrania | Wymagania |
+|---|---|---|---|
+| 🖥️ | **Windows** | `Paker-Setup-…exe` (instalator) lub `Paker-…-przenosny.zip` (bez instalacji) | Windows 10 / 11, 64-bit |
+| 📱 | **Android** | `Paker-….apk` | Android 8.0 lub nowszy |
+
+👉 **[Pobierz najnowszą wersję](https://github.com/jkusa87-art/Paker/releases/latest)** – pliki są na dole strony, w sekcji **Assets**.
+
+Obie wersje same sprawdzają, czy jest nowa wersja, i proponują aktualizację.
+
+Licencja: **MIT** (darmowy także do użytku komercyjnego).
 
 ## Co potrafi
 
