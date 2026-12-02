@@ -1,0 +1,79 @@
+# Paker – darmowy archiwizator dla Windows
+
+![Paker](art/paker-512.png)
+
+**Pobierz:** [najnowsza wersja](https://github.com/jkusa87-art/Paker/releases/latest) – plik `Paker-Setup-…exe`.
+
+Licencja: **MIT** (darmowy także do użytku komercyjnego). Interfejs po polsku.
+
+## Co potrafi
+
+| | Formaty |
+|---|---|
+| **Rozpakowuje** | ZIP, ZIPX, RAR 1.5–5 (także wieloczęściowe `.part1.rar` / `.r00` i z hasłem), 7z (także dzielone `.7z.001`, z hasłem), TAR, TAR.GZ/TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ, TAR.Z, GZ, BZ2, XZ, ARJ |
+| **Pakuje** | ZIP (opcjonalnie z hasłem **AES-256**), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ |
+| **Modyfikuje** | ZIP, 7z, TAR, TAR.GZ, TAR.BZ2 – dodawanie i usuwanie plików w otwartym archiwum |
+
+- Przeglądanie archiwum jak folderu, podwójne kliknięcie otwiera plik, przeciąganie plików do i z Eksploratora
+- „Wypakuj tutaj” (inteligentnie: jeden folder w archiwum → bez dodatkowego folderu), „Wypakuj do…”, wypakowanie zaznaczonych
+- Test integralności (CRC), pytanie o nadpisanie (Tak / Nie / dla wszystkich / zmień nazwę)
+- Polskie znaki: nazwy w ZIP zapisywane w UTF-8, stare archiwa z polskiego Windowsa (CP852) odczytywane poprawnie
+- Ochrona przed „zip slip” (pliki nie wyjdą poza folder docelowy)
+- Menu kontekstowe Eksploratora (Dodaj do archiwum, Spakuj do ZIP/7z, Wypakuj tutaj…), obsługa wielu zaznaczonych plików
+- Instalacja bez uprawnień administratora (Narzędzia → Integracja z Windows), wpis w „Aplikacje i funkcje”
+
+RAR można tylko rozpakowywać – tworzenie RAR jest zastrzeżone przez autora formatu (tak samo w 7-Zipie i Bandizipie).
+
+## Instalacja
+
+Uruchom **`Paker-Setup-…exe`** i klikaj „Dalej”. Instalator nie wymaga uprawnień administratora
+(program trafia do `%LOCALAPPDATA%\Programs\Paker`), dodaje skrót w Menu Start, polecenia pod prawym
+przyciskiem myszy, skojarzenia archiwów z ikonami i wpis w „Aplikacje i funkcje” (odinstalowanie).
+
+Pod prawym przyciskiem myszy:
+- na archiwum: **Otwórz w Pakerze**, **Wypakuj pliki…**, **Wypakuj tutaj**, **Wypakuj do osobnego folderu**, **Testuj archiwum**
+- na dowolnych plikach i folderach: **Dodaj do archiwum…**, **Spakuj do ZIP**, **Spakuj do 7z**
+
+Windows 11 chowa polecenia programów pod „Pokaż więcej opcji”. Instalator może włączyć pełne menu od razu
+(opcja do wyłączenia w Narzędzia → Ustawienia integracji z Windows).
+
+Wersja przenośna (bez instalacji): `Paker.exe` z paczki `Paker-…-przenosny.zip`.
+
+## Aktualizacje
+
+Paker raz na dobę sprawdza, czy na GitHubie jest nowsze wydanie, i proponuje aktualizację (pobiera instalator,
+sprawdza sumę kontrolną i instaluje go po cichu z zachowaniem ustawień). Ręcznie: **Pomoc → Sprawdź aktualizacje…**.
+
+## Wydawanie nowej wersji
+
+```
+git tag v1.3.0
+git push origin v1.3.0
+```
+
+GitHub Actions (`.github/workflows/wydanie.yml`) zbuduje program, instalator i wersję przenośną i opublikuje je jako wydanie.
+
+## Wiersz poleceń
+
+```
+Paker.exe archiwum.zip                   otwórz archiwum
+Paker.exe /add pliki…                    okno „Dodaj do archiwum”
+Paker.exe /zip pliki…   /7z pliki…       szybkie pakowanie obok plików
+Paker.exe /extract-here archiwum…        wypakuj tutaj (inteligentnie)
+Paker.exe /extract-folder archiwum…      wypakuj do folderu o nazwie archiwum
+Paker.exe /extract-to archiwum           wypakuj do… (okno wyboru)
+Paker.exe /test archiwum…                testuj
+Paker.exe /settings | /register | /unregister
+```
+
+## Budowanie ze źródeł
+
+Wymagany .NET 8 SDK (instalator: NSIS 3). Uruchom `build.cmd` albo:
+
+```
+dotnet publish Paker\Paker.csproj -c Release -o dist
+```
+
+Struktura: `art` – ikony (SVG), `installer` – skrypt instalatora NSIS, `PakerCore` – cała logika archiwów (bez interfejsu, wieloplatformowa), `Paker` – aplikacja WinForms.
+
+Komponenty zewnętrzne: SharpCompress (MIT) – patrz `THIRD-PARTY-NOTICES.txt`.
