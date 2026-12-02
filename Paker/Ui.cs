@@ -47,6 +47,31 @@ internal static class Ui
         return bmp;
     }
 
+    /// <summary>Klatki animacji „Paker podnosi sztangę” w rozmiarze px × px.</summary>
+    public static Bitmap[] LiftFrames(int px)
+    {
+        try
+        {
+            using var s = typeof(Ui).Assembly.GetManifestResourceStream("lift-strip.png");
+            if (s == null) return Array.Empty<Bitmap>();
+            using var strip = new Bitmap(s);
+            int n = strip.Width / strip.Height, fs = strip.Height;
+            var frames = new Bitmap[n];
+            for (int i = 0; i < n; i++)
+            {
+                var bmp = new Bitmap(px, px);
+                using var g = Graphics.FromImage(bmp);
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                g.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+                g.DrawImage(strip, new Rectangle(0, 0, px, px), new Rectangle(i * fs, 0, fs, fs), GraphicsUnit.Pixel);
+                frames[i] = bmp;
+            }
+            return frames;
+        }
+        catch { return Array.Empty<Bitmap>(); }
+    }
+
     // ───────── ikony z czcionki systemowej (Windows 10/11) ─────────
 
     private static readonly string GlyphFont =
