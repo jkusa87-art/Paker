@@ -19,7 +19,11 @@ internal static class Program
         Application.ThreadException += (_, e) => Ui.Error(null, L.T("Nieoczekiwany błąd:\n") + e.Exception.Message);
 
         string? cmd = args.Length > 0 && args[0].StartsWith('/') ? args[0].ToLowerInvariant() : null;
-        var files = (cmd == null ? args : args.Skip(1)).Where(a => a.Length > 0).ToList();
+        var files = ExpandLists((cmd == null ? args : args.Skip(1)).Where(a => a.Length > 0)).ToList();
+
+        // Wersja ze sklepu: polecenia instalatora (rejestr, Eksplorator) nie mają zastosowania.
+        if (AppEnv.IsPackaged && cmd is "/setup" or "/register" or "/unregister" or "/restart-explorer" or "/settings" or "/set-default")
+            return;
 
         if (cmd != null && MultiCommands.Contains(cmd))
         {
@@ -91,6 +95,26 @@ internal static class Program
         catch (Exception ex)
         {
             Ui.Error(null, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// „--list=plik” – lista ścieżek (jedna w wierszu, UTF-8) przekazana przez rozszerzenie menu Eksploratora
+    /// w wersji MSIX; plik tymczasowy jest usuwany po odczytaniu.
+    /// </summary>
+    private static IEnumerable<string> ExpandLists(IEnumerable<string> args)
+    {
+        foreach (var a in args)
+        {
+            if (a.StartsWith("--list=", StringComparison.OrdinalIgnoreCase))
+            {
+                var path = a[7..].Trim('"');
+                string[] lines;
+                try { lines = File.ReadAllLines(path); } catch { continue; }
+                try { File.Delete(path); } catch { }
+                foreach (var l in lines) if (l.Trim().Length > 0) yield return l.Trim();
+            }
+            else yield return a;
         }
     }
 
