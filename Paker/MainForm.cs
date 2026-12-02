@@ -58,12 +58,17 @@ internal sealed class MainForm : Form
 
         var mTools = new ToolStripMenuItem(L.T("&Narzędzia"));
         mTools.DropDownItems.Add(BuildLanguageMenu());
-        mTools.DropDownItems.Add(Item(L.T("Ustawienia integracji z Windows…"), Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
+        // W wersji ze sklepu (MSIX) menu Eksploratora i skojarzenia zapewnia pakiet, a aktualizacje – Microsoft Store.
+        if (!AppEnv.IsPackaged)
+            mTools.DropDownItems.Add(Item(L.T("Ustawienia integracji z Windows…"), Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
         var mHelp = new ToolStripMenuItem(L.T("Pomo&c"));
-        mHelp.DropDownItems.Add(Item(L.T("Sprawdź aktualizacje…"), Keys.None, (_, _) => Updater.CheckManually(this)));
-        var autoUpd = new ToolStripMenuItem(L.T("Sprawdzaj aktualizacje automatycznie")) { Checked = Updater.AutoCheck, CheckOnClick = true };
-        autoUpd.CheckedChanged += (_, _) => Updater.AutoCheck = autoUpd.Checked;
-        mHelp.DropDownItems.Add(autoUpd);
+        if (!AppEnv.IsPackaged)
+        {
+            mHelp.DropDownItems.Add(Item(L.T("Sprawdź aktualizacje…"), Keys.None, (_, _) => Updater.CheckManually(this)));
+            var autoUpd = new ToolStripMenuItem(L.T("Sprawdzaj aktualizacje automatycznie")) { Checked = Updater.AutoCheck, CheckOnClick = true };
+            autoUpd.CheckedChanged += (_, _) => Updater.AutoCheck = autoUpd.Checked;
+            mHelp.DropDownItems.Add(autoUpd);
+        }
         mHelp.DropDownItems.Add(Item(L.T("Strona programu (GitHub)"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(new ToolStripSeparator());
         mHelp.DropDownItems.Add(Item(L.T("O programie"), Keys.F1, (_, _) => About()));
@@ -170,7 +175,7 @@ internal sealed class MainForm : Form
         }
         KeyDown += OnKeyDown;
         SetArchiveVisible(false);
-        Shown += (_, _) => Updater.CheckInBackground(this);
+        Shown += (_, _) => { if (!AppEnv.IsPackaged) Updater.CheckInBackground(this); };
     }
 
     // ───────────────────────── budowa UI ─────────────────────────
@@ -205,7 +210,8 @@ internal sealed class MainForm : Form
             k.SetValue("Language", code);
         L.Init(code);
         // napisy w menu pod prawym przyciskiem myszy też w nowym języku
-        try { if (Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Capabilities") != null) ShellIntegration.Apply(IntegrationSettings.Load()); } catch { }
+        if (!AppEnv.IsPackaged)
+            try { if (Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Capabilities") != null) ShellIntegration.Apply(IntegrationSettings.Load()); } catch { }
         if (Ui.Confirm(this, L.T("Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?")))
         {
             Application.Restart();
