@@ -122,7 +122,7 @@ internal static class Program
                 ArchiveService.Extract(archive, dest, o, prog, ct);
                 result = dest;
             }
-        });
+        }, lift: LiftMode.Shrink);
     }
 
     private static void ExtractTo(string archive)
@@ -134,7 +134,7 @@ internal static class Program
         bool keep = f.KeepFolders; var mode = f.Mode;
         string? pw = null;
         if (Ui.Run(null, L.T("Wypakowywanie: ") + title, title, ref pw, (p, pf, prog, ct) =>
-                ArchiveService.Extract(archive, dest, new ExtractOptions { Password = p, KeepFolders = keep, OnConflict = Ui.ConflictAsker(pf, mode) }, prog, ct))
+                ArchiveService.Extract(archive, dest, new ExtractOptions { Password = p, KeepFolders = keep, OnConflict = Ui.ConflictAsker(pf, mode) }, prog, ct), lift: LiftMode.Shrink)
             && f.OpenAfter)
             Ui.OpenInExplorer(dest);
     }

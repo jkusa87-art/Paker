@@ -417,7 +417,7 @@ internal sealed class MainForm : Form
         var folder = _folder.Length > 0 ? _folder : null;
         string? pw = _password;
         var ok = Ui.Run(this, L.T("Przygotowywanie plików"), Path.GetFileName(arc), ref pw,
-            (p, pf, prog, ct) => result = ArchiveService.ExtractToTemp(arc, p, paths, folder, prog, ct));
+            (p, pf, prog, ct) => result = ArchiveService.ExtractToTemp(arc, p, paths, folder, prog, ct), lift: LiftMode.Shrink);
         _password = pw;
         return ok ? result : null;
     }
@@ -443,7 +443,7 @@ internal sealed class MainForm : Form
         string? result = null;
         string? pw = _password;
         var ok = Ui.Run(this, L.T("Wypakowywanie"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
-            result = ArchiveService.SmartExtract(arc, new ExtractOptions { Password = p, OnConflict = Ui.ConflictAsker(pf, OverwriteMode.Ask) }, prog, ct));
+            result = ArchiveService.SmartExtract(arc, new ExtractOptions { Password = p, OnConflict = Ui.ConflictAsker(pf, OverwriteMode.Ask) }, prog, ct), lift: LiftMode.Shrink);
         _password = pw;
         if (ok && result != null) Ui.OpenInExplorer(result);
     }
@@ -459,7 +459,7 @@ internal sealed class MainForm : Form
             count = ArchiveService.Extract(arc, dest, new ExtractOptions
             {
                 Password = p, OnlyPaths = only, StripPrefix = strip, KeepFolders = keepFolders, OnConflict = Ui.ConflictAsker(pf, mode)
-            }, prog, ct));
+            }, prog, ct), lift: LiftMode.Shrink);
         _password = pw;
         if (!ok) return;
         _status.Text = L.F("Wypakowano {0} plików do: {1}", count, dest);
@@ -504,7 +504,7 @@ internal sealed class MainForm : Form
         if (!Ui.Confirm(this, L.F("Dodać {0} element(y) {1}?\n\nIstniejące pliki o tych samych nazwach zostaną zastąpione.", files.Count, where))) return;
         string? pw = _password;
         if (Ui.Run(this, L.T("Dodawanie do archiwum"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
-                ArchiveService.Modify(arc, p, Array.Empty<string>(), files, folder, 5, prog, ct)))
+                ArchiveService.Modify(arc, p, Array.Empty<string>(), files, folder, 5, prog, ct), lift: LiftMode.Grow))
         {
             _password = pw;
             OpenArchive(arc, folder);
