@@ -24,6 +24,16 @@ Licencja: **MIT** (darmowy także do użytku komercyjnego). Interfejs po polsku.
 
 RAR można tylko rozpakowywać – tworzenie RAR jest zastrzeżone przez autora formatu (tak samo w 7-Zipie i Bandizipie).
 
+## Języki / Languages
+
+Paker (Windows i Android) działa w 14 językach: polski, English, Deutsch, Français, Español, Italiano, Português, Nederlands, Čeština, Slovenčina, Українська, Русский, Türkçe, 中文.
+
+- Domyślnie program używa języka systemu; jeśli go nie ma na liście – angielskiego.
+- Język zmienisz w menu **🌐 Język / Language** (Windows: pasek menu, Android: menu ⋮).
+- Instalator Windows pyta o język (podpowiada język systemu) i ustawia go też w programie.
+
+Dodanie języka: skopiuj `PakerCore/Lang/en.json` jako `<kod>.json`, przetłumacz wartości (klucze to oryginalne polskie teksty, zachowaj `{0}`, `{1}`), dopisz kod do `L.Languages` w `PakerCore/L.cs`.
+
 ## Instalacja
 
 Uruchom **`Paker-Setup-…exe`** i klikaj „Dalej”. Instalator nie wymaga uprawnień administratora
