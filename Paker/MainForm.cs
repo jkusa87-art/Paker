@@ -118,7 +118,8 @@ internal sealed class MainForm : Form
 
         // ── ekran powitalny ──
         _welcome = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
-        var logo = new PictureBox { Image = Ui.AppIcon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(LogicalToDeviceUnits(96), LogicalToDeviceUnits(96)) };
+        var logoPx = LogicalToDeviceUnits(112);
+        var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx) };
         var hello = new Label
         {
             Text = L.T("Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować."),

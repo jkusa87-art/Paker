@@ -23,6 +23,30 @@ internal static class Ui
         return SystemIcons.Application;
     }
 
+    /// <summary>Ostre logo (maskotka) w podanym rozmiarze w pikselach – skalowane z PNG 256 px.</summary>
+    public static Bitmap Logo(int px)
+    {
+        Image? src = null;
+        try
+        {
+            using var s = typeof(Ui).Assembly.GetManifestResourceStream("paker-logo.png");
+            if (s != null) src = Image.FromStream(s);
+        }
+        catch { }
+        src ??= new Icon(AppIcon, 256, 256).ToBitmap();
+        var bmp = new Bitmap(px, px);
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            g.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+            g.DrawImage(src, new Rectangle(0, 0, px, px));
+        }
+        src.Dispose();
+        return bmp;
+    }
+
     // ───────── ikony z czcionki systemowej (Windows 10/11) ─────────
 
     private static readonly string GlyphFont =

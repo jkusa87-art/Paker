@@ -196,7 +196,7 @@ internal sealed class UpdateForm : Form
         Font = new Font("Segoe UI", 9f);
         ClientSize = new Size(520, 380);
 
-        var logo = new PictureBox { Image = Ui.AppIcon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(16, 14), Size = new Size(56, 56) };
+        var logo = new PictureBox { Image = Ui.Logo(LogicalToDeviceUnits(56)), SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(16, 14), Size = new Size(56, 56) };
         var title = new Label
         {
             Text = L.F("Dostępna jest nowa wersja Pakera: {0}", info.Version.ToString(3)),
