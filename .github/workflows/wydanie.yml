@@ -41,7 +41,7 @@ jobs:
       - name: Rozszerzenie menu Eksploratora (PakerShell.dll)
         run: |
           cd PakerShell
-          cl /nologo /LD /EHsc /O2 /std:c++17 /utf-8 /DUNICODE /D_UNICODE PakerShell.cpp /link /DEF:PakerShell.def ole32.lib shell32.lib shlwapi.lib uuid.lib advapi32.lib /OUT:PakerShell.dll
+          cl /nologo /LD /EHsc /O2 /std:c++17 /utf-8 /DUNICODE /D_UNICODE PakerShell.cpp /link /DEF:PakerShell.def ole32.lib shell32.lib shlwapi.lib uuid.lib advapi32.lib user32.lib /OUT:PakerShell.dll
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Pakiet MSIX dla Microsoft Store
