@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Paker.Droid</RootNamespace>
+    <AssemblyName>Paker</AssemblyName>
+    <ApplicationId>io.github.jkusa87art.paker</ApplicationId>
+    <ApplicationTitle>Paker</ApplicationTitle>
+    <!-- wersja: w GitHub Actions ustawiana z tagu (np. v1.3.0 -> 1.3.0 / 10300) -->
+    <ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>10200</ApplicationVersion>
+    <UpdateRepo Condition="'$(UpdateRepo)' == ''">jkusa87-art/Paker</UpdateRepo>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <TrimMode>partial</TrimMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+    <TrimmerRootAssembly Include="SharpCompress" RootMode="All" />
+    <TrimmerRootAssembly Include="PakerCore" RootMode="All" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PakerCore\PakerCore.csproj" />
+    <PackageReference Include="Xamarin.AndroidX.Core" Version="1.13.1.3" />
+  </ItemGroup>
+</Project>
