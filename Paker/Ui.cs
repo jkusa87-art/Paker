@@ -1,0 +1,198 @@
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Runtime.InteropServices;
+using Paker.Core;
+
+namespace Paker;
+
+/// <summary>Wspólne elementy interfejsu: ikony, formatowanie, okna dialogowe, uruchamianie zadań z paskiem postępu.</summary>
+internal static class Ui
+{
+    public const string AppName = "Paker";
+
+    public static Icon AppIcon { get; } = LoadAppIcon();
+
+    private static Icon LoadAppIcon()
+    {
+        try
+        {
+            using var s = typeof(Ui).Assembly.GetManifestResourceStream("paker.ico");
+            if (s != null) return new Icon(s);
+        }
+        catch { }
+        return SystemIcons.Application;
+    }
+
+    // ───────── ikony z czcionki systemowej (Windows 10/11) ─────────
+
+    private static readonly string GlyphFont =
+        new InstalledFontCollection().Families.Any(f => f.Name == "Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
+
+    public static Bitmap Glyph(char glyph, int px, Color color)
+    {
+        var bmp = new Bitmap(px, px);
+        using var g = Graphics.FromImage(bmp);
+        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var f = new Font(GlyphFont, px * 0.62f, GraphicsUnit.Pixel);
+        using var b = new SolidBrush(color);
+        var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        g.DrawString(glyph.ToString(), f, b, new RectangleF(0, 1, px, px), sf);
+        return bmp;
+    }
+
+    public static readonly Color Accent = Color.FromArgb(220, 110, 20);
+    public static readonly Color Ink = Color.FromArgb(40, 48, 64);
+
+    // ───────── ikony typów plików z powłoki Windows ─────────
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct SHFILEINFO
+    {
+        public IntPtr hIcon; public int iIcon; public uint dwAttributes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szDisplayName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string szTypeName;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SHGetFileInfo(string path, uint attrs, ref SHFILEINFO psfi, uint cb, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr h);
+
+    private const uint SHGFI_ICON = 0x100, SHGFI_SMALLICON = 0x1, SHGFI_USEFILEATTRIBUTES = 0x10, SHGFI_TYPENAME = 0x400;
+    private const uint FILE_ATTRIBUTE_DIRECTORY = 0x10, FILE_ATTRIBUTE_NORMAL = 0x80;
+
+    private static readonly Dictionary<string, string> TypeNames = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Zwraca klucz ikony w ImageList (dodaje ją przy pierwszym użyciu).</summary>
+    public static string IconKey(ImageList list, string name, bool isDir)
+    {
+        var ext = isDir ? "<folder>" : Path.GetExtension(name).ToLowerInvariant();
+        if (ext.Length == 0) ext = "<plik>";
+        if (list.Images.ContainsKey(ext)) return ext;
+        try
+        {
+            var info = new SHFILEINFO();
+            var probe = isDir ? "folder" : "plik" + (ext.StartsWith('<') ? "" : ext);
+            SHGetFileInfo(probe, isDir ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL, ref info, (uint)Marshal.SizeOf(info),
+                SHGFI_ICON | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES | SHGFI_TYPENAME);
+            if (info.hIcon != IntPtr.Zero)
+            {
+                using var ico = Icon.FromHandle(info.hIcon);
+                list.Images.Add(ext, (Icon)ico.Clone());
+                DestroyIcon(info.hIcon);
+            }
+            TypeNames[ext] = info.szTypeName ?? "";
+        }
+        catch { }
+        if (!list.Images.ContainsKey(ext))
+            list.Images.Add(ext, Glyph(isDir ? '\uE8B7' : '\uE8A5', 16, isDir ? Color.Goldenrod : Ink));
+        return ext;
+    }
+
+    public static string TypeName(string name, bool isDir)
+    {
+        var ext = isDir ? "<folder>" : Path.GetExtension(name).ToLowerInvariant();
+        if (ext.Length == 0) ext = "<plik>";
+        if (TypeNames.TryGetValue(ext, out var t) && !string.IsNullOrWhiteSpace(t)) return t;
+        return isDir ? "Folder plików" : ext.StartsWith('<') ? "Plik" : "Plik " + ext.TrimStart('.').ToUpperInvariant();
+    }
+
+    // ───────── formatowanie ─────────
+
+    public static string Size(long bytes)
+    {
+        if (bytes < 0) return "";
+        string[] u = { "B", "KB", "MB", "GB", "TB" };
+        double v = bytes; int i = 0;
+        while (v >= 1024 && i < u.Length - 1) { v /= 1024; i++; }
+        return i == 0 ? $"{bytes} B" : $"{v:0.##} {u[i]}";
+    }
+
+    public static void Error(IWin32Window? owner, string message) =>
+        MessageBox.Show(owner, message, AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+    public static void Info(IWin32Window? owner, string message) =>
+        MessageBox.Show(owner, message, AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    public static bool Confirm(IWin32Window? owner, string message) =>
+        MessageBox.Show(owner, message, AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+
+    // ───────── zadania w tle ─────────
+
+    /// <summary>
+    /// Uruchamia operację z oknem postępu. Gdy archiwum wymaga hasła – pyta i ponawia.
+    /// Zwraca true, jeśli operacja się powiodła.
+    /// </summary>
+    public static bool Run(IWin32Window? owner, string title, string archiveName, ref string? password,
+        Action<string?, ProgressForm, IProgress<ProgressInfo>, CancellationToken> work, bool indeterminate = false)
+    {
+        bool wrong = false;
+        while (true)
+        {
+            var pw = password;
+            using var pf = new ProgressForm(title, indeterminate);
+            pf.Work = (p, ct) => work(pw, pf, p, ct);
+            if (owner == null) pf.ShowDialog(); else pf.ShowDialog(owner);
+
+            switch (pf.Error)
+            {
+                case null:
+                    return true;
+                case OperationCanceledException:
+                    return false;
+                case PakerException { NeedsPassword: true }:
+                    wrong = pw != null;
+                    var np = PasswordForm.Ask(owner, archiveName, wrong);
+                    if (np == null) return false;
+                    password = np;
+                    continue;
+                case PakerException pe:
+                    Error(owner, pe.Message);
+                    return false;
+                case UnauthorizedAccessException:
+                    Error(owner, "Brak uprawnień do zapisu w tym miejscu.\n\n" + pf.Error.Message);
+                    return false;
+                case IOException io:
+                    Error(owner, "Błąd odczytu lub zapisu pliku:\n\n" + io.Message);
+                    return false;
+                default:
+                    Error(owner, "Nieoczekiwany błąd:\n\n" + pf.Error.Message);
+                    return false;
+            }
+        }
+    }
+
+    /// <summary>Wersja bez hasła (np. tworzenie archiwum).</summary>
+    public static bool Run(IWin32Window? owner, string title, Action<ProgressForm, IProgress<ProgressInfo>, CancellationToken> work)
+    {
+        string? none = null;
+        return Run(owner, title, "", ref none, (_, pf, p, ct) => work(pf, p, ct));
+    }
+
+    /// <summary>Funkcja do pytania o nadpisanie – wywoływana z wątku roboczego.</summary>
+    public static Func<string, OverwriteChoice> ConflictAsker(ProgressForm pf, OverwriteMode mode) => mode switch
+    {
+        OverwriteMode.Overwrite => _ => OverwriteChoice.YesToAll,
+        OverwriteMode.Skip => _ => OverwriteChoice.NoToAll,
+        OverwriteMode.Rename => _ => OverwriteChoice.Rename,
+        _ => path => (OverwriteChoice)pf.Invoke(() => { pf.Opacity = 1; return OverwriteForm.Ask(pf, path); }),
+    };
+
+    public static void OpenInExplorer(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{path}\"");
+            else
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch { }
+    }
+
+    public static Label Caption(string text) => new() { Text = text, AutoSize = true, Margin = new Padding(0, 8, 0, 2) };
+}
+
+public enum OverwriteMode { Ask, Overwrite, Skip, Rename }
