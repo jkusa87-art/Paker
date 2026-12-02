@@ -36,8 +36,8 @@ internal sealed class ProgressForm : Form
         _file = new Label { AutoSize = false, Dock = DockStyle.Top, Height = 22, AutoEllipsis = true, ForeColor = Color.DimGray };
         _bar = new ProgressBar { Dock = DockStyle.Top, Height = 22, Style = indeterminate ? ProgressBarStyle.Marquee : ProgressBarStyle.Continuous, MarqueeAnimationSpeed = 30 };
         _stats = new Label { AutoSize = false, Dock = DockStyle.Top, Height = 24, ForeColor = Color.DimGray, Padding = new Padding(0, 4, 0, 0) };
-        _cancel = new Button { Text = "Anuluj", Width = 100, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
-        _cancel.Click += (_, _) => { _cancel.Enabled = false; _cancel.Text = "Anulowanie…"; _cts.Cancel(); };
+        _cancel = new Button { Text = L.T("Anuluj"), Width = 100, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+        _cancel.Click += (_, _) => { _cancel.Enabled = false; _cancel.Text = L.T("Anulowanie…"); _cts.Cancel(); };
 
         var bottom = new Panel { Dock = DockStyle.Bottom, Height = 36 };
         _cancel.Location = new Point(bottom.Width - _cancel.Width, 4);
@@ -92,8 +92,8 @@ internal sealed class ProgressForm : Form
         var secs = Math.Max(0.5, _sw.Elapsed.TotalSeconds);
         var speed = p.BytesDone / secs;
         var eta = speed > 0 && p.BytesTotal > p.BytesDone ? TimeSpan.FromSeconds((p.BytesTotal - p.BytesDone) / speed) : TimeSpan.Zero;
-        _stats.Text = $"{p.FilesDone} z {p.FilesTotal} plików   •   {Ui.Size(p.BytesDone)} z {Ui.Size(p.BytesTotal)}   •   {Ui.Size((long)speed)}/s" +
-                      (eta.TotalSeconds >= 2 ? $"   •   pozostało ok. {(eta.TotalHours >= 1 ? eta.ToString(@"h\:mm\:ss") : eta.ToString(@"m\:ss"))}" : "");
+        _stats.Text = L.F("{0} z {1} plików   •   {2} z {3}   •   {4}/s", p.FilesDone, p.FilesTotal, Ui.Size(p.BytesDone), Ui.Size(p.BytesTotal), Ui.Size((long)speed)) +
+                      (eta.TotalSeconds >= 2 ? L.F("   •   pozostało ok. {0}", (eta.TotalHours >= 1 ? eta.ToString(@"h\:mm\:ss") : eta.ToString(@"m\:ss"))) : "");
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -104,7 +104,7 @@ internal sealed class ProgressForm : Form
             e.Cancel = true;
             _cts.Cancel();
             _cancel.Enabled = false;
-            _cancel.Text = "Anulowanie…";
+            _cancel.Text = L.T("Anulowanie…");
         }
         base.OnFormClosing(e);
     }
@@ -121,7 +121,7 @@ internal sealed class PasswordForm : Form
 
     private PasswordForm(string archiveName, bool wrong)
     {
-        Text = "Hasło – " + Ui.AppName;
+        Text = L.T("Hasło – ") + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -133,14 +133,14 @@ internal sealed class PasswordForm : Form
 
         var lbl = new Label
         {
-            Text = (wrong ? "Hasło jest nieprawidłowe. Spróbuj ponownie.\n" : "") + $"Podaj hasło do archiwum „{archiveName}”:",
+            Text = (wrong ? L.T("Hasło jest nieprawidłowe. Spróbuj ponownie.\n") : "") + L.F("Podaj hasło do archiwum „{0}”:", archiveName),
             Location = new Point(16, 14), Size = new Size(388, 40), ForeColor = wrong ? Color.Firebrick : SystemColors.ControlText
         };
         _box = new TextBox { Location = new Point(16, 60), Width = 388, UseSystemPasswordChar = true };
-        var show = new CheckBox { Text = "Pokaż hasło", Location = new Point(16, 92), AutoSize = true };
+        var show = new CheckBox { Text = L.T("Pokaż hasło"), Location = new Point(16, 92), AutoSize = true };
         show.CheckedChanged += (_, _) => _box.UseSystemPasswordChar = !show.Checked;
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(218, 124), Size = new Size(90, 30) };
-        var cancel = new Button { Text = "Anuluj", DialogResult = DialogResult.Cancel, Location = new Point(314, 124), Size = new Size(90, 30) };
+        var cancel = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(314, 124), Size = new Size(90, 30) };
         Controls.AddRange(new Control[] { lbl, _box, show, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
     }
@@ -160,7 +160,7 @@ internal sealed class OverwriteForm : Form
 
     private OverwriteForm(string path)
     {
-        Text = "Plik już istnieje – " + Ui.AppName;
+        Text = L.T("Plik już istnieje – ") + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -174,16 +174,16 @@ internal sealed class OverwriteForm : Form
         var lbl = new Label
         {
             Location = new Point(16, 14), Size = new Size(488, 80), AutoEllipsis = true,
-            Text = $"W folderze docelowym istnieje już plik:\n{fi.Name}\n\n" +
-                   (fi.Exists ? $"Rozmiar: {Ui.Size(fi.Length)}, zmodyfikowano: {fi.LastWriteTime:g}\n" : "") +
-                   "Czy zastąpić go plikiem z archiwum?"
+            Text = L.F("W folderze docelowym istnieje już plik:\n{0}\n\n", fi.Name) +
+                   (fi.Exists ? L.F("Rozmiar: {0}, zmodyfikowano: {1:g}\n", Ui.Size(fi.Length), fi.LastWriteTime) : "") +
+                   L.T("Czy zastąpić go plikiem z archiwum?")
         };
         Controls.Add(lbl);
 
         var buttons = new (string text, OverwriteChoice c)[]
         {
-            ("Tak", OverwriteChoice.Yes), ("Tak dla wszystkich", OverwriteChoice.YesToAll), ("Zmień nazwę", OverwriteChoice.Rename),
-            ("Nie", OverwriteChoice.No), ("Nie dla wszystkich", OverwriteChoice.NoToAll), ("Anuluj", OverwriteChoice.Cancel),
+            (L.T("Tak"), OverwriteChoice.Yes), (L.T("Tak dla wszystkich"), OverwriteChoice.YesToAll), (L.T("Zmień nazwę"), OverwriteChoice.Rename),
+            (L.T("Nie"), OverwriteChoice.No), (L.T("Nie dla wszystkich"), OverwriteChoice.NoToAll), (L.T("Anuluj"), OverwriteChoice.Cancel),
         };
         for (int i = 0; i < buttons.Length; i++)
         {
@@ -217,7 +217,7 @@ internal sealed class ExtractForm : Form
 
     public ExtractForm(string suggested, bool selectionOnly)
     {
-        Text = (selectionOnly ? "Wypakuj zaznaczone" : "Wypakuj") + " – " + Ui.AppName;
+        Text = (selectionOnly ? L.T("Wypakuj zaznaczone") : L.T("Wypakuj")) + " – " + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -227,22 +227,22 @@ internal sealed class ExtractForm : Form
         Font = new Font("Segoe UI", 9f);
         ClientSize = new Size(560, 250);
 
-        Controls.Add(new Label { Text = "Folder docelowy (zostanie utworzony, jeśli nie istnieje):", Location = new Point(16, 14), AutoSize = true });
+        Controls.Add(new Label { Text = L.T("Folder docelowy (zostanie utworzony, jeśli nie istnieje):"), Location = new Point(16, 14), AutoSize = true });
         _dest = new TextBox { Text = suggested, Location = new Point(16, 38), Width = 430 };
-        var browse = new Button { Text = "Przeglądaj…", Location = new Point(452, 36), Size = new Size(92, 28) };
+        var browse = new Button { Text = L.T("Przeglądaj…"), Location = new Point(452, 36), Size = new Size(92, 28) };
         browse.Click += (_, _) =>
         {
-            using var d = new FolderBrowserDialog { SelectedPath = Directory.Exists(_dest.Text) ? _dest.Text : Path.GetDirectoryName(_dest.Text) ?? "", ShowNewFolderButton = true, UseDescriptionForTitle = true, Description = "Wybierz folder docelowy" };
+            using var d = new FolderBrowserDialog { SelectedPath = Directory.Exists(_dest.Text) ? _dest.Text : Path.GetDirectoryName(_dest.Text) ?? "", ShowNewFolderButton = true, UseDescriptionForTitle = true, Description = L.T("Wybierz folder docelowy") };
             if (d.ShowDialog(this) == DialogResult.OK) _dest.Text = d.SelectedPath;
         };
-        Controls.Add(new Label { Text = "Gdy plik już istnieje:", Location = new Point(16, 80), AutoSize = true });
+        Controls.Add(new Label { Text = L.T("Gdy plik już istnieje:"), Location = new Point(16, 80), AutoSize = true });
         _mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 102), Width = 260 };
-        _mode.Items.AddRange(new object[] { "Pytaj", "Zastępuj bez pytania", "Pomijaj istniejące", "Zmieniaj nazwę automatycznie" });
+        _mode.Items.AddRange(new object[] { L.T("Pytaj"), L.T("Zastępuj bez pytania"), L.T("Pomijaj istniejące"), L.T("Zmieniaj nazwę automatycznie") });
         _mode.SelectedIndex = 0;
-        _keep = new CheckBox { Text = "Zachowaj strukturę folderów", Checked = true, Location = new Point(300, 104), AutoSize = true };
-        _open = new CheckBox { Text = "Otwórz folder po wypakowaniu", Checked = true, Location = new Point(16, 146), AutoSize = true };
-        var ok = new Button { Text = "Wypakuj", DialogResult = DialogResult.OK, Location = new Point(352, 200), Size = new Size(92, 32) };
-        var cancel = new Button { Text = "Anuluj", DialogResult = DialogResult.Cancel, Location = new Point(452, 200), Size = new Size(92, 32) };
+        _keep = new CheckBox { Text = L.T("Zachowaj strukturę folderów"), Checked = true, Location = new Point(300, 104), AutoSize = true };
+        _open = new CheckBox { Text = L.T("Otwórz folder po wypakowaniu"), Checked = true, Location = new Point(16, 146), AutoSize = true };
+        var ok = new Button { Text = L.T("Wypakuj"), DialogResult = DialogResult.OK, Location = new Point(352, 200), Size = new Size(92, 32) };
+        var cancel = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(452, 200), Size = new Size(92, 32) };
         Controls.AddRange(new Control[] { _dest, browse, _mode, _keep, _open, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
     }
