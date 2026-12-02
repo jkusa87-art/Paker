@@ -47,29 +47,37 @@ internal static class Ui
         return bmp;
     }
 
-    /// <summary>Klatki animacji „Paker podnosi sztangę” w rozmiarze px × px.</summary>
-    public static Bitmap[] LiftFrames(int px)
+    /// <summary>
+    /// Klatki animacji „Paker podnosi sztangę”: [poziom mięśni 0..5][klatka], każda px × px.
+    /// Zasób to siatka: kolumny = klatki, wiersze = poziomy mięśni (od chudego do napakowanego).
+    /// </summary>
+    public static Bitmap[][] LiftFrames(int px)
     {
         try
         {
             using var s = typeof(Ui).Assembly.GetManifestResourceStream("lift-strip.png");
-            if (s == null) return Array.Empty<Bitmap>();
-            using var strip = new Bitmap(s);
-            int n = strip.Width / strip.Height, fs = strip.Height;
-            var frames = new Bitmap[n];
-            for (int i = 0; i < n; i++)
+            if (s == null) return Array.Empty<Bitmap[]>();
+            using var grid = new Bitmap(s);
+            const int levels = 6;
+            int fs = grid.Height / levels, n = grid.Width / fs;
+            var all = new Bitmap[levels][];
+            for (int l = 0; l < levels; l++)
             {
-                var bmp = new Bitmap(px, px);
-                using var g = Graphics.FromImage(bmp);
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-                g.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
-                g.DrawImage(strip, new Rectangle(0, 0, px, px), new Rectangle(i * fs, 0, fs, fs), GraphicsUnit.Pixel);
-                frames[i] = bmp;
+                all[l] = new Bitmap[n];
+                for (int i = 0; i < n; i++)
+                {
+                    var bmp = new Bitmap(px, px);
+                    using var g = Graphics.FromImage(bmp);
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                    g.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+                    g.DrawImage(grid, new Rectangle(0, 0, px, px), new Rectangle(i * fs, l * fs, fs, fs), GraphicsUnit.Pixel);
+                    all[l][i] = bmp;
+                }
             }
-            return frames;
+            return all;
         }
-        catch { return Array.Empty<Bitmap>(); }
+        catch { return Array.Empty<Bitmap[]>(); }
     }
 
     // ───────── ikony z czcionki systemowej (Windows 10/11) ─────────
@@ -175,13 +183,13 @@ internal static class Ui
     /// Zwraca true, jeśli operacja się powiodła.
     /// </summary>
     public static bool Run(IWin32Window? owner, string title, string archiveName, ref string? password,
-        Action<string?, ProgressForm, IProgress<ProgressInfo>, CancellationToken> work, bool indeterminate = false)
+        Action<string?, ProgressForm, IProgress<ProgressInfo>, CancellationToken> work, bool indeterminate = false, LiftMode lift = LiftMode.Steady)
     {
         bool wrong = false;
         while (true)
         {
             var pw = password;
-            using var pf = new ProgressForm(title, indeterminate);
+            using var pf = new ProgressForm(title, indeterminate, lift);
             pf.Work = (p, ct) => work(pw, pf, p, ct);
             if (owner == null) pf.ShowDialog(); else pf.ShowDialog(owner);
 
@@ -214,10 +222,10 @@ internal static class Ui
     }
 
     /// <summary>Wersja bez hasła (np. tworzenie archiwum).</summary>
-    public static bool Run(IWin32Window? owner, string title, Action<ProgressForm, IProgress<ProgressInfo>, CancellationToken> work)
+    public static bool Run(IWin32Window? owner, string title, Action<ProgressForm, IProgress<ProgressInfo>, CancellationToken> work, LiftMode lift = LiftMode.Grow)
     {
         string? none = null;
-        return Run(owner, title, "", ref none, (_, pf, p, ct) => work(pf, p, ct));
+        return Run(owner, title, "", ref none, (_, pf, p, ct) => work(pf, p, ct), lift: lift);
     }
 
     /// <summary>Funkcja do pytania o nadpisanie – wywoływana z wątku roboczego.</summary>
