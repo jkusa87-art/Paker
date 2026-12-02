@@ -1,0 +1,249 @@
+using System.Diagnostics;
+using Paker.Core;
+
+namespace Paker;
+
+/// <summary>Okno postępu – uruchamia zadanie w tle, pozwala je anulować.</summary>
+internal sealed class ProgressForm : Form
+{
+    public Action<IProgress<ProgressInfo>, CancellationToken>? Work { get; set; }
+    public Exception? Error { get; private set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private readonly Label _title, _file, _stats;
+    private readonly ProgressBar _bar;
+    private readonly Button _cancel;
+    private readonly string _baseTitle;
+    private readonly Stopwatch _sw = new();
+
+    public ProgressForm(string title, bool indeterminate)
+    {
+        _baseTitle = title;
+        Text = title + " – " + Ui.AppName;
+        Icon = Ui.AppIcon;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = true;
+        StartPosition = FormStartPosition.CenterParent;
+        ShowInTaskbar = true;
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = new Font("Segoe UI", 9f);
+        ClientSize = new Size(520, 170);
+        Padding = new Padding(16);
+
+        _title = new Label { Text = title + "…", AutoSize = false, Dock = DockStyle.Top, Height = 26, Font = new Font("Segoe UI Semibold", 11f) };
+        _file = new Label { AutoSize = false, Dock = DockStyle.Top, Height = 22, AutoEllipsis = true, ForeColor = Color.DimGray };
+        _bar = new ProgressBar { Dock = DockStyle.Top, Height = 22, Style = indeterminate ? ProgressBarStyle.Marquee : ProgressBarStyle.Continuous, MarqueeAnimationSpeed = 30 };
+        _stats = new Label { AutoSize = false, Dock = DockStyle.Top, Height = 24, ForeColor = Color.DimGray, Padding = new Padding(0, 4, 0, 0) };
+        _cancel = new Button { Text = "Anuluj", Width = 100, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+        _cancel.Click += (_, _) => { _cancel.Enabled = false; _cancel.Text = "Anulowanie…"; _cts.Cancel(); };
+
+        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 36 };
+        _cancel.Location = new Point(bottom.Width - _cancel.Width, 4);
+        bottom.Controls.Add(_cancel);
+        bottom.Resize += (_, _) => _cancel.Left = bottom.Width - _cancel.Width;
+
+        Controls.Add(_stats);
+        Controls.Add(_bar);
+        Controls.Add(_file);
+        Controls.Add(_title);
+        Controls.Add(bottom);
+        CancelButton = _cancel;
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        if (Owner == null) { StartPosition = FormStartPosition.CenterScreen; CenterToScreen(); }
+        _sw.Start();
+        // Krótkie operacje nie migają oknem – pokazujemy je dopiero po chwili.
+        Opacity = 0;
+        var reveal = new System.Windows.Forms.Timer { Interval = 350 };
+        reveal.Tick += (_, _) =>
+        {
+            reveal.Dispose();
+            if (IsDisposed) return;
+            Opacity = 1;
+            Taskbar.SetState(Handle, _bar.Style == ProgressBarStyle.Marquee ? Taskbar.Indeterminate : Taskbar.Normal);
+        };
+        reveal.Start();
+        var progress = new Progress<ProgressInfo>(Report);
+        var token = _cts.Token;
+        var work = Work!;
+        Task.Run(() => work(progress, token)).ContinueWith(t =>
+        {
+            Error = t.Exception?.InnerException;
+            if (Error is AggregateException ag) Error = ag.InnerException;
+            try { BeginInvoke(new Action(() => { _finished = true; Close(); })); } catch { }
+        });
+    }
+
+    private void Report(ProgressInfo p)
+    {
+        if (IsDisposed) return;
+        if (_bar.Style != ProgressBarStyle.Marquee && p.BytesTotal > 0)
+        {
+            _bar.Value = p.Percent;
+            Text = $"{p.Percent}% – {_baseTitle}";
+            if (Opacity > 0) Taskbar.SetValue(Handle, p.Percent);
+        }
+        if (!string.IsNullOrEmpty(p.CurrentFile)) _file.Text = p.CurrentFile;
+        var secs = Math.Max(0.5, _sw.Elapsed.TotalSeconds);
+        var speed = p.BytesDone / secs;
+        var eta = speed > 0 && p.BytesTotal > p.BytesDone ? TimeSpan.FromSeconds((p.BytesTotal - p.BytesDone) / speed) : TimeSpan.Zero;
+        _stats.Text = $"{p.FilesDone} z {p.FilesTotal} plików   •   {Ui.Size(p.BytesDone)} z {Ui.Size(p.BytesTotal)}   •   {Ui.Size((long)speed)}/s" +
+                      (eta.TotalSeconds >= 2 ? $"   •   pozostało ok. {(eta.TotalHours >= 1 ? eta.ToString(@"h\:mm\:ss") : eta.ToString(@"m\:ss"))}" : "");
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        // Zamknięcie krzyżykiem = anuluj; okno zamknie się samo po zatrzymaniu zadania.
+        if (!_finished && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            _cts.Cancel();
+            _cancel.Enabled = false;
+            _cancel.Text = "Anulowanie…";
+        }
+        base.OnFormClosing(e);
+    }
+
+    private bool _finished;
+
+    protected override void Dispose(bool disposing) { if (disposing) _cts.Dispose(); base.Dispose(disposing); }
+}
+
+/// <summary>Pytanie o hasło.</summary>
+internal sealed class PasswordForm : Form
+{
+    private readonly TextBox _box;
+
+    private PasswordForm(string archiveName, bool wrong)
+    {
+        Text = "Hasło – " + Ui.AppName;
+        Icon = Ui.AppIcon;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterParent;
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = new Font("Segoe UI", 9f);
+        ClientSize = new Size(420, 170);
+
+        var lbl = new Label
+        {
+            Text = (wrong ? "Hasło jest nieprawidłowe. Spróbuj ponownie.\n" : "") + $"Podaj hasło do archiwum „{archiveName}”:",
+            Location = new Point(16, 14), Size = new Size(388, 40), ForeColor = wrong ? Color.Firebrick : SystemColors.ControlText
+        };
+        _box = new TextBox { Location = new Point(16, 60), Width = 388, UseSystemPasswordChar = true };
+        var show = new CheckBox { Text = "Pokaż hasło", Location = new Point(16, 92), AutoSize = true };
+        show.CheckedChanged += (_, _) => _box.UseSystemPasswordChar = !show.Checked;
+        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(218, 124), Size = new Size(90, 30) };
+        var cancel = new Button { Text = "Anuluj", DialogResult = DialogResult.Cancel, Location = new Point(314, 124), Size = new Size(90, 30) };
+        Controls.AddRange(new Control[] { lbl, _box, show, ok, cancel });
+        AcceptButton = ok; CancelButton = cancel;
+    }
+
+    public static string? Ask(IWin32Window? owner, string archiveName, bool wrong)
+    {
+        using var f = new PasswordForm(archiveName, wrong);
+        if (owner == null) f.StartPosition = FormStartPosition.CenterScreen;
+        return (owner == null ? f.ShowDialog() : f.ShowDialog(owner)) == DialogResult.OK && f._box.Text.Length > 0 ? f._box.Text : null;
+    }
+}
+
+/// <summary>Pytanie: plik już istnieje – co zrobić?</summary>
+internal sealed class OverwriteForm : Form
+{
+    private OverwriteChoice _choice = OverwriteChoice.Cancel;
+
+    private OverwriteForm(string path)
+    {
+        Text = "Plik już istnieje – " + Ui.AppName;
+        Icon = Ui.AppIcon;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterParent;
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = new Font("Segoe UI", 9f);
+        ClientSize = new Size(520, 190);
+
+        var fi = new FileInfo(path);
+        var lbl = new Label
+        {
+            Location = new Point(16, 14), Size = new Size(488, 80), AutoEllipsis = true,
+            Text = $"W folderze docelowym istnieje już plik:\n{fi.Name}\n\n" +
+                   (fi.Exists ? $"Rozmiar: {Ui.Size(fi.Length)}, zmodyfikowano: {fi.LastWriteTime:g}\n" : "") +
+                   "Czy zastąpić go plikiem z archiwum?"
+        };
+        Controls.Add(lbl);
+
+        var buttons = new (string text, OverwriteChoice c)[]
+        {
+            ("Tak", OverwriteChoice.Yes), ("Tak dla wszystkich", OverwriteChoice.YesToAll), ("Zmień nazwę", OverwriteChoice.Rename),
+            ("Nie", OverwriteChoice.No), ("Nie dla wszystkich", OverwriteChoice.NoToAll), ("Anuluj", OverwriteChoice.Cancel),
+        };
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var (text, c) = buttons[i];
+            var b = new Button { Text = text, Size = new Size(156, 30), Location = new Point(16 + (i % 3) * 164, 104 + (i / 3) * 38) };
+            b.Click += (_, _) => { _choice = c; DialogResult = DialogResult.OK; };
+            Controls.Add(b);
+            if (c == OverwriteChoice.Cancel) CancelButton = b;
+        }
+    }
+
+    public static OverwriteChoice Ask(IWin32Window? owner, string path)
+    {
+        using var f = new OverwriteForm(path);
+        f.ShowDialog(owner);
+        return f._choice;
+    }
+}
+
+/// <summary>Opcje wypakowywania: folder docelowy, nadpisywanie itp.</summary>
+internal sealed class ExtractForm : Form
+{
+    private readonly TextBox _dest;
+    private readonly CheckBox _keep, _open;
+    private readonly ComboBox _mode;
+
+    public string Destination => _dest.Text.Trim();
+    public bool KeepFolders => _keep.Checked;
+    public bool OpenAfter => _open.Checked;
+    public OverwriteMode Mode => (OverwriteMode)_mode.SelectedIndex;
+
+    public ExtractForm(string suggested, bool selectionOnly)
+    {
+        Text = (selectionOnly ? "Wypakuj zaznaczone" : "Wypakuj") + " – " + Ui.AppName;
+        Icon = Ui.AppIcon;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterParent;
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = new Font("Segoe UI", 9f);
+        ClientSize = new Size(560, 250);
+
+        Controls.Add(new Label { Text = "Folder docelowy (zostanie utworzony, jeśli nie istnieje):", Location = new Point(16, 14), AutoSize = true });
+        _dest = new TextBox { Text = suggested, Location = new Point(16, 38), Width = 430 };
+        var browse = new Button { Text = "Przeglądaj…", Location = new Point(452, 36), Size = new Size(92, 28) };
+        browse.Click += (_, _) =>
+        {
+            using var d = new FolderBrowserDialog { SelectedPath = Directory.Exists(_dest.Text) ? _dest.Text : Path.GetDirectoryName(_dest.Text) ?? "", ShowNewFolderButton = true, UseDescriptionForTitle = true, Description = "Wybierz folder docelowy" };
+            if (d.ShowDialog(this) == DialogResult.OK) _dest.Text = d.SelectedPath;
+        };
+        Controls.Add(new Label { Text = "Gdy plik już istnieje:", Location = new Point(16, 80), AutoSize = true });
+        _mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 102), Width = 260 };
+        _mode.Items.AddRange(new object[] { "Pytaj", "Zastępuj bez pytania", "Pomijaj istniejące", "Zmieniaj nazwę automatycznie" });
+        _mode.SelectedIndex = 0;
+        _keep = new CheckBox { Text = "Zachowaj strukturę folderów", Checked = true, Location = new Point(300, 104), AutoSize = true };
+        _open = new CheckBox { Text = "Otwórz folder po wypakowaniu", Checked = true, Location = new Point(16, 146), AutoSize = true };
+        var ok = new Button { Text = "Wypakuj", DialogResult = DialogResult.OK, Location = new Point(352, 200), Size = new Size(92, 32) };
+        var cancel = new Button { Text = "Anuluj", DialogResult = DialogResult.Cancel, Location = new Point(452, 200), Size = new Size(92, 32) };
+        Controls.AddRange(new Control[] { _dest, browse, _mode, _keep, _open, ok, cancel });
+        AcceptButton = ok; CancelButton = cancel;
+    }
+}

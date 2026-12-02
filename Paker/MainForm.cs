@@ -1,0 +1,607 @@
+using System.Collections.Specialized;
+using System.Diagnostics;
+using Paker.Core;
+
+namespace Paker;
+
+/// <summary>Główne okno – przeglądanie archiwum jak folderu.</summary>
+internal sealed class MainForm : Form
+{
+    private readonly ListView _list;
+    private readonly ImageList _icons;
+    private readonly TextBox _address;
+    private readonly ToolStripStatusLabel _status, _format;
+    private readonly Panel _welcome;
+    private readonly Dictionary<string, ToolStripItem> _actions = new();
+
+    private ArchiveContents? _archive;
+    private string? _password;
+    private string _folder = ""; // bieżący folder w archiwum ("" = korzeń)
+    private Dictionary<string, List<ArchiveItem>> _children = new(StringComparer.OrdinalIgnoreCase);
+    private int _sortColumn;
+    private bool _sortDesc;
+
+    public MainForm()
+    {
+        Text = Ui.AppName;
+        Icon = Ui.AppIcon;
+        AutoScaleMode = AutoScaleMode.None; // rozmiary liczone ręcznie wg DPI (LogicalToDeviceUnits)
+        Font = new Font("Segoe UI", 9f);
+        Size = LogicalToDeviceUnits(new Size(980, 640));
+        MinimumSize = LogicalToDeviceUnits(new Size(640, 400));
+        StartPosition = FormStartPosition.CenterScreen;
+        AllowDrop = true;
+        KeyPreview = true;
+
+        // ── menu ──
+        var menu = new MenuStrip();
+        var mFile = new ToolStripMenuItem("&Plik");
+        mFile.DropDownItems.Add(Item("Otwórz archiwum…", Keys.Control | Keys.O, (_, _) => OpenDialog()));
+        mFile.DropDownItems.Add(Item("Spakuj pliki…", Keys.Control | Keys.N, (_, _) => PackFilesDialog()));
+        mFile.DropDownItems.Add(Item("Spakuj folder…", Keys.Control | Keys.Shift | Keys.N, (_, _) => PackFolderDialog()));
+        mFile.DropDownItems.Add(new ToolStripSeparator());
+        mFile.DropDownItems.Add(Reg("close", Item("Zamknij archiwum", Keys.Control | Keys.W, (_, _) => CloseArchive())));
+        mFile.DropDownItems.Add(Reg("props", Item("Właściwości archiwum", Keys.Alt | Keys.Enter, (_, _) => ShowProperties())));
+        mFile.DropDownItems.Add(new ToolStripSeparator());
+        mFile.DropDownItems.Add(Item("Wyjście", Keys.Alt | Keys.F4, (_, _) => Close()));
+
+        var mCmd = new ToolStripMenuItem("P&olecenia");
+        mCmd.DropDownItems.Add(Reg("extract", Item("Wypakuj do…", Keys.Control | Keys.E, (_, _) => ExtractDialog(false))));
+        mCmd.DropDownItems.Add(Reg("extractSel", Item("Wypakuj zaznaczone do…", Keys.Control | Keys.Shift | Keys.E, (_, _) => ExtractDialog(true))));
+        mCmd.DropDownItems.Add(Reg("extractHere", Item("Wypakuj obok archiwum", Keys.None, (_, _) => ExtractNextTo())));
+        mCmd.DropDownItems.Add(Reg("test", Item("Testuj archiwum", Keys.Control | Keys.T, (_, _) => TestArchive())));
+        mCmd.DropDownItems.Add(new ToolStripSeparator());
+        mCmd.DropDownItems.Add(Reg("add", Item("Dodaj pliki do archiwum…", Keys.Control | Keys.Shift | Keys.A, (_, _) => AddFilesDialog())));
+        mCmd.DropDownItems.Add(Reg("delete", Item("Usuń zaznaczone z archiwum", Keys.None, (_, _) => DeleteSelected())));
+        mCmd.DropDownItems.Add(new ToolStripSeparator());
+        mCmd.DropDownItems.Add(Reg("selectAll", Item("Zaznacz wszystko", Keys.Control | Keys.A, (_, _) => SelectAll())));
+
+        var mTools = new ToolStripMenuItem("&Narzędzia");
+        mTools.DropDownItems.Add(Item("Ustawienia integracji z Windows…", Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
+        var mHelp = new ToolStripMenuItem("Pomo&c");
+        mHelp.DropDownItems.Add(Item("Sprawdź aktualizacje…", Keys.None, (_, _) => Updater.CheckManually(this)));
+        var autoUpd = new ToolStripMenuItem("Sprawdzaj aktualizacje automatycznie") { Checked = Updater.AutoCheck, CheckOnClick = true };
+        autoUpd.CheckedChanged += (_, _) => Updater.AutoCheck = autoUpd.Checked;
+        mHelp.DropDownItems.Add(autoUpd);
+        mHelp.DropDownItems.Add(Item("Strona programu (GitHub)", Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true }); } catch { } }));
+        mHelp.DropDownItems.Add(new ToolStripSeparator());
+        mHelp.DropDownItems.Add(Item("O programie", Keys.F1, (_, _) => About()));
+        menu.Items.AddRange(new ToolStripItem[] { mFile, mCmd, mTools, mHelp });
+
+        // ── pasek narzędzi ──
+        int iconPx = LogicalToDeviceUnits(28);
+        var tools = new ToolStrip { ImageScalingSize = new Size(iconPx, iconPx), GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4), RenderMode = ToolStripRenderMode.System };
+        tools.Items.Add(Tool("Otwórz", '', (_, _) => OpenDialog()));
+        tools.Items.Add(Tool("Spakuj", '', (_, _) => PackFilesDialog()));
+        tools.Items.Add(new ToolStripSeparator());
+        tools.Items.Add(Reg("tExtract", Tool("Wypakuj", '', (_, _) => ExtractDialog(_list!.SelectedItems.Count > 0 && !IsUpSelected()))));
+        tools.Items.Add(Reg("tExtractHere", Tool("Wypakuj tutaj", '', (_, _) => ExtractNextTo())));
+        tools.Items.Add(Reg("tTest", Tool("Testuj", '', (_, _) => TestArchive())));
+        tools.Items.Add(new ToolStripSeparator());
+        tools.Items.Add(Reg("tAdd", Tool("Dodaj", '', (_, _) => AddFilesDialog())));
+        tools.Items.Add(Reg("tDelete", Tool("Usuń", '', (_, _) => DeleteSelected())));
+        tools.Items.Add(new ToolStripSeparator());
+        tools.Items.Add(Reg("tInfo", Tool("Informacje", '', (_, _) => ShowProperties())));
+        foreach (ToolStripItem t in tools.Items) if (t is ToolStripButton b) { b.TextImageRelation = TextImageRelation.ImageAboveText; b.Padding = new Padding(6, 0, 6, 0); }
+
+        // ── pasek adresu ──
+        var addrPanel = new Panel { Dock = DockStyle.Top, Height = LogicalToDeviceUnits(34), Padding = new Padding(6, 4, 6, 4) };
+        var up = new Button { Dock = DockStyle.Left, Width = LogicalToDeviceUnits(34), FlatStyle = FlatStyle.Flat, Image = Ui.Glyph('', LogicalToDeviceUnits(16), Ui.Ink) };
+        up.FlatAppearance.BorderSize = 0;
+        up.Click += (_, _) => GoUp();
+        new ToolTip().SetToolTip(up, "Do folderu nadrzędnego (Backspace)");
+        _address = new TextBox { Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = SystemColors.Window };
+        addrPanel.Controls.Add(_address);
+        addrPanel.Controls.Add(up);
+
+        // ── lista ──
+        _icons = new ImageList { ColorDepth = ColorDepth.Depth32Bit, ImageSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)) };
+        _icons.Images.Add("<up>", Ui.Glyph('', 16, Ui.Ink));
+        _list = new ListView
+        {
+            Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = true, HideSelection = false,
+            SmallImageList = _icons, AllowDrop = true, BorderStyle = BorderStyle.None,
+        };
+        _list.Columns.Add("Nazwa", LogicalToDeviceUnits(320));
+        _list.Columns.Add("Rozmiar", LogicalToDeviceUnits(100), HorizontalAlignment.Right);
+        _list.Columns.Add("Spakowany", LogicalToDeviceUnits(100), HorizontalAlignment.Right);
+        _list.Columns.Add("Typ", LogicalToDeviceUnits(150));
+        _list.Columns.Add("Zmodyfikowano", LogicalToDeviceUnits(140));
+        _list.Columns.Add("Metoda", LogicalToDeviceUnits(110));
+        _list.Columns.Add("CRC32", LogicalToDeviceUnits(80));
+        _list.ItemActivate += (_, _) => ActivateSelected();
+        _list.ColumnClick += (_, e) => { _sortDesc = e.Column == _sortColumn && !_sortDesc; _sortColumn = e.Column; ShowFolder(_folder); };
+        _list.ItemDrag += (_, _) => DragOut();
+        _list.SelectedIndexChanged += (_, _) => UpdateActions();
+        _list.ContextMenuStrip = BuildContextMenu();
+
+        // ── ekran powitalny ──
+        _welcome = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
+        var logo = new PictureBox { Image = Ui.AppIcon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(LogicalToDeviceUnits(96), LogicalToDeviceUnits(96)) };
+        var hello = new Label
+        {
+            Text = "Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować.",
+            AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f), ForeColor = Color.DimGray,
+            Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(60))
+        };
+        var formats = new Label
+        {
+            Text = "Rozpakowuje: ZIP, RAR (także RAR5 i wieloczęściowe), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ, ZIPX\nPakuje: ZIP (także z hasłem AES-256), 7z, TAR, TAR.GZ, TAR.BZ2, GZ",
+            AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.Gray,
+            Size = new Size(LogicalToDeviceUnits(620), LogicalToDeviceUnits(44))
+        };
+        var bOpen = new Button { Text = "Otwórz archiwum…", Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
+        var bPack = new Button { Text = "Spakuj pliki…", Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
+        bOpen.Click += (_, _) => OpenDialog();
+        bPack.Click += (_, _) => PackFilesDialog();
+        _welcome.Controls.AddRange(new Control[] { logo, hello, formats, bOpen, bPack });
+        _welcome.Resize += (_, _) =>
+        {
+            int cx = _welcome.Width / 2, top = Math.Max(10, _welcome.Height / 2 - LogicalToDeviceUnits(150));
+            logo.Location = new Point(cx - logo.Width / 2, top);
+            hello.Location = new Point(cx - hello.Width / 2, logo.Bottom + 12);
+            formats.Location = new Point(cx - formats.Width / 2, hello.Bottom + 6);
+            bOpen.Location = new Point(cx - bOpen.Width - 6, formats.Bottom + 18);
+            bPack.Location = new Point(cx + 6, formats.Bottom + 18);
+        };
+        _welcome.AllowDrop = true;
+
+        // ── pasek stanu ──
+        var statusStrip = new StatusStrip();
+        _status = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+        _format = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleRight };
+        statusStrip.Items.AddRange(new ToolStripItem[] { _status, _format });
+
+        Controls.Add(_list);
+        Controls.Add(_welcome);
+        Controls.Add(addrPanel);
+        Controls.Add(tools);
+        Controls.Add(menu);
+        Controls.Add(statusStrip);
+        MainMenuStrip = menu;
+
+        foreach (Control c in new Control[] { this, _list, _welcome })
+        {
+            c.DragEnter += OnDragEnter;
+            c.DragOver += OnDragEnter;
+            c.DragDrop += OnDragDrop;
+        }
+        KeyDown += OnKeyDown;
+        SetArchiveVisible(false);
+        Shown += (_, _) => Updater.CheckInBackground(this);
+    }
+
+    // ───────────────────────── budowa UI ─────────────────────────
+
+    private ToolStripMenuItem Item(string text, Keys keys, EventHandler click)
+    {
+        var i = new ToolStripMenuItem(text, null, click);
+        if (keys != Keys.None) { i.ShortcutKeys = keys; i.ShowShortcutKeys = true; }
+        return i;
+    }
+
+    private ToolStripButton Tool(string text, char glyph, EventHandler click) =>
+        new(text, Ui.Glyph(glyph, LogicalToDeviceUnits(28), Ui.Accent), click) { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };
+
+    private T Reg<T>(string key, T item) where T : ToolStripItem { _actions[key] = item; return item; }
+
+    private ContextMenuStrip BuildContextMenu()
+    {
+        var m = new ContextMenuStrip();
+        m.Items.Add(Reg("cOpen", new ToolStripMenuItem("Otwórz", null, (_, _) => ActivateSelected()) { Font = new Font(Font, FontStyle.Bold) }));
+        m.Items.Add(Reg("cExtract", new ToolStripMenuItem("Wypakuj zaznaczone do…", null, (_, _) => ExtractDialog(true))));
+        m.Items.Add(new ToolStripSeparator());
+        m.Items.Add(Reg("cDelete", new ToolStripMenuItem("Usuń z archiwum", null, (_, _) => DeleteSelected())));
+        m.Items.Add(Reg("cAdd", new ToolStripMenuItem("Dodaj pliki tutaj…", null, (_, _) => AddFilesDialog())));
+        m.Opening += (_, e) => { if (_archive == null) e.Cancel = true; UpdateActions(); };
+        return m;
+    }
+
+    private void SetArchiveVisible(bool visible)
+    {
+        _welcome.Visible = !visible;
+        _list.Visible = visible;
+        UpdateActions();
+    }
+
+    private bool IsUpSelected() => _list.SelectedItems.Cast<ListViewItem>().Any(i => i.Tag is null);
+    private List<ArchiveItem> SelectedItems() => _list.SelectedItems.Cast<ListViewItem>().Select(i => i.Tag).OfType<ArchiveItem>().ToList();
+
+    private void UpdateActions()
+    {
+        bool open = _archive != null;
+        bool sel = SelectedItems().Count > 0;
+        bool mod = open && _archive!.CanModify;
+        void E(string k, bool v) { if (_actions.TryGetValue(k, out var a)) a.Enabled = v; }
+        foreach (var k in new[] { "close", "props", "extract", "extractHere", "test", "tExtract", "tExtractHere", "tTest", "tInfo", "selectAll" }) E(k, open);
+        E("extractSel", open && sel); E("cExtract", sel); E("cOpen", sel);
+        E("add", mod); E("tAdd", mod); E("cAdd", mod);
+        E("delete", mod && sel); E("tDelete", mod && sel); E("cDelete", mod && sel);
+    }
+
+    // ───────────────────────── otwieranie ─────────────────────────
+
+    private void OpenDialog()
+    {
+        using var d = new OpenFileDialog
+        {
+            Title = "Otwórz archiwum",
+            Filter = "Archiwa|" + string.Join(";", ArchiveService.KnownExtensions.Select(e => "*" + e)) + ";*.r00;*.z01;*.part1.rar|Wszystkie pliki|*.*",
+        };
+        if (d.ShowDialog(this) == DialogResult.OK) OpenArchive(d.FileName);
+    }
+
+    public bool OpenArchive(string path, string? folder = null)
+    {
+        string? pw = _archive?.FilePath == path ? _password : null;
+        ArchiveContents? result = null;
+        var ok = Ui.Run(this, "Otwieranie archiwum", Path.GetFileName(path), ref pw,
+            (p, pf, prog, ct) => result = ArchiveService.List(path, p), indeterminate: true);
+        if (!ok || result == null) return false;
+
+        _archive = result;
+        _password = pw;
+        _children = BuildTree(result.Items);
+        Text = $"{Path.GetFileName(path)} – {Ui.AppName}";
+        _format.Text = $"{result.FormatName}{(result.IsSolid ? ", ciągłe" : "")}{(result.IsEncrypted ? ", szyfrowane 🔒" : "")}";
+        SetArchiveVisible(true);
+        ShowFolder(folder != null && _children.ContainsKey(folder) ? folder : "");
+        return true;
+    }
+
+    private static Dictionary<string, List<ArchiveItem>> BuildTree(IReadOnlyList<ArchiveItem> items)
+    {
+        var d = new Dictionary<string, List<ArchiveItem>>(StringComparer.OrdinalIgnoreCase) { [""] = new() };
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var i in items)
+        {
+            if (!seen.Add(i.Path)) continue; // duplikaty (np. kilka wersji pliku w TAR)
+            var parent = i.Path.Contains('/') ? i.Path[..i.Path.LastIndexOf('/')] : "";
+            if (!d.TryGetValue(parent, out var l)) d[parent] = l = new();
+            l.Add(i);
+            if (i.IsDirectory && !d.ContainsKey(i.Path)) d[i.Path] = new();
+        }
+        return d;
+    }
+
+    private void CloseArchive()
+    {
+        _archive = null;
+        _password = null;
+        _children.Clear();
+        _list.Items.Clear();
+        _address.Text = "";
+        _status.Text = "";
+        _format.Text = "";
+        Text = Ui.AppName;
+        SetArchiveVisible(false);
+    }
+
+    // ───────────────────────── nawigacja ─────────────────────────
+
+    private void ShowFolder(string folder)
+    {
+        if (_archive == null) return;
+        _folder = folder;
+        _address.Text = Path.GetFileName(_archive.FilePath) + (folder.Length > 0 ? "\\" + folder.Replace('/', '\\') : "");
+        var items = _children.TryGetValue(folder, out var l) ? l : new List<ArchiveItem>();
+
+        IEnumerable<ArchiveItem> sorted = _sortColumn switch
+        {
+            1 => items.OrderBy(i => i.Size),
+            2 => items.OrderBy(i => i.PackedSize),
+            3 => items.OrderBy(i => Ui.TypeName(i.Name, i.IsDirectory), StringComparer.CurrentCultureIgnoreCase),
+            4 => items.OrderBy(i => i.Modified ?? DateTime.MinValue),
+            5 => items.OrderBy(i => i.Method),
+            6 => items.OrderBy(i => i.Crc),
+            _ => items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase),
+        };
+        if (_sortDesc) sorted = sorted.Reverse();
+        sorted = sorted.OrderBy(i => i.IsDirectory ? 0 : 1); // foldery zawsze na górze (sortowanie stabilne)
+
+        _list.BeginUpdate();
+        _list.Items.Clear();
+        if (folder.Length > 0)
+            _list.Items.Add(new ListViewItem("..", "<up>") { Tag = null });
+        foreach (var i in sorted)
+        {
+            var it = new ListViewItem(i.Name, Ui.IconKey(_icons, i.Name, i.IsDirectory)) { Tag = i };
+            if (i.IsDirectory)
+            {
+                var (cnt, size) = FolderStats(i.Path);
+                it.SubItems.Add(cnt > 0 ? Ui.Size(size) : "");
+                it.SubItems.Add("");
+            }
+            else
+            {
+                it.SubItems.Add(Ui.Size(i.Size));
+                it.SubItems.Add(i.PackedSize > 0 ? Ui.Size(i.PackedSize) : "");
+            }
+            it.SubItems.Add(Ui.TypeName(i.Name, i.IsDirectory));
+            it.SubItems.Add(i.Modified?.ToString("yyyy-MM-dd HH:mm") ?? "");
+            it.SubItems.Add(i.IsDirectory ? "" : i.Method);
+            it.SubItems.Add(i.IsDirectory || i.Crc == 0 ? "" : i.Crc.ToString("X8"));
+            if (i.IsEncrypted) it.ForeColor = Color.FromArgb(160, 70, 0);
+            _list.Items.Add(it);
+        }
+        _list.EndUpdate();
+
+        int files = items.Count(i => !i.IsDirectory), dirs = items.Count(i => i.IsDirectory);
+        var total = _archive.Items.Where(i => !i.IsDirectory).ToList();
+        _status.Text = $"Tutaj: {dirs} folderów, {files} plików   |   Razem w archiwum: {total.Count} plików, {Ui.Size(total.Sum(i => i.Size))}" +
+                       (_archive.TotalPacked > 0 && _archive.TotalSize > 0 ? $" (spakowane do {Ui.Size(_archive.TotalPacked)}, {100.0 * _archive.TotalPacked / _archive.TotalSize:0}%)" : "");
+        UpdateActions();
+    }
+
+    private (int count, long size) FolderStats(string path)
+    {
+        var pre = path + "/";
+        int c = 0; long s = 0;
+        foreach (var i in _archive!.Items)
+            if (!i.IsDirectory && i.Path.StartsWith(pre, StringComparison.OrdinalIgnoreCase)) { c++; s += i.Size; }
+        return (c, s);
+    }
+
+    private void GoUp()
+    {
+        if (_archive == null || _folder.Length == 0) return;
+        var prev = _folder;
+        ShowFolder(_folder.Contains('/') ? _folder[.._folder.LastIndexOf('/')] : "");
+        foreach (ListViewItem it in _list.Items)
+            if (it.Tag is ArchiveItem a && a.Path.Equals(prev, StringComparison.OrdinalIgnoreCase)) { it.Selected = true; it.Focused = true; it.EnsureVisible(); break; }
+    }
+
+    private void ActivateSelected()
+    {
+        if (_list.SelectedItems.Count == 0) return;
+        var first = _list.SelectedItems[0];
+        if (first.Tag is null) { GoUp(); return; }
+        var item = (ArchiveItem)first.Tag;
+        if (item.IsDirectory) { ShowFolder(item.Path); return; }
+        OpenFileFromArchive(item);
+    }
+
+    /// <summary>Podgląd pliku – wypakowanie do folderu tymczasowego i otwarcie domyślnym programem.</summary>
+    private void OpenFileFromArchive(ArchiveItem item)
+    {
+        var files = ExtractTemp(new[] { item.Path });
+        if (files == null || files.Count == 0) return;
+        var f = files[0];
+        if (ArchiveService.LooksLikeArchive(f) && Ui.Confirm(this, $"„{item.Name}” to archiwum. Otworzyć je w Pakerze?"))
+        {
+            OpenArchive(f);
+            return;
+        }
+        try { Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
+        catch (Exception ex) { Ui.Error(this, $"Nie można otworzyć pliku:\n{ex.Message}"); }
+    }
+
+    private List<string>? ExtractTemp(IReadOnlyCollection<string> paths)
+    {
+        if (_archive == null) return null;
+        List<string>? result = null;
+        var arc = _archive.FilePath;
+        var folder = _folder.Length > 0 ? _folder : null;
+        string? pw = _password;
+        var ok = Ui.Run(this, "Przygotowywanie plików", Path.GetFileName(arc), ref pw,
+            (p, pf, prog, ct) => result = ArchiveService.ExtractToTemp(arc, p, paths, folder, prog, ct));
+        _password = pw;
+        return ok ? result : null;
+    }
+
+    // ───────────────────────── wypakowywanie ─────────────────────────
+
+    private void ExtractDialog(bool selectionOnly)
+    {
+        if (_archive == null) return;
+        var sel = SelectedItems();
+        if (selectionOnly && sel.Count == 0) selectionOnly = false;
+        var dir = Path.GetDirectoryName(_archive.FilePath)!;
+        var suggested = Path.Combine(dir, ArchiveService.ArchiveBaseName(_archive.FilePath));
+        using var f = new ExtractForm(suggested, selectionOnly);
+        if (f.ShowDialog(this) != DialogResult.OK || f.Destination.Length == 0) return;
+        DoExtract(f.Destination, selectionOnly ? sel.Select(s => s.Path).ToList() : null, f.KeepFolders, f.Mode, f.OpenAfter);
+    }
+
+    private void ExtractNextTo()
+    {
+        if (_archive == null) return;
+        var arc = _archive.FilePath;
+        string? result = null;
+        string? pw = _password;
+        var ok = Ui.Run(this, "Wypakowywanie", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+            result = ArchiveService.SmartExtract(arc, new ExtractOptions { Password = p, OnConflict = Ui.ConflictAsker(pf, OverwriteMode.Ask) }, prog, ct));
+        _password = pw;
+        if (ok && result != null) Ui.OpenInExplorer(result);
+    }
+
+    private void DoExtract(string dest, IReadOnlyCollection<string>? only, bool keepFolders, OverwriteMode mode, bool openAfter)
+    {
+        var arc = _archive!.FilePath;
+        // przy wypakowywaniu zaznaczonych – ścieżki względem bieżącego folderu
+        var strip = only != null && _folder.Length > 0 ? _folder : null;
+        string? pw = _password;
+        int count = 0;
+        var ok = Ui.Run(this, "Wypakowywanie", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+            count = ArchiveService.Extract(arc, dest, new ExtractOptions
+            {
+                Password = p, OnlyPaths = only, StripPrefix = strip, KeepFolders = keepFolders, OnConflict = Ui.ConflictAsker(pf, mode)
+            }, prog, ct));
+        _password = pw;
+        if (!ok) return;
+        _status.Text = $"Wypakowano {count} plików do: {dest}";
+        if (openAfter) Ui.OpenInExplorer(dest);
+    }
+
+    private void TestArchive()
+    {
+        if (_archive == null) return;
+        var arc = _archive.FilePath;
+        (int ok, List<string> errors) res = default;
+        string? pw = _password;
+        if (!Ui.Run(this, "Testowanie archiwum", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+            {
+                res = ArchiveService.Test(arc, p, prog, ct);
+                if (res.errors.Count > 0 && res.errors.All(e => e.Contains("hasło", StringComparison.OrdinalIgnoreCase)))
+                    throw new WrongPasswordException();
+            })) return;
+        _password = pw;
+        res.errors ??= new();
+        if (res.errors.Count == 0)
+            Ui.Info(this, $"Archiwum jest poprawne.\nSprawdzono plików: {res.ok}. Nie wykryto błędów.");
+        else
+            MessageBox.Show(this, $"Wykryto błędy ({res.errors.Count}), poprawnych plików: {res.ok}.\n\n" + string.Join("\n", res.errors.Take(20)) +
+                                  (res.errors.Count > 20 ? $"\n… i {res.errors.Count - 20} więcej" : ""),
+                Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    // ───────────────────────── modyfikacja ─────────────────────────
+
+    private void AddFilesDialog()
+    {
+        if (_archive?.CanModify != true) return;
+        using var d = new OpenFileDialog { Title = "Dodaj pliki do archiwum", Multiselect = true };
+        if (d.ShowDialog(this) == DialogResult.OK) AddToArchive(d.FileNames);
+    }
+
+    private void AddToArchive(IReadOnlyList<string> files)
+    {
+        if (_archive?.CanModify != true) return;
+        var arc = _archive.FilePath;
+        var folder = _folder;
+        var where = folder.Length > 0 ? $"do folderu „{folder}”" : "do archiwum";
+        if (!Ui.Confirm(this, $"Dodać {files.Count} element(y) {where}?\n\nIstniejące pliki o tych samych nazwach zostaną zastąpione.")) return;
+        string? pw = _password;
+        if (Ui.Run(this, "Dodawanie do archiwum", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+                ArchiveService.Modify(arc, p, Array.Empty<string>(), files, folder, 5, prog, ct)))
+        {
+            _password = pw;
+            OpenArchive(arc, folder);
+        }
+    }
+
+    private void DeleteSelected()
+    {
+        if (_archive?.CanModify != true) return;
+        var sel = SelectedItems();
+        if (sel.Count == 0) return;
+        if (!Ui.Confirm(this, sel.Count == 1 ? $"Usunąć „{sel[0].Name}” z archiwum?" : $"Usunąć {sel.Count} elementów z archiwum?")) return;
+        var arc = _archive.FilePath;
+        var folder = _folder;
+        var paths = sel.Select(s => s.Path).ToList();
+        string? pw = _password;
+        if (Ui.Run(this, "Usuwanie z archiwum", Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
+                ArchiveService.Modify(arc, p, paths, Array.Empty<string>(), "", 5, prog, ct)))
+        {
+            _password = pw;
+            OpenArchive(arc, folder);
+        }
+    }
+
+    // ───────────────────────── pakowanie ─────────────────────────
+
+    private void PackFilesDialog()
+    {
+        using var d = new OpenFileDialog { Title = "Wybierz pliki do spakowania", Multiselect = true };
+        if (d.ShowDialog(this) == DialogResult.OK) Pack(d.FileNames);
+    }
+
+    private void PackFolderDialog()
+    {
+        using var d = new FolderBrowserDialog { Description = "Wybierz folder do spakowania", UseDescriptionForTitle = true };
+        if (d.ShowDialog(this) == DialogResult.OK) Pack(new[] { d.SelectedPath });
+    }
+
+    public void Pack(IReadOnlyList<string> sources)
+    {
+        var created = CreateArchiveForm.ShowAndCreate(this, sources);
+        if (created != null && Ui.Confirm(this, $"Utworzono archiwum:\n{created}\n\nOtworzyć je teraz w Pakerze?"))
+            OpenArchive(created);
+    }
+
+    // ───────────────────────── przeciąganie ─────────────────────────
+
+    private bool _draggingOut;
+
+    private void OnDragEnter(object? sender, DragEventArgs e)
+    {
+        e.Effect = !_draggingOut && e.Data?.GetDataPresent(DataFormats.FileDrop) == true ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private void OnDragDrop(object? sender, DragEventArgs e)
+    {
+        if (_draggingOut || e.Data?.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0) return;
+        BeginInvoke(() => HandleDrop(files)); // nie blokuj Eksploratora w trakcie upuszczania
+    }
+
+    private void HandleDrop(string[] files)
+    {
+        if (files.Length == 1 && File.Exists(files[0]) && ArchiveService.LooksLikeArchive(files[0]) &&
+            (_archive == null || !_archive.CanModify || Ui.Confirm(this, "Otworzyć upuszczone archiwum?\n\n(„Nie” – dodaj je jako plik do bieżącego archiwum)")))
+        {
+            OpenArchive(files[0]);
+            return;
+        }
+        if (_archive != null && _archive.CanModify) AddToArchive(files);
+        else Pack(files);
+    }
+
+    private void DragOut()
+    {
+        var sel = SelectedItems();
+        if (sel.Count == 0 || _archive == null) return;
+        var files = ExtractTemp(sel.Select(s => s.Path).ToList());
+        if (files == null || files.Count == 0) return;
+        var data = new DataObject();
+        var sc = new StringCollection();
+        sc.AddRange(files.ToArray());
+        data.SetFileDropList(sc);
+        _draggingOut = true;
+        try { _list.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Move); }
+        finally { _draggingOut = false; }
+    }
+
+    // ───────────────────────── inne ─────────────────────────
+
+    private void SelectAll()
+    {
+        _list.BeginUpdate();
+        foreach (ListViewItem i in _list.Items) i.Selected = i.Tag != null;
+        _list.EndUpdate();
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_archive == null || !_list.Focused) return;
+        if (e.KeyCode == Keys.Back) { GoUp(); e.Handled = true; }
+        else if (e.KeyCode == Keys.Delete && _archive.CanModify) { DeleteSelected(); e.Handled = true; }
+        else if (e.KeyCode == Keys.F5) { OpenArchive(_archive.FilePath, _folder); e.Handled = true; }
+    }
+
+    private void ShowProperties()
+    {
+        if (_archive == null) return;
+        var a = _archive;
+        var fi = new FileInfo(a.FilePath);
+        int files = a.Items.Count(i => !i.IsDirectory), dirs = a.Items.Count(i => i.IsDirectory);
+        Ui.Info(this,
+            $"Plik: {a.FilePath}\n" +
+            $"Rozmiar pliku: {Ui.Size(fi.Exists ? fi.Length : 0)}\n" +
+            $"Format: {a.FormatName}\n" +
+            $"Archiwum ciągłe (solid): {(a.IsSolid ? "tak" : "nie")}\n" +
+            $"Szyfrowanie: {(a.IsEncrypted ? "tak" : "nie")}\n" +
+            $"Plików: {files}, folderów: {dirs}\n" +
+            $"Rozmiar po rozpakowaniu: {Ui.Size(a.TotalSize)}\n" +
+            (a.TotalPacked > 0 && a.TotalSize > 0 ? $"Stopień kompresji: {100.0 * a.TotalPacked / a.TotalSize:0.0}%\n" : "") +
+            $"Modyfikacja (dodawanie/usuwanie): {(a.CanModify ? "możliwa" : "niedostępna dla tego formatu")}");
+    }
+
+    private void About() =>
+        Ui.Info(this,
+            $"{Ui.AppName} {Application.ProductVersion.Split('+')[0]}\n" +
+            "Darmowy archiwizator dla Windows – licencja MIT.\n" + $"https://github.com/{Updater.Repo}\n\n" +
+            "Rozpakowuje: ZIP, ZIPX, RAR 1.5–5 (również wieloczęściowe i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, Z, ARJ.\n" +
+            "Tworzy: ZIP (opcjonalnie z hasłem AES-256), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ.\n\n" +
+            "Wykorzystuje bibliotekę SharpCompress (licencja MIT).\n" +
+            "Format RAR można tylko rozpakowywać – tworzenie archiwów RAR jest zastrzeżone przez jego autora.");
+}
