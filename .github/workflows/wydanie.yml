@@ -36,6 +36,27 @@ jobs:
           & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\paker.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Rozszerzenie menu Eksploratora (PakerShell.dll)
+        run: |
+          cd PakerShell
+          cl /nologo /LD /EHsc /O2 /std:c++17 /utf-8 /DUNICODE /D_UNICODE PakerShell.cpp /link /DEF:PakerShell.def ole32.lib shell32.lib shlwapi.lib uuid.lib advapi32.lib /OUT:PakerShell.dll
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Pakiet MSIX dla Microsoft Store
+        run: |
+          $layout = "msix-layout"
+          New-Item -ItemType Directory -Force $layout | Out-Null
+          Copy-Item -Recurse publish\* $layout\
+          Get-ChildItem $layout -Filter *.pdb -Recurse | Remove-Item
+          Copy-Item PakerShell\PakerShell.dll $layout\
+          Copy-Item -Recurse msix\Assets $layout\Assets
+          (Get-Content msix\AppxManifest.xml -Raw).Replace("__VERSION__", "${{ env.VERSION }}.0") | Set-Content -Encoding UTF8 $layout\AppxManifest.xml
+          $mk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $mk.FullName pack /d $layout /p "Paker-${{ env.VERSION }}-Store.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Wersja przenośna (ZIP)
         run: |
           # osobny katalog – „Paker\" to folder ze źródłami programu!
@@ -51,6 +72,7 @@ jobs:
           files: |
             installer/Paker-Setup-${{ env.VERSION }}.exe
             Paker-${{ env.VERSION }}-przenosny.zip
+            Paker-${{ env.VERSION }}-Store.msix
 
   android:
     needs: wydanie
