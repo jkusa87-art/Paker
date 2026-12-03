@@ -328,5 +328,13 @@
   "Język": "Jazyk",
   "Automatycznie (język systemu)": "Automaticky (jazyk systému)",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "Jazyk sa zmení po reštarte Pakera. Reštartovať teraz?",
-  "Paker jest teraz programem domyślnym dla: {0}.": "Paker je teraz predvoleným programom pre: {0}."
+  "Paker jest teraz programem domyślnym dla: {0}.": "Paker je teraz predvoleným programom pre: {0}.",
+  "Przekaż opinię / sugestię…": "Odoslať názor / návrh…",
+  "Wygląd": "Vzhľad",
+  "Jasny": "Svetlý",
+  "Ciemny": "Tmavý",
+  "Jak system": "Podľa systému",
+  "Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n": "Váš Windows neumožňuje programom nastaviť predvolenú aplikáciu samostatne – treba to potvrdiť v Nastaveniach.\n\n",
+  "Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n": "O chvíľu sa otvorí stránka „Predvolené aplikácie“ pre Paker.\n",
+  "Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.": "Pri každom type ({0}) kliknite na program vedľa a vyberte „Paker“. Okno sa po dokončení samo zatvorí."
 }
