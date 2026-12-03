@@ -57,6 +57,45 @@ jobs:
           & $mk.FullName pack /d $layout /p "Paker-${{ env.VERSION }}-Store.msix" /o
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
+      # ── Podpis kodu przez SignPath Foundation (darmowy dla open source) ──
+      # Aktywuje się dopiero, gdy w repozytorium ustawisz zmienną SIGNPATH_ORGANIZATION_ID
+      # (Settings → Secrets and variables → Actions → Variables) oraz sekret SIGNPATH_API_TOKEN –
+      # czyli po akceptacji wniosku w SignPath. Bez nich wszystkie poniższe kroki są pomijane
+      # i build działa dokładnie tak jak dotąd. Podpisujemy instalator i przenośny Paker.exe
+      # (to pliki pobierane i uruchamiane wprost; wersję ze sklepu MSIX podpisuje Microsoft Store).
+      - name: Przygotuj pliki do podpisu
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: |
+          New-Item -ItemType Directory -Force to-sign | Out-Null
+          Copy-Item installer\Paker-Setup-${{ env.VERSION }}.exe to-sign\
+          Copy-Item portable\Paker.exe to-sign\
+
+      - name: Wyślij artefakt do podpisu
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: paker-unsigned
+          path: to-sign
+
+      - name: Podpis SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Podmień pliki na podpisane
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: |
+          Copy-Item signed\Paker-Setup-${{ env.VERSION }}.exe installer\ -Force
+          Copy-Item signed\Paker.exe portable\ -Force
+
       - name: Wersja przenośna (ZIP)
         run: |
           # osobny katalog – „Paker\" to folder ze źródłami programu!
