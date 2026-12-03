@@ -328,5 +328,13 @@
   "Język": "Langue",
   "Automatycznie (język systemu)": "Automatique (langue du système)",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "La langue changera au redémarrage de Paker. Redémarrer maintenant ?",
-  "Paker jest teraz programem domyślnym dla: {0}.": "Paker est maintenant le programme par défaut pour : {0}."
+  "Paker jest teraz programem domyślnym dla: {0}.": "Paker est maintenant le programme par défaut pour : {0}.",
+  "Przekaż opinię / sugestię…": "Envoyer un avis / une suggestion…",
+  "Wygląd": "Apparence",
+  "Jasny": "Clair",
+  "Ciemny": "Sombre",
+  "Jak system": "Comme le système",
+  "Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n": "Votre Windows n'autorise pas les programmes à définir eux-mêmes l'application par défaut – vous devez le confirmer dans les Paramètres.\n\n",
+  "Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n": "La page « Applications par défaut » de Paker va s'ouvrir dans un instant.\n",
+  "Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.": "Pour chaque type ({0}), cliquez sur le programme à côté et choisissez « Paker ». La fenêtre se fermera d'elle-même une fois terminé."
 }

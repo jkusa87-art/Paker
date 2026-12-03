@@ -328,5 +328,13 @@
   "Język": "Taal",
   "Automatycznie (język systemu)": "Automatisch (systeemtaal)",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "De taal wordt gewijzigd na het opnieuw starten van Paker. Nu opnieuw starten?",
-  "Paker jest teraz programem domyślnym dla: {0}.": "Paker is nu het standaardprogramma voor: {0}."
+  "Paker jest teraz programem domyślnym dla: {0}.": "Paker is nu het standaardprogramma voor: {0}.",
+  "Przekaż opinię / sugestię…": "Feedback / suggestie versturen…",
+  "Wygląd": "Weergave",
+  "Jasny": "Licht",
+  "Ciemny": "Donker",
+  "Jak system": "Zoals systeem",
+  "Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n": "Jouw Windows staat niet toe dat programma's zelf de standaard-app instellen – je moet dit bevestigen in Instellingen.\n\n",
+  "Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n": "Zo meteen opent de pagina ‘Standaard-apps’ van Paker.\n",
+  "Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.": "Klik bij elk type ({0}) op het programma ernaast en kies ‘Paker’. Het venster sluit vanzelf wanneer je klaar bent."
 }

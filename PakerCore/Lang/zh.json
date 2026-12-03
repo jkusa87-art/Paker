@@ -328,5 +328,13 @@
   "Język": "语言",
   "Automatycznie (język systemu)": "自动（系统语言）",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "重启 Paker 后语言才会更改。是否立即重启？",
-  "Paker jest teraz programem domyślnym dla: {0}.": "Paker 现在是以下文件的默认程序：{0}。"
+  "Paker jest teraz programem domyślnym dla: {0}.": "Paker 现在是以下文件的默认程序：{0}。",
+  "Przekaż opinię / sugestię…": "发送反馈 / 建议…",
+  "Wygląd": "外观",
+  "Jasny": "浅色",
+  "Ciemny": "深色",
+  "Jak system": "跟随系统",
+  "Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n": "你的 Windows 不允许程序自行设置默认应用——需要在“设置”中确认。\n\n",
+  "Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n": "马上会打开 Paker 的“默认应用”页面。\n",
+  "Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.": "在每种类型（{0}）旁边点击对应的程序并选择“Paker”。完成后窗口会自动关闭。"
 }
