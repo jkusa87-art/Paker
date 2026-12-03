@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Paker.Core;
 
 namespace Paker;
@@ -11,6 +12,19 @@ internal sealed class ProgressForm : Form
 {
     public Action<IProgress<ProgressInfo>, CancellationToken>? Work { get; set; }
     public Exception? Error { get; private set; }
+
+    /// <summary>Jak długo trwała operacja.</summary>
+    public TimeSpan Elapsed => _sw.Elapsed;
+    /// <summary>True, jeśli w trakcie operacji użytkownik przełączył się na inny program (okno Pakera było w tle).</summary>
+    public bool RanInBackground => _ranInBackground;
+    private bool _ranInBackground;
+
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    private void SampleForeground()
+    {
+        try { if (Opacity > 0 && IsHandleCreated && GetForegroundWindow() != Handle) _ranInBackground = true; }
+        catch { }
+    }
 
     private readonly CancellationTokenSource _cts = new();
     private readonly Label _title, _file, _stats;
@@ -59,6 +73,7 @@ internal sealed class ProgressForm : Form
             _anim.Interval = 70;
             _anim.Tick += (_, _) =>
             {
+                SampleForeground();
                 var f = _frames[_level];
                 _frame = (_frame + 1) % f.Length;
                 _lifter.Image = f[_frame];
@@ -133,6 +148,7 @@ internal sealed class ProgressForm : Form
     private void Report(ProgressInfo p)
     {
         if (IsDisposed) return;
+        SampleForeground();
         if (_bar.Style != ProgressBarStyle.Marquee && p.BytesTotal > 0)
         {
             _bar.Value = p.Percent;
