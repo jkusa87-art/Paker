@@ -135,6 +135,23 @@ Plik `Paker-…apk` z [najnowszego wydania](https://github.com/jkusa87-art/Paker
 Paker raz na dobę sprawdza, czy na GitHubie jest nowsze wydanie, i proponuje aktualizację (pobiera instalator,
 sprawdza sumę kontrolną i instaluje go po cichu z zachowaniem ustawień). Ręcznie: **Pomoc → Sprawdź aktualizacje…**.
 
+## Podpisywanie kodu / Code signing
+
+Instalator i wersja przenośna Pakera są podpisywane cyfrowo w ramach bezpłatnego programu dla projektów open
+source. Dzięki temu znika „Nieznany wydawca", a ostrzeżenia Windows SmartScreen z czasem zanikają.
+
+- Darmowy podpis kodu zapewnia **[SignPath.io](https://signpath.io)**, certyfikat wystawia **[SignPath Foundation](https://signpath.org)**.
+- Widocznym wydawcą podpisanych plików jest „SignPath Foundation"; nazwa projektu („Paker") znajduje się w metadanych pliku.
+- SmartScreen może jeszcze ostrzegać przy pierwszych pobraniach nowej wersji — reputacja buduje się wraz z liczbą
+  pobrań. Jak przejść dalej, opisano wyżej w sekcji **Instalacja** („Więcej informacji" → „Uruchom mimo to").
+
+**Privacy policy (required by SignPath):** This program will not transfer any information to other networked
+systems unless specifically requested by the user or the person installing or operating it. Build and release
+metadata (such as the committer name and email from the public Git history) may be shared with SignPath.io
+solely to perform code signing.
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
 ## Wydawanie nowej wersji
 
 ```
