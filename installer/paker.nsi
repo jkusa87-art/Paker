@@ -95,10 +95,10 @@ Section "$(S_MAIN)" SecMain
 
   CreateShortCut "$SMPROGRAMS\Paker.lnk" "$INSTDIR\Paker.exe" "" "$INSTDIR\Paker.exe" 0 SW_SHOWNORMAL "" "$(M_SHORTCUT)"
 
-  WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "Paker"
+  WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "$(T_ARPNAME)"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\Paker.exe,0"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "Paker"
+  WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "Jacek Kusa"
   WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Odinstaluj.exe"'
   WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\Odinstaluj.exe" /S'
