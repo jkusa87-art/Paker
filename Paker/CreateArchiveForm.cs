@@ -103,6 +103,7 @@ internal sealed class CreateArchiveForm : Form
         _format.SelectedIndexChanged += (_, _) => FormatChanged();
         _name.Text = SuggestName(sources, format);
         _format.SelectedIndex = Array.IndexOf(Formats, format) is var i and >= 0 ? i : 0;
+        Theme.Hook(this);
     }
 
     public static string SuggestName(IReadOnlyList<string> sources, OutputFormat format)

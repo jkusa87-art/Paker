@@ -58,6 +58,7 @@ internal sealed class MainForm : Form
 
         var mTools = new ToolStripMenuItem(L.T("&Narzędzia"));
         mTools.DropDownItems.Add(BuildLanguageMenu());
+        mTools.DropDownItems.Add(BuildThemeMenu());
         // W wersji ze sklepu (MSIX) menu Eksploratora i skojarzenia zapewnia pakiet, a aktualizacje – Microsoft Store.
         if (!AppEnv.IsPackaged)
             mTools.DropDownItems.Add(Item(L.T("Ustawienia integracji z Windows…"), Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
@@ -70,6 +71,7 @@ internal sealed class MainForm : Form
             mHelp.DropDownItems.Add(autoUpd);
         }
         mHelp.DropDownItems.Add(Item(L.T("Strona programu (GitHub)"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true }); } catch { } }));
+        mHelp.DropDownItems.Add(Item(L.T("Przekaż opinię / sugestię…"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo + "/issues") { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(new ToolStripSeparator());
         mHelp.DropDownItems.Add(Item(L.T("O programie"), Keys.F1, (_, _) => About()));
         menu.Items.AddRange(new ToolStripItem[] { mFile, mCmd, mTools, mHelp });
@@ -92,7 +94,7 @@ internal sealed class MainForm : Form
 
         // ── pasek adresu ──
         var addrPanel = new Panel { Dock = DockStyle.Top, Height = LogicalToDeviceUnits(34), Padding = new Padding(6, 4, 6, 4) };
-        var up = new Button { Dock = DockStyle.Left, Width = LogicalToDeviceUnits(34), FlatStyle = FlatStyle.Flat, Image = Ui.Glyph('', LogicalToDeviceUnits(16), Ui.Ink) };
+        var up = new Button { Dock = DockStyle.Left, Width = LogicalToDeviceUnits(34), FlatStyle = FlatStyle.Flat, Image = Ui.Glyph('', LogicalToDeviceUnits(16), Ui.Accent) };
         up.FlatAppearance.BorderSize = 0;
         up.Click += (_, _) => GoUp();
         new ToolTip().SetToolTip(up, L.T("Do folderu nadrzędnego (Backspace)"));
@@ -102,7 +104,7 @@ internal sealed class MainForm : Form
 
         // ── lista ──
         _icons = new ImageList { ColorDepth = ColorDepth.Depth32Bit, ImageSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)) };
-        _icons.Images.Add("<up>", Ui.Glyph('', 16, Ui.Ink));
+        _icons.Images.Add("<up>", Ui.Glyph('', 16, Ui.Accent));
         _list = new ListView
         {
             Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = true, HideSelection = false,
@@ -175,7 +177,23 @@ internal sealed class MainForm : Form
         }
         KeyDown += OnKeyDown;
         SetArchiveVisible(false);
+        Theme.Hook(this);
         Shown += (_, _) => { if (!AppEnv.IsPackaged) Updater.CheckInBackground(this); };
+    }
+
+    private ToolStripMenuItem BuildThemeMenu()
+    {
+        var m = new ToolStripMenuItem(L.T("Wygląd"));
+        void Add(string name, Theme.Mode mode)
+        {
+            var it = new ToolStripMenuItem(name) { Checked = Theme.Current == mode };
+            it.Click += (_, _) => { Theme.Current = mode; foreach (ToolStripMenuItem x in m.DropDownItems) x.Checked = false; it.Checked = true; Theme.Apply(this); };
+            m.DropDownItems.Add(it);
+        }
+        Add(L.T("Jasny"), Theme.Mode.Light);
+        Add(L.T("Ciemny"), Theme.Mode.Dark);
+        Add(L.T("Jak system"), Theme.Mode.System);
+        return m;
     }
 
     // ───────────────────────── budowa UI ─────────────────────────
