@@ -10,6 +10,11 @@ internal static class Ui
 {
     public const string AppName = "Paker";
 
+    /// <summary>Czas trwania ostatniej operacji uruchomionej przez <see cref="Run(IWin32Window?, string, string, ref string?, Action{string?, ProgressForm, IProgress{ProgressInfo}, CancellationToken}, bool, LiftMode)"/>.</summary>
+    public static TimeSpan LastRunElapsed { get; private set; }
+    /// <summary>Czy w trakcie ostatniej operacji okno Pakera było w tle (użytkownik przełączył się gdzie indziej).</summary>
+    public static bool LastRunInBackground { get; private set; }
+
     public static Icon AppIcon { get; } = LoadAppIcon();
 
     private static Icon LoadAppIcon()
@@ -192,6 +197,9 @@ internal static class Ui
             using var pf = new ProgressForm(title, indeterminate, lift);
             pf.Work = (p, ct) => work(pw, pf, p, ct);
             if (owner == null) pf.ShowDialog(); else pf.ShowDialog(owner);
+
+            LastRunElapsed = pf.Elapsed;
+            LastRunInBackground = pf.RanInBackground;
 
             switch (pf.Error)
             {
