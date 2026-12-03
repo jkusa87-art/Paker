@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<g transform="translate(34 0) scale(0.84)">
+<g transform="translate(20.5 0) scale(0.84)">
   <defs>
     <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7C08F"/><stop offset="1" stop-color="#E49A62"/></linearGradient>
     <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9A2E"/><stop offset="1" stop-color="#E0661A"/></linearGradient>
