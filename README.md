@@ -2,7 +2,7 @@
 
 **Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows i Androida.**
 
-<p align="center"><img src="art/paker-512.png?v=156" width="220" alt="Paker – free archiver, WinRAR alternative"></p>
+<p align="center"><img src="art/paker-badge.png" width="220" alt="Paker – free archiver, WinRAR alternative"></p>
 
 <p align="center">
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
