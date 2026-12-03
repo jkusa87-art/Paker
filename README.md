@@ -25,6 +25,8 @@
 
 👉 **[Download the latest version](https://github.com/jkusa87-art/Paker/releases/latest)** (Windows installer `.exe`, portable `.zip`, Android `.apk`).
 
+> **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker is new and not expensively code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
+
 | | Paker | WinRAR | WinZip | 7-Zip |
 |---|:-:|:-:|:-:|:-:|
 | Price | **Free** | Paid (trial) | Paid (trial) | Free |
@@ -91,6 +93,22 @@ Dodanie języka: skopiuj `PakerCore/Lang/en.json` jako `<kod>.json`, przetłumac
 Uruchom **`Paker-Setup-…exe`** i klikaj „Dalej”. Instalator nie wymaga uprawnień administratora
 (program trafia do `%LOCALAPPDATA%\Programs\Paker`), dodaje skrót w Menu Start, polecenia pod prawym
 przyciskiem myszy, skojarzenia archiwów z ikonami i wpis w „Aplikacje i funkcje” (odinstalowanie).
+
+### ⚠️ Przy pierwszym uruchomieniu Windows może pokazać niebieskie okno
+
+Paker to nowy, darmowy program bez drogiego certyfikatu (taki certyfikat kosztuje kilkaset dolarów
+rocznie), więc za pierwszym razem Windows może wyświetlić niebieskie okno
+**„System Windows ochronił ten komputer”**. **To normalne i to nie jest wirus** – kod źródłowy jest
+publicznie dostępny tutaj na GitHubie, a każdy plik budowany jest automatycznie przez GitHub.
+
+Jeśli zobaczysz to okno, zrób tak:
+
+1. Kliknij mały napis **„Więcej informacji”** (pod tekstem).
+2. Na dole pojawi się przycisk **„Uruchom mimo to”** – kliknij go.
+3. Instalacja ruszy normalnie. To okno pokazuje się tylko za pierwszym razem.
+
+> 💡 Jeśli przeglądarka (Chrome, Edge) ostrzega już przy pobieraniu pliku, wybierz
+> **„Zachowaj” / „Zachowaj mimo to”**. Antywirus może na chwilę „sprawdzać” nowy plik – to też normalne.
 
 Pod prawym przyciskiem myszy:
 - na archiwum: **Otwórz w Pakerze**, **Wypakuj pliki…**, **Wypakuj tutaj**, **Wypakuj do osobnego folderu**, **Testuj archiwum**
