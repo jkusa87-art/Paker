@@ -81,6 +81,7 @@ internal sealed class ProgressForm : Form
         Controls.Add(bottom);
         CancelButton = _cancel;
         FormClosed += (_, _) => { _anim.Stop(); _anim.Dispose(); _lifter.Image = null; foreach (var lv in _frames) foreach (var f in lv) f.Dispose(); };
+        Theme.Hook(this);
     }
 
     protected override void OnShown(EventArgs e)
@@ -204,6 +205,7 @@ internal sealed class PasswordForm : Form
         var cancel = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(314, 124), Size = new Size(90, 30) };
         Controls.AddRange(new Control[] { lbl, _box, show, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
+        Theme.Hook(this);
     }
 
     public static string? Ask(IWin32Window? owner, string archiveName, bool wrong)
@@ -254,6 +256,7 @@ internal sealed class OverwriteForm : Form
             Controls.Add(b);
             if (c == OverwriteChoice.Cancel) CancelButton = b;
         }
+        Theme.Hook(this);
     }
 
     public static OverwriteChoice Ask(IWin32Window? owner, string path)
@@ -306,5 +309,6 @@ internal sealed class ExtractForm : Form
         var cancel = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(452, 200), Size = new Size(92, 32) };
         Controls.AddRange(new Control[] { _dest, browse, _mode, _keep, _open, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
+        Theme.Hook(this);
     }
 }

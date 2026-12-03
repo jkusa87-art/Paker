@@ -144,7 +144,7 @@ internal static class Ui
         }
         catch { }
         if (!list.Images.ContainsKey(ext))
-            list.Images.Add(ext, Glyph(isDir ? '\uE8B7' : '\uE8A5', 16, isDir ? Color.Goldenrod : Ink));
+            list.Images.Add(ext, Glyph(isDir ? '\uE8B7' : '\uE8A5', 16, isDir ? Color.Goldenrod : Color.Gray));
         return ext;
     }
 
