@@ -328,5 +328,13 @@
   "Język": "Idioma",
   "Automatycznie (język systemu)": "Automático (idioma do sistema)",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "O idioma será alterado após reiniciar o Paker. Reiniciar agora?",
-  "Paker jest teraz programem domyślnym dla: {0}.": "O Paker agora é o programa padrão para: {0}."
+  "Paker jest teraz programem domyślnym dla: {0}.": "O Paker agora é o programa padrão para: {0}.",
+  "Przekaż opinię / sugestię…": "Enviar opinião / sugestão…",
+  "Wygląd": "Aparência",
+  "Jasny": "Claro",
+  "Ciemny": "Escuro",
+  "Jak system": "Como o sistema",
+  "Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n": "O seu Windows não permite que os programas definam a aplicação predefinida sozinhos – é preciso confirmar nas Definições.\n\n",
+  "Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n": "Dentro de momentos abrir-se-á a página «Aplicações predefinidas» do Paker.\n",
+  "Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.": "Em cada tipo ({0}), clique no programa ao lado e escolha «Paker». A janela fecha-se sozinha quando terminar."
 }

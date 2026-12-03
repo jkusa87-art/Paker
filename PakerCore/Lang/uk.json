@@ -328,5 +328,13 @@
   "Język": "Мова",
   "Automatycznie (język systemu)": "Автоматично (мова системи)",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "Мову буде змінено після перезапуску Paker. Перезапустити зараз?",
-  "Paker jest teraz programem domyślnym dla: {0}.": "Тепер Paker є програмою за замовчуванням для: {0}."
+  "Paker jest teraz programem domyślnym dla: {0}.": "Тепер Paker є програмою за замовчуванням для: {0}.",
+  "Przekaż opinię / sugestię…": "Надіслати відгук / пропозицію…",
+  "Wygląd": "Вигляд",
+  "Jasny": "Світлий",
+  "Ciemny": "Темний",
+  "Jak system": "Як у системі",
+  "Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n": "Ваша версія Windows не дозволяє програмам самостійно встановлювати застосунок за замовчуванням – це потрібно підтвердити в Параметрах.\n\n",
+  "Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n": "Зараз відкриється сторінка «Застосунки за замовчуванням» для Paker.\n",
+  "Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.": "Для кожного типу ({0}) натисніть на програму поруч і виберіть «Paker». Вікно закриється саме, коли ви завершите."
 }
