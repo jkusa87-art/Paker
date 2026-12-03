@@ -163,10 +163,10 @@ internal static class ShellIntegration
                     if (!string.IsNullOrEmpty(current) && !current.StartsWith("Paker.")) backup.SetValue(f.Ext, current);
                     ek.SetValue("", f.ProgId);
                 }
-                // Jak Bandizip/7-Zip: wcześniejszy ręczny wybór użytkownika („UserChoice”) ma pierwszeństwo przed
-                // ustawieniem programu, więc go usuwamy – Windows wróci wtedy do domyślnego programu typu pliku, czyli Pakera.
+                // Jak Bandizip/7-Zip: zapisujemy własny wpis „UserChoice” z prawidłowym podpisem (hash),
+                // dzięki czemu Windows od razu uznaje Pakera za domyślny program – bez wchodzenia w Ustawienia.
                 // Robimy to tylko, gdy użytkownik sam zaznaczył „Otwieraj archiwa w Pakerze”.
-                if (want) ClearUserChoice(f.Ext, f.ProgId);
+                if (want) SetUserChoice(f.Ext, f.ProgId);
                 else if (!want && current != null && current.StartsWith("Paker."))
                     RestoreDefault(ek, backup, f.Ext);
             }
@@ -182,25 +182,204 @@ internal static class ShellIntegration
         NotifyShell();
     }
 
-    /// <summary>Usuwa zapamiętany wybór „Zawsze otwieraj za pomocą…” dla rozszerzenia, jeśli wskazuje inny program.</summary>
-    private static void ClearUserChoice(string ext, string progId)
+    // ------------------------------------------------------------------
+    //  Ustawianie domyślnego programu dla rozszerzenia (jak Bandizip / SetUserFTA)
+    //
+    //  Windows chroni klucz FileExts\<ext>\UserChoice podpisem (wartość „Hash”),
+    //  który potwierdza, że wyboru dokonał użytkownik. Zapisujemy więc własny
+    //  ProgId wraz z poprawnie policzonym hashem – wtedy Windows od razu uznaje
+    //  Pakera za domyślny program, bez otwierania Ustawień.
+    //
+    //  Algorytm hasha to wierne przeniesienie otwartego skryptu PS-SFTA
+    //  (DanysysTeam/PS-SFTA, licencja MIT) do C#.
+    // ------------------------------------------------------------------
+
+    private const string FileExtsRoot = @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\";
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int RegQueryInfoKey(
+        Microsoft.Win32.SafeHandles.SafeRegistryHandle hKey, StringBuilder? lpClass, IntPtr lpcchClass,
+        IntPtr lpReserved, IntPtr lpcSubKeys, IntPtr lpcbMaxSubKeyLen, IntPtr lpcbMaxClassLen,
+        IntPtr lpcValues, IntPtr lpcbMaxValueNameLen, IntPtr lpcbMaxValueLen, IntPtr lpcbSecurityDescriptor,
+        out long lpftLastWriteTime);
+
+    /// <summary>Zapisuje Pakera jako domyślny program dla rozszerzenia (ProgId + podpis Hash).</summary>
+    private static void SetUserChoice(string ext, string progId)
     {
         try
         {
-            using var fe = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\" + ext, true);
-            if (fe == null) return;
-            foreach (var name in new[] { "UserChoice", "UserChoiceLatest" })
+            // Nowy schemat Windows (HashVersion=1) – stary podpis „UserChoice” jest ignorowany.
+            // Próbujemy metody „jak Bandizip” (UserChoiceLatest, podpis liczy sam Windows).
+            if (UserChoiceLatest.IsActive())
             {
-                using (var uc = fe.OpenSubKey(name))
-                {
-                    if (uc == null) continue;
-                    var cur = uc.GetValue("ProgId") as string;
-                    if (string.Equals(cur, progId, StringComparison.OrdinalIgnoreCase)) continue;
-                }
-                try { fe.DeleteSubKeyTree(name, false); } catch { /* chronione przez Windows – zostaje wybór w Ustawieniach */ }
+                UserChoiceLatest.Set(ext, progId);
+                return; // udało się → domyślny; nie udało → ChooseDefaultFor pokieruje do Ustawień
             }
+
+            using var fe = Registry.CurrentUser.OpenSubKey(FileExtsRoot + ext, true)
+                        ?? Registry.CurrentUser.CreateSubKey(FileExtsRoot + ext);
+            if (fe == null) return;
+
+            string sid = CurrentUserSid();
+            if (sid == null) return;
+            string userExp = UserExperienceString();
+
+            // Do dwóch prób – gdyby minuta zmieniła się w trakcie zapisu.
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try { fe.DeleteSubKeyTree("UserChoice", false); } catch { }
+                using var uc = fe.CreateSubKey("UserChoice");
+                if (uc == null) return;
+                uc.SetValue("ProgId", progId, RegistryValueKind.String);
+
+                // Znacznik czasu = czas zapisu klucza, obcięty do pełnej minuty.
+                long ft = KeyLastWriteTime(uc);
+                long minute = (ft / 600000000L) * 600000000L; // 1 min = 600 000 000 × 100 ns
+                string hexTime = (((minute >> 32) & 0xFFFFFFFFL).ToString("X8")
+                                + (minute & 0xFFFFFFFFL).ToString("X8")).ToLowerInvariant();
+
+                string baseInfo = (ext + sid + progId + hexTime + userExp).ToLowerInvariant();
+                string hash = UserChoiceHash(baseInfo);
+                uc.SetValue("Hash", hash, RegistryValueKind.String);
+                uc.Flush();
+
+                // Sprawdź, czy minuta się nie zmieniła po zapisie – jeśli tak, powtórz.
+                long after = KeyLastWriteTime(uc);
+                if ((after / 600000000L) * 600000000L == minute) break;
+            }
+
+            // Wyłącz powiadomienie „Zmieniono aplikację domyślną”.
+            using (var toasts = Registry.CurrentUser.CreateSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\ApplicationAssociationToasts"))
+                toasts?.SetValue(progId + "_" + ext, 0, RegistryValueKind.DWord);
         }
-        catch { }
+        catch { /* przy błędzie zostaje wybór w Ustawieniach */ }
+    }
+
+    private static long KeyLastWriteTime(RegistryKey key)
+    {
+        if (RegQueryInfoKey(key.Handle, null, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero,
+                IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out long ft) == 0)
+            return ft;
+        return DateTime.UtcNow.ToFileTimeUtc();
+    }
+
+    private static string CurrentUserSid()
+    {
+        try { return System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value; }
+        catch { return null; }
+    }
+
+    /// <summary>Łańcuch „User Choice set via Windows User Experience {GUID}” z shell32.dll (z wartością zapasową).</summary>
+    private static string UserExperienceString()
+    {
+        const string fallback = "User Choice set via Windows User Experience {D18B6DD5-6124-4341-9318-804003BAFA0B}";
+        try
+        {
+            string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), "shell32.dll");
+            if (!File.Exists(dll)) return fallback;
+            byte[] data = File.ReadAllBytes(dll);
+            byte[] needle = Encoding.Unicode.GetBytes("User Choice set via Windows User Experience");
+            int at = IndexOf(data, needle, 0);
+            if (at < 0) return fallback;
+            // Czytaj znaki UTF-16 aż do zamykającej klamry „}”.
+            var sb = new StringBuilder();
+            for (int i = at; i + 1 < data.Length; i += 2)
+            {
+                char c = (char)(data[i] | (data[i + 1] << 8));
+                if (c == '\0') break;
+                sb.Append(c);
+                if (c == '}') break;
+            }
+            string s = sb.ToString();
+            return s.EndsWith("}") ? s : fallback;
+        }
+        catch { return fallback; }
+    }
+
+    private static int IndexOf(byte[] hay, byte[] needle, int start)
+    {
+        for (int i = start; i <= hay.Length - needle.Length; i++)
+        {
+            int j = 0;
+            while (j < needle.Length && hay[i + j] == needle[j]) j++;
+            if (j == needle.Length) return i;
+        }
+        return -1;
+    }
+
+    // ---- hash UserChoice (port PS-SFTA, MIT) ----
+
+    private static int GetLong(byte[] b, int i) => BitConverter.ToInt32(b, i);
+    private static long ShiftRight(long v, int c) =>
+        (v & 0x80000000L) != 0 ? ((v >> c) ^ 0xFFFF0000L) : (v >> c);
+    private static int ToInt32(long v) => BitConverter.ToInt32(BitConverter.GetBytes(v), 0);
+
+    private static string UserChoiceHash(string baseInfo)
+    {
+        byte[] bb = Encoding.Unicode.GetBytes(baseInfo);
+        byte[] bytes = new byte[bb.Length + 2];
+        Array.Copy(bb, bytes, bb.Length);
+        byte[] md5 = System.Security.Cryptography.MD5.HashData(bytes);
+        int lengthBase = baseInfo.Length * 2 + 2;
+        long length = ((lengthBase & 4) <= 1 ? 1 : 0) + ShiftRight(lengthBase, 2) - 1;
+        if (length <= 1) return "";
+
+        byte[] bi = new byte[bytes.Length + 16];
+        Array.Copy(bytes, bi, bytes.Length);
+
+        long cache = 0, outh1 = 0, outh2 = 0; int p = 0;
+        long md51 = (GetLong(md5, 0) | 1) + 0x69FB0000L;
+        long md52 = (GetLong(md5, 4) | 1) + 0x13DB0000L;
+        long counter = ShiftRight(length - 2, 1) + 1;
+        while (counter > 0)
+        {
+            long r0 = ToInt32(GetLong(bi, p) + outh1);
+            long r1 = ToInt32(GetLong(bi, p + 4)); p += 8;
+            long r2a = ToInt32(r0 * md51 - 0x10FA9605L * ShiftRight(r0, 16));
+            long r2b = ToInt32(0x79F8A395L * r2a + 0x689B6B9FL * ShiftRight(r2a, 16));
+            long r3 = ToInt32(0xEA970001L * r2b - 0x3C101569L * ShiftRight(r2b, 16));
+            long r4 = ToInt32(r3 + r1);
+            long r5 = ToInt32(cache + r3);
+            long r6a = ToInt32(r4 * md52 - 0x3CE8EC25L * ShiftRight(r4, 16));
+            long r6b = ToInt32(0x59C3AF2DL * r6a - 0x2232E0F1L * ShiftRight(r6a, 16));
+            outh1 = ToInt32(0x1EC90001L * r6b + 0x35BD1EC9L * ShiftRight(r6b, 16));
+            outh2 = ToInt32(r5 + outh1);
+            cache = outh2; counter--;
+        }
+        byte[] outHash = new byte[16];
+        Array.Copy(BitConverter.GetBytes((int)outh1), 0, outHash, 0, 4);
+        Array.Copy(BitConverter.GetBytes((int)outh2), 0, outHash, 4, 4);
+
+        cache = 0; outh1 = 0; p = 0;
+        md51 = GetLong(md5, 0) | 1;
+        md52 = GetLong(md5, 4) | 1;
+        counter = ShiftRight(length - 2, 1) + 1;
+        while (counter > 0)
+        {
+            long r0 = ToInt32(GetLong(bi, p) + outh1); p += 8;
+            long r1a = ToInt32(r0 * md51);
+            long r1b = ToInt32(0xB1110000L * r1a - 0x30674EEFL * ShiftRight(r1a, 16));
+            long r2a = ToInt32(0x5B9F0000L * r1b - 0x78F7A461L * ShiftRight(r1b, 16));
+            long r2b = ToInt32(0x12CEB96DL * ShiftRight(r2a, 16) - 0x46930000L * r2a);
+            long r3 = ToInt32(0x1D830000L * r2b + 0x257E1D83L * ShiftRight(r2b, 16));
+            long r4a = ToInt32(md52 * (r3 + GetLong(bi, p - 4)));
+            long r4b = ToInt32(0x16F50000L * r4a - 0x5D8BE90BL * ShiftRight(r4a, 16));
+            long r5a = ToInt32(0x96FF0000L * r4b - 0x2C7C6901L * ShiftRight(r4b, 16));
+            long r5b = ToInt32(0x2B890000L * r5a + 0x7C932B89L * ShiftRight(r5a, 16));
+            outh1 = ToInt32(0x9F690000L * r5b - 0x405B6097L * ShiftRight(r5b, 16));
+            outh2 = ToInt32(outh1 + cache + r3);
+            cache = outh2; counter--;
+        }
+        Array.Copy(BitConverter.GetBytes((int)outh1), 0, outHash, 8, 4);
+        Array.Copy(BitConverter.GetBytes((int)outh2), 0, outHash, 12, 4);
+
+        byte[] fin = new byte[8];
+        int h1 = GetLong(outHash, 8) ^ GetLong(outHash, 0);
+        int h2 = GetLong(outHash, 12) ^ GetLong(outHash, 4);
+        Array.Copy(BitConverter.GetBytes(h1), 0, fin, 0, 4);
+        Array.Copy(BitConverter.GetBytes(h2), 0, fin, 4, 4);
+        return Convert.ToBase64String(fin);
     }
 
     [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
@@ -211,13 +390,22 @@ internal static class ShellIntegration
     {
         try
         {
-            uint len = 1024;
-            var sb = new StringBuilder((int)len);
+            // Autorytatywnie: sprawdzamy, co NAPRAWDĘ uruchamia Windows dla tego rozszerzenia.
+            // Nie ufamy samemu wpisowi „UserChoice”, bo na nowych systemach (HashVersion=1)
+            // własnoręcznie zapisany UserChoice bywa przez Windows ignorowany mimo poprawnego podpisu.
             const int ASSOCSTR_EXECUTABLE = 2;
-            if (AssocQueryString(0, ASSOCSTR_EXECUTABLE, ext, "open", sb, ref len) != 0) return false;
-            return string.Equals(Path.GetFullPath(sb.ToString()), Path.GetFullPath(ExePath), StringComparison.OrdinalIgnoreCase);
+            if (Query(ext, ASSOCSTR_EXECUTABLE) is string exe && exe.Length > 0)
+                return string.Equals(Path.GetFileName(exe), "Paker.exe", StringComparison.OrdinalIgnoreCase);
+            return false;
         }
         catch { return false; }
+    }
+
+    private static string? Query(string ext, int what)
+    {
+        uint len = 1024;
+        var sb = new StringBuilder((int)len);
+        return AssocQueryString(0, what, ext, what == 2 ? "open" : null, sb, ref len) == 0 ? sb.ToString() : null;
     }
 
     private static void RestoreDefault(RegistryKey ek, RegistryKey backup, string ext)
@@ -394,14 +582,19 @@ internal static class ShellIntegration
 
     public static void OpenDefaultAppsSettings()
     {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:defaultapps") { UseShellExecute = true }); }
-        catch { }
+        // Najpierw strona „Aplikacje domyślne” odfiltrowana do Pakera; gdy dana wersja Windows tego nie obsłuży,
+        // otworzy się zwykła lista aplikacji domyślnych.
+        foreach (var uri in new[] { "ms-settings:defaultapps?registeredAppUser=Paker", "ms-settings:defaultapps" })
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true }); return; }
+            catch { }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct OPENASINFO
     {
-        public string pcszFile;
+        public string? pcszFile;
         public string? pcszClass;
         public int oaifInFlags;
     }
@@ -410,10 +603,11 @@ internal static class ShellIntegration
     private static extern int SHOpenWithDialog(IntPtr hwndParent, ref OPENASINFO info);
 
     /// <summary>
-    /// Windows 10/11 nie pozwala programom samodzielnie ustawić się jako domyślne – otwieramy Ustawienia
-    /// z instrukcją dla użytkownika.
+    /// Ustawia Pakera jako domyślny dla podanych rozszerzeń. Najpierw po cichu (jak inne archiwizatory);
+    /// jeśli nowy system Windows (HashVersion=1) tego nie przyjmie, kieruje użytkownika wprost na stronę
+    /// Pakera w Ustawieniach – bo na takich systemach żaden program nie ustawi się sam.
     /// </summary>
-    public static void ChooseDefaultFor(IWin32Window? owner, IEnumerable<string> extensions)
+    public static void ChooseDefaultFor(IWin32Window? owner, IEnumerable<string> extensions, bool blockUntilDone = false)
     {
         // Najpierw tak, jak robią to inne archiwizatory: ustawiamy skojarzenia sami.
         var exts = extensions.ToList();
@@ -427,18 +621,55 @@ internal static class ShellIntegration
             MessageBox.Show(owner, L.F("Paker jest teraz programem domyślnym dla: {0}.", string.Join(", ", exts)), Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        // Gdy Windows nie pozwolił (np. zasady firmy) – instrukcja dla pozostałych rozszerzeń.
-        extensions = left;
-        var list = string.Join(", ", extensions);
-        var msg = IsWindows11
-            ? L.T("Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n") +
-              L.T("1. W polu „Ustaw wartość domyślną dla typu pliku” wpisz .zip i kliknij strzałkę.\n") +
-              L.F("2. Kliknij aktualny program i wybierz „Paker”.\n3. Powtórz dla: {0}.", list)
-            : L.T("Windows pozwala zmienić program domyślny tylko w Ustawieniach.\n\nZa chwilę otworzą się Ustawienia → Aplikacje domyślne:\n") +
-              L.T("1. Przewiń w dół i kliknij „Wybierz aplikacje domyślne według typu pliku”.\n") +
-              L.F("2. Znajdź .zip, kliknij program obok i wybierz „Paker”.\n3. Powtórz dla: {0}.", list);
+
+        // Windows nie zaakceptował wpisu (nowa ochrona domyślnych aplikacji „HashVersion=1” albo zasady firmy).
+        // Na takich systemach Windows nie pozwala ustawić domyślnego programu z poziomu aplikacji – kierujemy do Ustawień.
+        var list = string.Join(", ", left);
+        var msg = L.T("Twój Windows nie pozwala programom samodzielnie ustawiać domyślnej aplikacji – trzeba to zatwierdzić w Ustawieniach.\n\n")
+                + L.T("Za chwilę otworzy się strona „Aplikacje domyślne” Pakera.\n")
+                + L.F("Przy każdym typie ({0}) kliknij program obok i wybierz „Paker”. Okno zamknie się samo, gdy skończysz.", list);
         if (MessageBox.Show(owner, msg, Ui.AppName, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return;
         OpenDefaultAppsSettings();
+
+        // Gdy użytkownik ustawi wszystkie typy na Paker, sami zamykamy okno Ustawień, żeby nie zostało otwarte.
+        if (blockUntilDone)
+            WatchAndCloseSettings(exts);
+        else
+            new System.Threading.Thread(() => WatchAndCloseSettings(exts)) { IsBackground = true }.Start();
+    }
+
+    /// <summary>Czeka, aż wszystkie rozszerzenia będą ustawione na Paker, i zamyka wtedy okno Ustawień.</summary>
+    private static void WatchAndCloseSettings(List<string> exts)
+    {
+        try
+        {
+            var deadline = DateTime.UtcNow.AddMinutes(3);
+            while (DateTime.UtcNow < deadline)
+            {
+                System.Threading.Thread.Sleep(1200);
+                if (exts.All(IsDefaultFor))
+                {
+                    NotifyShell();
+                    CloseSettingsWindow();
+                    return;
+                }
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>Delikatnie zamyka okno aplikacji Ustawienia (bez wymuszania).</summary>
+    private static void CloseSettingsWindow()
+    {
+        try
+        {
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("SystemSettings"))
+            {
+                try { if (p.MainWindowHandle != IntPtr.Zero) p.CloseMainWindow(); } catch { }
+                finally { p.Dispose(); }
+            }
+        }
+        catch { }
     }
 
     /// <summary>Wywoływane przez instalator: Paker.exe /setup menu=1 flat=1 assoc=1 win11=1</summary>
@@ -535,6 +766,7 @@ internal sealed class IntegrationForm : Form
         AcceptButton = save; CancelButton = close;
         _flat.Enabled = _cascade.Enabled = _menu.Checked;
         _exts.Enabled = _assoc.Checked;
+        Theme.Hook(this);
     }
 
     private void Save()
