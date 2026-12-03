@@ -16,6 +16,7 @@ internal static class Program
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        Theme.InitProcess();
         Application.ThreadException += (_, e) => Ui.Error(null, L.T("Nieoczekiwany błąd:\n") + e.Exception.Message);
 
         string? cmd = args.Length > 0 && args[0].StartsWith('/') ? args[0].ToLowerInvariant() : null;
@@ -68,7 +69,7 @@ internal static class Program
                     ShellIntegration.ApplyFromArgs(files);
                     break;
                 case "/set-default": // wywoływane przez instalator
-                    ShellIntegration.ChooseDefaultFor(null, new[] { ".zip", ".rar", ".7z" });
+                    ShellIntegration.ChooseDefaultFor(null, new[] { ".zip", ".rar", ".7z" }, blockUntilDone: true);
                     break;
                 case "/restart-explorer": // wywoływane przez instalator
                     ShellIntegration.RestartExplorer();
