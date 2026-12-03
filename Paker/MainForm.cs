@@ -13,6 +13,9 @@ internal sealed class MainForm : Form
     private readonly ToolStripStatusLabel _status, _format;
     private readonly Panel _welcome;
     private readonly Dictionary<string, ToolStripItem> _actions = new();
+    private readonly ToolStrip _tools;
+    private readonly int _iconPx;
+    private NotifyIcon? _tray;
 
     private ArchiveContents? _archive;
     private string? _password;
@@ -77,8 +80,8 @@ internal sealed class MainForm : Form
         menu.Items.AddRange(new ToolStripItem[] { mFile, mCmd, mTools, mHelp });
 
         // ── pasek narzędzi ──
-        int iconPx = LogicalToDeviceUnits(28);
-        var tools = new ToolStrip { ImageScalingSize = new Size(iconPx, iconPx), GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4), RenderMode = ToolStripRenderMode.System };
+        _iconPx = LogicalToDeviceUnits(28);
+        var tools = _tools = new ToolStrip { ImageScalingSize = new Size(_iconPx, _iconPx), GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4), RenderMode = ToolStripRenderMode.System };
         tools.Items.Add(Tool(L.T("Otwórz"), '', (_, _) => OpenDialog()));
         tools.Items.Add(Tool(L.T("Spakuj"), '', (_, _) => PackFilesDialog()));
         tools.Items.Add(new ToolStripSeparator());
@@ -178,7 +181,35 @@ internal sealed class MainForm : Form
         KeyDown += OnKeyDown;
         SetArchiveVisible(false);
         Theme.Hook(this);
-        Shown += (_, _) => { if (!AppEnv.IsPackaged) Updater.CheckInBackground(this); };
+
+        // powiadomienie (dymek) po długiej operacji wykonanej, gdy okno było w tle
+        _tray = new NotifyIcon { Icon = Ui.AppIcon, Text = Ui.AppName, Visible = false };
+        _tray.BalloonTipClosed += (_, _) => { if (_tray != null) _tray.Visible = false; };
+        _tray.Click += (_, _) => { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); };
+        FormClosed += (_, _) => { _tray?.Dispose(); _tray = null; };
+
+        if (Settings.SimpleView) ApplySimpleView(true);
+
+        Shown += (_, _) =>
+        {
+            FirstRunForm.MaybeShow(this);
+            if (!AppEnv.IsPackaged) Updater.CheckInBackground(this);
+        };
+    }
+
+    /// <summary>Pokazuje dymek po zakończeniu długiej operacji, jeśli okno było w tle.</summary>
+    private void NotifyDone(string message)
+    {
+        if (!Settings.NotifyOnDone || _tray == null) return;
+        if (!Ui.LastRunInBackground || Ui.LastRunElapsed.TotalSeconds < 4) return;
+        try
+        {
+            _tray.Visible = true;
+            _tray.BalloonTipTitle = Ui.AppName;
+            _tray.BalloonTipText = message;
+            _tray.ShowBalloonTip(5000);
+        }
+        catch { }
     }
 
     private ToolStripMenuItem BuildThemeMenu()
@@ -193,6 +224,15 @@ internal sealed class MainForm : Form
         Add(L.T("Jasny"), Theme.Mode.Light);
         Add(L.T("Ciemny"), Theme.Mode.Dark);
         Add(L.T("Jak system"), Theme.Mode.System);
+
+        m.DropDownItems.Add(new ToolStripSeparator());
+        var simple = new ToolStripMenuItem(L.T("Prosty widok (większe przyciski)")) { Checked = Settings.SimpleView, CheckOnClick = true };
+        simple.CheckedChanged += (_, _) => { Settings.SimpleView = simple.Checked; ApplySimpleView(simple.Checked); };
+        m.DropDownItems.Add(simple);
+
+        var notify = new ToolStripMenuItem(L.T("Powiadamiaj po zakończeniu długich operacji")) { Checked = Settings.NotifyOnDone, CheckOnClick = true };
+        notify.CheckedChanged += (_, _) => Settings.NotifyOnDone = notify.Checked;
+        m.DropDownItems.Add(notify);
         return m;
     }
 
@@ -237,8 +277,37 @@ internal sealed class MainForm : Form
         }
     }
 
-    private ToolStripButton Tool(string text, char glyph, EventHandler click) =>
-        new(text, Ui.Glyph(glyph, LogicalToDeviceUnits(28), Ui.Accent), click) { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };
+    private ToolStripButton Tool(string text, char glyph, EventHandler click)
+    {
+        return new ToolStripButton(text, Ui.Glyph(glyph, _iconPx, Ui.Accent), click)
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.ImageAndText,
+            Tag = glyph,            // znak ikony – do przerysowania w większym rozmiarze (prosty widok)
+            ToolTipText = text,
+            AutoToolTip = false,
+        };
+    }
+
+    /// <summary>Prosty widok: większe ikony i tekst na pasku, mniej przycisków (ukryte zaawansowane).</summary>
+    private void ApplySimpleView(bool simple)
+    {
+        int px = simple ? LogicalToDeviceUnits(40) : _iconPx;
+        _tools.SuspendLayout();
+        _tools.ImageScalingSize = new Size(px, px);
+        _tools.Font = new Font("Segoe UI", simple ? 11f : 9f);
+        foreach (ToolStripItem t in _tools.Items)
+            if (t is ToolStripButton b && b.Tag is char g)
+            {
+                var old = b.Image;
+                b.Image = Ui.Glyph(g, px, Ui.Accent);
+                old?.Dispose();
+            }
+        // W prostym widoku chowamy rzadziej używane akcje, żeby nie przytłaczać.
+        foreach (var k in new[] { "tTest", "tDelete", "tInfo" })
+            if (_actions.TryGetValue(k, out var a)) a.Visible = !simple;
+        _tools.ResumeLayout();
+        UpdateActions();
+    }
 
     private T Reg<T>(string key, T item) where T : ToolStripItem { _actions[key] = item; return item; }
 
@@ -246,6 +315,8 @@ internal sealed class MainForm : Form
     {
         var m = new ContextMenuStrip();
         m.Items.Add(Reg("cOpen", new ToolStripMenuItem(L.T("Otwórz"), null, (_, _) => ActivateSelected()) { Font = new Font(Font, FontStyle.Bold) }));
+        m.Items.Add(Reg("cPreview", new ToolStripMenuItem(L.T("Podgląd"), null, (_, _) => PreviewSelected())));
+        m.Items.Add(Reg("cOpenExt", new ToolStripMenuItem(L.T("Otwórz w domyślnym programie"), null, (_, _) => OpenSelectedExternally())));
         m.Items.Add(Reg("cExtract", new ToolStripMenuItem(L.T("Wypakuj zaznaczone do…"), null, (_, _) => ExtractDialog(true))));
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(Reg("cDelete", new ToolStripMenuItem(L.T("Usuń z archiwum"), null, (_, _) => DeleteSelected())));
@@ -272,6 +343,9 @@ internal sealed class MainForm : Form
         void E(string k, bool v) { if (_actions.TryGetValue(k, out var a)) a.Enabled = v; }
         foreach (var k in new[] { "close", "props", "extract", "extractHere", "test", "tExtract", "tExtractHere", "tTest", "tInfo", "selectAll" }) E(k, open);
         E("extractSel", open && sel); E("cExtract", sel); E("cOpen", sel);
+        var oneFile = SelectedItems().FirstOrDefault(i => !i.IsDirectory);
+        E("cOpenExt", oneFile != null);
+        E("cPreview", oneFile != null && PreviewForm.CanPreview(oneFile.Name));
         E("add", mod); E("tAdd", mod); E("cAdd", mod);
         E("delete", mod && sel); E("tDelete", mod && sel); E("cDelete", mod && sel);
     }
@@ -418,8 +492,11 @@ internal sealed class MainForm : Form
         OpenFileFromArchive(item);
     }
 
-    /// <summary>Podgląd pliku – wypakowanie do folderu tymczasowego i otwarcie domyślnym programem.</summary>
-    private void OpenFileFromArchive(ArchiveItem item)
+    /// <summary>
+    /// Otwiera plik z archiwum: archiwum → w Pakerze; obraz/tekst (gdy <paramref name="preferPreview"/>) →
+    /// szybki podgląd w oknie; pozostałe → domyślny program. Plik jest wypakowywany do folderu tymczasowego.
+    /// </summary>
+    private void OpenFileFromArchive(ArchiveItem item, bool preferPreview = true)
     {
         var files = ExtractTemp(new[] { item.Path });
         if (files == null || files.Count == 0) return;
@@ -429,8 +506,25 @@ internal sealed class MainForm : Form
             OpenArchive(f);
             return;
         }
+        if (preferPreview && PreviewForm.CanPreview(item.Name))
+        {
+            try { using var p = new PreviewForm(f, item.Name); p.ShowDialog(this); return; }
+            catch { /* przy problemie z podglądem otwórz w domyślnym programie */ }
+        }
         try { Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
         catch (Exception ex) { Ui.Error(this, L.F("Nie można otworzyć pliku:\n{0}", ex.Message)); }
+    }
+
+    private void OpenSelectedExternally()
+    {
+        var file = SelectedItems().FirstOrDefault(i => !i.IsDirectory);
+        if (file != null) OpenFileFromArchive(file, preferPreview: false);
+    }
+
+    private void PreviewSelected()
+    {
+        var file = SelectedItems().FirstOrDefault(i => !i.IsDirectory);
+        if (file != null) OpenFileFromArchive(file, preferPreview: true);
     }
 
     private List<string>? ExtractTemp(IReadOnlyCollection<string> paths)
@@ -469,7 +563,7 @@ internal sealed class MainForm : Form
         var ok = Ui.Run(this, L.T("Wypakowywanie"), Path.GetFileName(arc), ref pw, (p, pf, prog, ct) =>
             result = ArchiveService.SmartExtract(arc, new ExtractOptions { Password = p, OnConflict = Ui.ConflictAsker(pf, OverwriteMode.Ask) }, prog, ct), lift: LiftMode.Shrink);
         _password = pw;
-        if (ok && result != null) Ui.OpenInExplorer(result);
+        if (ok && result != null) { NotifyDone(L.T("Wypakowano archiwum.")); Ui.OpenInExplorer(result); }
     }
 
     private void DoExtract(string dest, IReadOnlyCollection<string>? only, bool keepFolders, OverwriteMode mode, bool openAfter)
@@ -487,6 +581,7 @@ internal sealed class MainForm : Form
         _password = pw;
         if (!ok) return;
         _status.Text = L.F("Wypakowano {0} plików do: {1}", count, dest);
+        NotifyDone(L.F("Wypakowano {0} plików.", count));
         if (openAfter) Ui.OpenInExplorer(dest);
     }
 
@@ -531,6 +626,7 @@ internal sealed class MainForm : Form
                 ArchiveService.Modify(arc, p, Array.Empty<string>(), files, folder, 5, prog, ct), lift: LiftMode.Grow))
         {
             _password = pw;
+            NotifyDone(L.T("Dodano pliki do archiwum."));
             OpenArchive(arc, folder);
         }
     }
@@ -570,7 +666,9 @@ internal sealed class MainForm : Form
     public void Pack(IReadOnlyList<string> sources)
     {
         var created = CreateArchiveForm.ShowAndCreate(this, sources);
-        if (created != null && Ui.Confirm(this, L.F("Utworzono archiwum:\n{0}\n\nOtworzyć je teraz w Pakerze?", created)))
+        if (created == null) return;
+        NotifyDone(L.F("Utworzono archiwum: {0}", Path.GetFileName(created)));
+        if (Ui.Confirm(this, L.F("Utworzono archiwum:\n{0}\n\nOtworzyć je teraz w Pakerze?", created)))
             OpenArchive(created);
     }
 
