@@ -39,12 +39,32 @@
 | | Paker | WinRAR | WinZip | 7-Zip |
 |---|:-:|:-:|:-:|:-:|
 | Price | **Free** | Paid (trial) | Paid (trial) | Free |
+| Free for companies, schools & offices | ✅ | ❌ (license per user) | ❌ (license per user) | ✅ |
+| No license nag screen | ✅ | ❌ | ❌ | ✅ |
 | Open RAR / ZIP / 7z | ✅ | ✅ | ✅ | ✅ |
 | Right-click menu | ✅ | ✅ | ✅ | ✅ |
 | AES-256 ZIP password | ✅ | ✅ | ✅ | ✅ |
 | Android app | ✅ | ✅ | ✅ | ❌ |
 | Modern UI, 14 languages | ✅ | – | – | – |
 | Open source | ✅ (MIT) | ❌ | ❌ | ✅ (LGPL) |
+
+## 🏢 For businesses, schools and offices / Dla firm, szkół i urzędów
+
+**Paker is free for everyone – at home, in a company, in a school or in a public office.** MIT license: no per-user fees, no registration, no license keys, no audits.
+
+- **No admin rights needed** – installs per user; a portable `.zip` is available too.
+- **Silent install:** `Paker-Setup-….exe /S` (standard NSIS switch).
+- **No telemetry, no ads.** The only network connection is an optional update check on GitHub; turn it off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
+- **Open source** – the whole code is here to review; third-party libraries are listed in `THIRD-PARTY-NOTICES.txt`.
+- Windows 10 / 11 (64-bit), **14 languages** including Polish and English.
+
+**Paker jest darmowy dla wszystkich – w domu, w firmie, w szkole i w urzędzie.** Licencja MIT: bez opłat za stanowisko, bez rejestracji, kluczy licencyjnych i audytów.
+
+- **Bez uprawnień administratora** – instalacja per użytkownik; jest też wersja przenośna `.zip`.
+- **Cicha instalacja:** `Paker-Setup-….exe /S` (standardowy przełącznik NSIS).
+- **Bez telemetrii i reklam.** Jedyne połączenie z siecią to opcjonalne sprawdzanie aktualizacji na GitHubie; wyłączysz je w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
+- **Otwarty kod** – można go w całości sprawdzić; biblioteki zewnętrzne są wymienione w `THIRD-PARTY-NOTICES.txt`.
+- Windows 10 / 11 (64-bit), **14 języków**, w tym polski.
 
 <sub>WinRAR, WinZip, 7-Zip, Bandizip and PowerArchiver are trademarks of their respective owners. Paker is an independent project, not affiliated with them. Creating RAR archives is not supported (RAR format is proprietary) – Paker extracts RAR.</sub>
 
