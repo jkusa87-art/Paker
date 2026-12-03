@@ -25,6 +25,15 @@
 
 👉 **[Download the latest version](https://github.com/jkusa87-art/Paker/releases/latest)** (Windows installer `.exe`, portable `.zip`, Android `.apk`).
 
+**Which file do I click?** (scroll to **Assets** at the bottom of the download page)
+
+| I have… | Click this file | What it is |
+|---|---|---|
+| 💻 **A Windows PC or laptop** (most people) | **`Paker-Setup-…exe`** | installer – run it and click “Next” |
+| 💻 Windows, no installation (e.g. USB stick) | `Paker-…-przenosny.zip` | portable version – unzip and run `Paker.exe` |
+| 📱 **An Android phone or tablet** | **`Paker-….apk`** | Android app (8.0 or newer) |
+| ⚙️ – | `Paker-…-Store.msix` | for the Microsoft Store only – **ignore** |
+
 > **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker is new and not expensively code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
 
 | | Paker | WinRAR | WinZip | 7-Zip |
@@ -47,12 +56,16 @@
 
 ## 📥 Pobierz
 
-Paker jest dostępny w dwóch wersjach – obie za darmo, w 14 językach:
+**Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) są cztery pliki – wybierz jeden:
 
-| | Wersja | Plik do pobrania | Wymagania |
-|---|---|---|---|
-| 🖥️ | **Windows** | `Paker-Setup-…exe` (instalator) lub `Paker-…-przenosny.zip` (bez instalacji) | Windows 10 / 11, 64-bit |
-| 📱 | **Android** | `Paker-….apk` | Android 8.0 lub nowszy |
+| Mam… | Kliknij ten plik | Co to jest |
+|---|---|---|
+| 💻 **Komputer lub laptop z Windows** (większość osób) | **`Paker-Setup-…exe`** | instalator – uruchom i klikaj „Dalej” |
+| 💻 Windows, ale bez instalowania (np. na pendrive) | `Paker-…-przenosny.zip` | wersja przenośna – rozpakuj i uruchom `Paker.exe` |
+| 📱 **Telefon lub tablet z Androidem** | **`Paker-….apk`** | aplikacja na Androida (8.0 lub nowszy) |
+| ⚙️ – | `Paker-…-Store.msix` | tylko dla Sklepu Microsoft – **pomiń** |
+
+Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
 
 👉 **[Pobierz najnowszą wersję](https://github.com/jkusa87-art/Paker/releases/latest)** – pliki są na dole strony, w sekcji **Assets**.
 
