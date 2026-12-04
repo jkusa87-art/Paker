@@ -34,11 +34,10 @@ make_root() {   # $1 = katalog docelowy (np. AppDir albo korzeń paczki), $2 = p
   ln -sf "../lib/paker/paker" "$R$P/bin/paker"
   cp "$PKG/$APPID.desktop" "$R$P/share/applications/"
   sed "s/<release version=\"[^\"]*\"/<release version=\"$VERSION\"/" "$PKG/$APPID.metainfo.xml" > "$R$P/share/metainfo/$APPID.metainfo.xml"
-  for d in "$PKG"/icons/*x*; do
-    s="$(basename "$d")"; mkdir -p "$R$P/share/icons/hicolor/$s/apps"
-    cp "$d/$APPID.png" "$R$P/share/icons/hicolor/$s/apps/"
+  for n in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "$PKG/icons/paker-$n.png" "$R$P/share/icons/hicolor/${n}x${n}/apps/$APPID.png"
   done
-  mkdir -p "$R$P/share/icons/hicolor/scalable/apps" && cp "$PKG/icons/$APPID.svg" "$R$P/share/icons/hicolor/scalable/apps/"
+  install -Dm644 "$PKG/icons/paker.svg" "$R$P/share/icons/hicolor/scalable/apps/$APPID.svg"
   mkdir -p "$R$P/share/doc/paker" && cp "$ROOT/LICENSE.txt" "$ROOT/THIRD-PARTY-NOTICES.txt" "$ROOT/README.md" "$R$P/share/doc/paker/"
 }
 
@@ -47,7 +46,7 @@ T="$OUT/Paker"
 mkdir -p "$T"
 cp -r "$PUB"/. "$T/"
 cp "$ROOT/LICENSE.txt" "$ROOT/THIRD-PARTY-NOTICES.txt" "$ROOT/README.md" "$T/"
-cp "$PKG/install-user.sh" "$T/zainstaluj.sh"; chmod +x "$T/zainstaluj.sh"
+cp "$PKG/install-user.sh" "$T/zainstaluj.sh"; chmod +x "$T/zainstaluj.sh" "$T/paker"
 tar -C "$OUT" -czf "$OUT/Paker-$VERSION-linux-x64.tar.gz" Paker
 rm -rf "$T"
 
@@ -140,8 +139,8 @@ if [ "${SKIP_APPIMAGE:-0}" != "1" ]; then
 A="$OUT/Paker.AppDir"
 make_root "$A" /usr
 cp "$PKG/$APPID.desktop" "$A/"
-cp "$PKG/icons/256x256/$APPID.png" "$A/$APPID.png"
-cp "$PKG/icons/256x256/$APPID.png" "$A/.DirIcon"
+cp "$PKG/icons/paker-256.png" "$A/$APPID.png"
+cp "$PKG/icons/paker-256.png" "$A/.DirIcon"
 cat > "$A/AppRun" <<'EOF'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
