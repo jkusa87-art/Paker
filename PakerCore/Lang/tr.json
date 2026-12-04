@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Arşiv çıkarıldı.",
   "Wypakowano {0} plików.": "{0} dosya çıkarıldı.",
   "Zapisz jako…": "Farklı kaydet…",
-  "podgląd": "önizleme"
+  "podgląd": "önizleme",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "Parola korumalı (AES-256) bir arşivi Paker, 7-Zip, WinRAR ve Bandizip ile açabilirsiniz.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Ücretsiz ZIP, RAR ve 7z arşivleyici – reklamsız, deneme sürümü yok.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Linux için ücretsiz arşivleyici – MIT lisansı.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Paker komutlarını dosya yöneticisi menüsüne ekle (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Hedef klasör:",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "Varsayılan program ayarlanamadı. Paker’i elle ayarlayın: bir arşive sağ tıklayın → Özellikler → Birlikte aç.",
+  "Plik": "Dosya",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Yeni paketi sürüm sayfasından indirip daha önce olduğu gibi kurun.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Paketlemeden sonra arşivi dosya yöneticisinde göster",
+  "Polecenia Pakera w menu menedżera plików": "Dosya yöneticisi menüsünde Paker komutları",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Paker komutları sağ tık menüsüne eklendi (Nautilus: Betikler → Paker, Dolphin ve Nemo: Paker). Dosya yöneticisini yeniden başlatmanız gerekebilir.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Paker komutları dosya yöneticisi menüsünden kaldırıldı.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Paker’i yazılım merkezinden (Discover / GNOME Yazılımlar) ya da şu komutla güncelleyin: flatpak update",
+  "spakowane do": "paketlenmiş boyut"
 }

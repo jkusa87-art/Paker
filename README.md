@@ -1,6 +1,6 @@
-# Paker – free WinRAR / WinZip alternative for Windows & Android
+# Paker – free WinRAR / WinZip alternative for Windows, Linux & Android
 
-**Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows i Androida.**
+**Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows, Linuksa (także SteamOS) i Androida.**
 
 <p align="center"><img src="art/paker-badge.png" width="220" alt="Paker – free archiver, WinRAR alternative"></p>
 
@@ -8,7 +8,7 @@
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
   <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
 </p>
 
 ## 🇬🇧 In English
@@ -151,6 +151,34 @@ Windows 11 chowa polecenia programów pod „Pokaż więcej opcji”. Instalator
 (opcja do wyłączenia w Narzędzia → Ustawienia integracji z Windows).
 
 Wersja przenośna (bez instalacji): `Paker.exe` z paczki `Paker-…-przenosny.zip`.
+
+## Linux i SteamOS
+
+<p align="center"><img src="packaging/linux/screenshots/main.png" width="640" alt="Paker na Linuksie"></p>
+
+Paczki z [najnowszego wydania](https://github.com/jkusa87-art/Paker/releases/latest) (x86_64):
+
+| Paczka | Dla kogo | Instalacja |
+|---|---|---|
+| `Paker-…-x86_64.AppImage` | każda dystrybucja, **SteamOS** | pobierz, nadaj prawo uruchamiania i kliknij dwukrotnie |
+| `Paker-…-x86_64.flatpak` | każda dystrybucja, **SteamOS** (tryb pulpitu) | `flatpak install --user Paker-…-x86_64.flatpak` |
+| `paker_…_amd64.deb` | Ubuntu, Debian, Mint, Pop!_OS | `sudo apt install ./paker_…_amd64.deb` |
+| `paker-…x86_64.rpm` | Fedora, openSUSE | `sudo dnf install ./paker-…x86_64.rpm` |
+| `Paker-…-linux-x64.tar.gz` | wersja przenośna | rozpakuj, uruchom `./paker` (skróty: `./zainstaluj.sh`) |
+
+**SteamOS (Steam Deck):** przełącz się w tryb pulpitu, pobierz AppImage albo Flatpak i zainstaluj jak wyżej
+(paczki .deb/.rpm nie zadziałają, bo system plików SteamOS jest tylko do odczytu).
+
+- Te same formaty co na Windows: rozpakowuje ZIP, RAR (RAR5, wieloczęściowe, z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ, ZIPX; pakuje ZIP (AES-256), 7z, TAR, TAR.GZ, TAR.BZ2, GZ
+- Przeglądanie archiwów jak folderów, przeciągnij i upuść, 14 języków, jasny i ciemny wygląd
+- **„Wypakuj tutaj”, „Wypakuj do osobnego folderu”, „Dodaj do archiwum…”, „Spakuj do ZIP/7z”** pod prawym przyciskiem
+  w Nautilusie (Skrypty → Paker), Dolphinie, Nemo i Cai – włączane przy pierwszym uruchomieniu albo w **Narzędzia**
+- Paker może być programem domyślnym dla archiwów (Narzędzia → Ustaw Pakera jako domyślny)
+
+Wiersz poleceń: `paker archiwum.zip`, `paker --extract-here pliki…`, `paker --zip pliki…`, `paker --help`.
+
+Źródła: `PakerLinux` (Avalonia UI, ten sam silnik `PakerCore`). Budowanie paczek: `packaging/linux/build-linux.sh`
+oraz `packaging/linux/flatpak/build-flatpak.sh` (robi to też GitHub Actions przy każdym wydaniu).
 
 ## Android
 

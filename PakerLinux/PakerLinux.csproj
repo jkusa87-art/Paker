@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Paker dla Linuksa (także SteamOS w trybie pulpitu). Interfejs: Avalonia, rdzeń wspólny z Windows (PakerCore). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>paker</AssemblyName>
+    <RootNamespace>Paker.Linux</RootNamespace>
+    <Version>1.5.8</Version>
+    <Product>Paker</Product>
+    <Authors>Jacek Kusa</Authors>
+    <Copyright>Licencja MIT</Copyright>
+    <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
+    <SelfContained>true</SelfContained>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <ApplicationManifest />
+    <!-- repozytorium do sprawdzania aktualizacji (nadpisywane w GitHub Actions) -->
+    <UpdateRepo>jkusa87-art/Paker</UpdateRepo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PakerCore\PakerCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- ikona obok programu – dla skrótów zakładanych z wiersza poleceń (bez uruchamiania interfejsu) -->
+    <None Include="Assets\paker.png" Link="paker.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
