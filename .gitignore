@@ -9,3 +9,5 @@ dist-*/
 installer/*.exe
 PakerTests/
 *.zip
+dist-linux/
+packaging/linux/build-src/
