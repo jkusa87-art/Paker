@@ -103,12 +103,36 @@ jobs:
           Copy-Item portable\Paker.exe, README.md, LICENSE.txt, THIRD-PARTY-NOTICES.txt dist\Paker\
           Compress-Archive -Path dist\Paker -DestinationPath Paker-${{ env.VERSION }}-przenosny.zip
 
+      # Stałe nazwy plików – dzięki nim działają linki „szybkie pobieranie” w README
+      # (…/releases/latest/download/Paker-Windows.exe itd.). Kolejność w opisie wydania:
+      # Windows, Android, Linux, SteamOS (GitHub sam sortuje listę Assets alfabetycznie).
+      - name: Opis wydania i stałe nazwy plików
+        shell: bash
+        run: |
+          cp "installer/Paker-Setup-${VERSION}.exe" Paker-Windows.exe
+          B="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          {
+            echo "## Szybkie pobieranie / Quick download"
+            echo
+            echo "| Platforma / Platform | Pobierz / Download |"
+            echo "|---|---|"
+            echo "| 💻 **Windows** 10/11 | [Paker-Windows.exe]($B/Paker-Windows.exe) |"
+            echo "| 📱 **Android** 8+ | [Paker-Android.apk]($B/Paker-Android.apk) |"
+            echo "| 🐧 **Linux** (AppImage) | [Paker-Linux.AppImage]($B/Paker-Linux.AppImage) |"
+            echo "| 🎮 **SteamOS** (Steam Deck, tryb pulpitu) | [Paker-SteamOS.flatpak]($B/Paker-SteamOS.flatpak) |"
+            echo
+            echo "Pozostałe pliki (wersja przenośna, .deb, .rpm, tar.gz) są niżej w sekcji Assets."
+            echo
+          } > release-body.md
+
       - name: Publikacja wydania
         uses: softprops/action-gh-release@v2
         with:
           name: Paker ${{ env.VERSION }}
+          body_path: release-body.md
           generate_release_notes: true
           files: |
+            Paker-Windows.exe
             installer/Paker-Setup-${{ env.VERSION }}.exe
             Paker-${{ env.VERSION }}-przenosny.zip
             Paker-${{ env.VERSION }}-Store.msix
@@ -159,6 +183,7 @@ jobs:
             -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/paker.keystore" -p:AndroidSigningKeyAlias=paker \
             -p:AndroidSigningKeyPass=env:PAKER_KS_PASS -p:AndroidSigningStorePass=env:PAKER_KS_PASS
           cp apk/*-Signed.apk "Paker-$V.apk"
+          cp "Paker-$V.apk" Paker-Android.apk
           rm -f "$RUNNER_TEMP/paker.keystore"
 
       - name: Dodanie APK do wydania
@@ -188,10 +213,17 @@ jobs:
       - name: Paczka Flatpak (Linux, SteamOS)
         run: bash packaging/linux/flatpak/build-flatpak.sh "${GITHUB_REF_NAME#v}"
 
+      - name: Stałe nazwy plików (Linux, SteamOS)
+        run: |
+          cp dist-linux/Paker-*-x86_64.AppImage dist-linux/Paker-Linux.AppImage
+          cp dist-linux/Paker-*-x86_64.flatpak dist-linux/Paker-SteamOS.flatpak
+
       - name: Dodanie paczek Linux do wydania
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            dist-linux/Paker-Linux.AppImage
+            dist-linux/Paker-SteamOS.flatpak
             dist-linux/Paker-*-linux-x64.tar.gz
             dist-linux/Paker-*-x86_64.AppImage
             dist-linux/Paker-*-x86_64.flatpak
