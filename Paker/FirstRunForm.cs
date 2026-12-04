@@ -29,24 +29,24 @@ internal sealed class FirstRunForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(480, AppEnv.IsPackaged ? 300 : 352);
+        ClientSize = new Size(480, AppEnv.IsPackaged ? 290 : 372);
 
         int logoPx = 64;
         var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx), Location = new Point(20, 18) };
         var hello = new Label
         {
             Text = L.T("Dzień dobry! Ustawmy Pakera w kilka sekund."),
-            Location = new Point(96, 24), Size = new Size(364, 24), Font = new Font("Segoe UI Semibold", 12f)
+            Location = new Point(96, 16), Size = new Size(372, 50), AutoSize = false, Font = new Font("Segoe UI Semibold", 12f)
         };
         var sub = new Label
         {
             Text = L.T("Wszystko zmienisz później w menu Narzędzia i Wygląd."),
-            Location = new Point(96, 50), Size = new Size(364, 20), ForeColor = Color.Gray
+            Location = new Point(96, 68), Size = new Size(372, 38), AutoSize = false, ForeColor = Color.Gray
         };
 
         // ── język ──
-        var langLbl = new Label { Text = L.T("Język:"), Location = new Point(20, 96), AutoSize = true };
-        _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(150, 92), Width = 300 };
+        var langLbl = new Label { Text = L.T("Język:"), Location = new Point(20, 124), AutoSize = true };
+        _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(150, 120), Width = 310 };
         var codes = new List<string> { "auto" };
         _lang.Items.Add(L.T("Automatycznie (język systemu)"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); _lang.Items.Add(name); }
@@ -54,10 +54,10 @@ internal sealed class FirstRunForm : Form
         _lang.SelectedIndex = Math.Max(0, Array.IndexOf(_codes, currentLang));
 
         // ── wygląd ──
-        var themeLbl = new Label { Text = L.T("Wygląd:"), Location = new Point(20, 140), AutoSize = true };
-        _light = new RadioButton { Text = L.T("Jasny"), Location = new Point(150, 138), AutoSize = true };
-        _dark = new RadioButton { Text = L.T("Ciemny"), Location = new Point(240, 138), AutoSize = true };
-        _system = new RadioButton { Text = L.T("Jak system"), Location = new Point(330, 138), AutoSize = true };
+        var themeLbl = new Label { Text = L.T("Wygląd:"), Location = new Point(20, 168), AutoSize = true };
+        _light = new RadioButton { Text = L.T("Jasny"), Location = new Point(150, 166), AutoSize = true };
+        _dark = new RadioButton { Text = L.T("Ciemny"), Location = new Point(240, 166), AutoSize = true };
+        _system = new RadioButton { Text = L.T("Jak system"), Location = new Point(330, 166), AutoSize = true };
         switch (Theme.Current)
         {
             case Theme.Mode.Light: _light.Checked = true; break;
@@ -69,7 +69,7 @@ internal sealed class FirstRunForm : Form
         _default = new CheckBox
         {
             Text = L.T("Ustaw Paker jako domyślny program dla archiwów (.zip, .rar, .7z)"),
-            Location = new Point(20, 188), Size = new Size(440, 40), Checked = true,
+            Location = new Point(20, 212), Size = new Size(440, 56), AutoSize = false, Checked = true,
             Visible = !AppEnv.IsPackaged
         };
 
