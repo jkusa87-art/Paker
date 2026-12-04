@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Archivo extraído.",
   "Wypakowano {0} plików.": "Se extrajeron {0} archivos.",
   "Zapisz jako…": "Guardar como…",
-  "podgląd": "vista previa"
+  "podgląd": "vista previa",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "Un archivo protegido con contraseña (AES-256) se puede abrir con Paker, 7-Zip, WinRAR y Bandizip.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Compresor ZIP, RAR y 7z gratuito – sin anuncios ni versión de prueba.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Compresor gratuito para Linux – licencia MIT.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Añadir los comandos de Paker al menú del gestor de archivos (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Carpeta de destino:",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "No se pudo establecer el programa predeterminado. Configura Paker manualmente: clic derecho en un archivo → Propiedades → Abrir con.",
+  "Plik": "Archivo",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Descarga el nuevo paquete desde la página de la versión e instálalo como antes.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Mostrar el archivo en el gestor de archivos tras comprimir",
+  "Polecenia Pakera w menu menedżera plików": "Comandos de Paker en el menú del gestor de archivos",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Los comandos de Paker se han añadido al menú del clic derecho (Nautilus: Scripts → Paker, Dolphin y Nemo: Paker). Puede que tengas que reiniciar el gestor de archivos.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Los comandos de Paker se han quitado del menú del gestor de archivos.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Actualiza Paker en el centro de software (Discover / GNOME Software) o con: flatpak update",
+  "spakowane do": "comprimido a"
 }

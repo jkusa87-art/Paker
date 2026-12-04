@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Archive extraite.",
   "Wypakowano {0} plików.": "{0} fichiers extraits.",
   "Zapisz jako…": "Enregistrer sous…",
-  "podgląd": "aperçu"
+  "podgląd": "aperçu",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "Une archive protégée par mot de passe (AES-256) s’ouvre avec Paker, 7-Zip, WinRAR et Bandizip.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Archiveur ZIP, RAR et 7z gratuit – sans publicité ni version d’essai.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Archiveur gratuit pour Linux – licence MIT.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Ajouter les commandes de Paker au menu du gestionnaire de fichiers (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Dossier de destination :",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "Impossible de définir le programme par défaut. Réglez Paker manuellement : clic droit sur une archive → Propriétés → Ouvrir avec.",
+  "Plik": "Fichier",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Téléchargez le nouveau paquet depuis la page de la version et installez-le comme avant.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Afficher l’archive dans le gestionnaire de fichiers après la compression",
+  "Polecenia Pakera w menu menedżera plików": "Commandes de Paker dans le menu du gestionnaire de fichiers",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Les commandes de Paker ont été ajoutées au menu du clic droit (Nautilus : Scripts → Paker, Dolphin et Nemo : Paker). Il peut être nécessaire de redémarrer le gestionnaire de fichiers.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Les commandes de Paker ont été retirées du menu du gestionnaire de fichiers.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Mettez Paker à jour dans le centre logiciel (Discover / GNOME Logiciels) ou avec : flatpak update",
+  "spakowane do": "compressé à"
 }
