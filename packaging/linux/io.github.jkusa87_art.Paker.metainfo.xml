@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.jkusa87_art.Paker</id>
+  <name>Paker</name>
+  <summary>Free ZIP, RAR and 7z archiver – no ads, no trial</summary>
+  <summary xml:lang="pl">Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.jkusa87_art">
+    <name>Jacek Kusa</name>
+  </developer>
+  <description>
+    <p>Paker is a simple, free file archiver. No trial period, no ads and no license nag screens – free for home, business, school and government use.</p>
+    <p>Extracts ZIP, RAR (including RAR5 and multi-part archives), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ and ZIPX. Creates ZIP (including AES-256 password protection), 7z, TAR, TAR.GZ, TAR.BZ2 and GZ.</p>
+    <p>Browse archives like folders, drag and drop files to pack them, and use “Extract here” and “Add to archive…” from the Nautilus, Nemo, Dolphin and Caja right-click menus. 14 interface languages. Paker collects no data.</p>
+  </description>
+  <description xml:lang="pl">
+    <p>Paker to prosty, darmowy archiwizator. Bez wersji próbnej, reklam i okienek z prośbą o licencję – darmowy w domu, firmie, szkole i urzędzie.</p>
+    <p>Rozpakowuje ZIP, RAR (także RAR5 i wieloczęściowe), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ i ZIPX. Pakuje do ZIP (także z hasłem AES-256), 7z, TAR, TAR.GZ, TAR.BZ2 i GZ.</p>
+    <p>Archiwa przeglądasz jak foldery, pliki pakujesz przeciągnięciem, a „Wypakuj tutaj” i „Dodaj do archiwum…” masz pod prawym przyciskiem w Nautilusie, Nemo, Dolphinie i Cai. 14 języków. Paker nie zbiera żadnych danych.</p>
+  </description>
+  <launchable type="desktop-id">io.github.jkusa87_art.Paker.desktop</launchable>
+  <url type="homepage">https://github.com/jkusa87-art/Paker</url>
+  <url type="bugtracker">https://github.com/jkusa87-art/Paker/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/jkusa87-art/Paker/main/packaging/linux/screenshots/main.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <categories><category>Utility</category><category>Archiving</category></categories>
+  <provides><binary>paker</binary></provides>
+  <releases>
+    <release version="1.5.8" date="2026-12-04"/>
+  </releases>
+</component>

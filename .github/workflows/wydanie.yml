@@ -166,3 +166,34 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: Paker-*.apk
+
+  linux:
+    needs: wydanie
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Narzędzia do paczek (rpm, flatpak)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q rpm flatpak flatpak-builder libfuse2
+
+      - name: Paczki tar.gz, AppImage, .deb, .rpm
+        run: packaging/linux/build-linux.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Paczka Flatpak (Linux, SteamOS)
+        run: packaging/linux/flatpak/build-flatpak.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Dodanie paczek Linux do wydania
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-linux/Paker-*-linux-x64.tar.gz
+            dist-linux/Paker-*-x86_64.AppImage
+            dist-linux/Paker-*-x86_64.flatpak
+            dist-linux/paker_*_amd64.deb
+            dist-linux/paker-*.x86_64.rpm

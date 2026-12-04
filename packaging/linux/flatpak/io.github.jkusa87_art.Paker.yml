@@ -1,0 +1,31 @@
+# Flatpak Pakera (Linux, SteamOS w trybie pulpitu – instalacja przez Discover albo poleceniem flatpak).
+# Paczka używa gotowej, samodzielnej wersji programu z katalogu „app” (tworzy go build-flatpak.sh),
+# dlatego nie potrzebuje SDK .NET w środowisku Flatpak.
+app-id: io.github.jkusa87_art.Paker
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: paker
+finish-args:
+  - --socket=x11
+  - --socket=wayland
+  - --share=ipc
+  - --device=dri
+  # archiwizator musi czytać i zapisywać pliki w dowolnym miejscu (także pendrive’y w /run/media)
+  - --filesystem=host
+  - --talk-name=org.freedesktop.FileManager1
+  - --env=DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false
+modules:
+  - name: paker
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/paker /app/bin
+      - cp -r app/. /app/lib/paker/
+      - ln -s /app/lib/paker/paker /app/bin/paker
+      - install -Dm644 io.github.jkusa87_art.Paker.desktop /app/share/applications/io.github.jkusa87_art.Paker.desktop
+      - install -Dm644 io.github.jkusa87_art.Paker.metainfo.xml /app/share/metainfo/io.github.jkusa87_art.Paker.metainfo.xml
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 icons/${s}x${s}/io.github.jkusa87_art.Paker.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.jkusa87_art.Paker.png; done
+      - install -Dm644 icons/io.github.jkusa87_art.Paker.svg /app/share/icons/hicolor/scalable/apps/io.github.jkusa87_art.Paker.svg
+    sources:
+      - type: dir
+        path: ../build-src

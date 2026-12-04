@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Архив распакован.",
   "Wypakowano {0} plików.": "Распаковано файлов: {0}.",
   "Zapisz jako…": "Сохранить как…",
-  "podgląd": "предпросмотр"
+  "podgląd": "предпросмотр",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "Архив, защищённый паролем (AES-256), можно открыть в Paker, 7-Zip, WinRAR и Bandizip.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Бесплатный архиватор ZIP, RAR и 7z – без рекламы и пробного периода.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Бесплатный архиватор для Linux – лицензия MIT.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Добавить команды Paker в меню файлового менеджера (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Папка назначения:",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "Не удалось назначить программу по умолчанию. Настройте Paker вручную: щёлкните архив правой кнопкой → Свойства → Открыть с помощью.",
+  "Plik": "Файл",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Скачайте новый пакет со страницы выпуска и установите его, как раньше.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Показать архив в файловом менеджере после упаковки",
+  "Polecenia Pakera w menu menedżera plików": "Команды Paker в меню файлового менеджера",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Команды Paker добавлены в контекстное меню (Nautilus: Сценарии → Paker, Dolphin и Nemo: Paker). Возможно, потребуется перезапустить файловый менеджер.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Команды Paker удалены из меню файлового менеджера.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Обновите Paker в центре приложений (Discover / GNOME Software) или командой: flatpak update",
+  "spakowane do": "сжато до"
 }

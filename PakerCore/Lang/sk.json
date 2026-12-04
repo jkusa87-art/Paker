@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Archív rozbalený.",
   "Wypakowano {0} plików.": "Rozbalených súborov: {0}.",
   "Zapisz jako…": "Uložiť ako…",
-  "podgląd": "náhľad"
+  "podgląd": "náhľad",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "Archív chránený heslom (AES-256) otvoríte Pakerom, 7-Zipom, WinRARom a Bandizipom.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Bezplatný archivátor ZIP, RAR a 7z – bez reklám a skúšobnej verzie.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Bezplatný archivátor pre Linux – licencia MIT.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Pridať príkazy Pakera do ponuky správcu súborov (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Cieľový priečinok:",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "Predvolený program sa nepodarilo nastaviť. Nastavte Paker ručne: pravé tlačidlo na archíve → Vlastnosti → Otvoriť pomocou.",
+  "Plik": "Súbor",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Stiahnite nový balík zo stránky vydania a nainštalujte ho ako predtým.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Po zbalení zobraziť archív v správcovi súborov",
+  "Polecenia Pakera w menu menedżera plików": "Príkazy Pakera v ponuke správcu súborov",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Príkazy Pakera boli pridané do ponuky pravého tlačidla (Nautilus: Skripty → Paker, Dolphin a Nemo: Paker). Možno bude potrebné reštartovať správcu súborov.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Príkazy Pakera boli odstránené z ponuky správcu súborov.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Aktualizujte Paker v centre softvéru (Discover / GNOME Software) alebo príkazom: flatpak update",
+  "spakowane do": "zbalené na"
 }
