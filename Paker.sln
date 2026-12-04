@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PakerCore", "PakerCore\Pake
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paker", "Paker\Paker.csproj", "{81D177A8-3A98-43BC-9985-F6D078608C0D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PakerLinux", "PakerLinux\PakerLinux.csproj", "{A0DB3BB6-16FC-4328-9351-BD73DF7E6BCD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{81D177A8-3A98-43BC-9985-F6D078608C0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{81D177A8-3A98-43BC-9985-F6D078608C0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{81D177A8-3A98-43BC-9985-F6D078608C0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A0DB3BB6-16FC-4328-9351-BD73DF7E6BCD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0DB3BB6-16FC-4328-9351-BD73DF7E6BCD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0DB3BB6-16FC-4328-9351-BD73DF7E6BCD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0DB3BB6-16FC-4328-9351-BD73DF7E6BCD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

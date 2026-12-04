@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Archive extracted.",
   "Wypakowano {0} plików.": "Extracted {0} files.",
   "Zapisz jako…": "Save as…",
-  "podgląd": "preview"
+  "podgląd": "preview",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "A password-protected (AES-256) archive can be opened with Paker, 7-Zip, WinRAR and Bandizip.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Free ZIP, RAR and 7z archiver – no ads, no trial.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Free archiver for Linux – MIT license.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Add Paker commands to the file manager menu (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Destination folder:",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "Could not set the default program. Set Paker manually: right-click an archive → Properties → Open With.",
+  "Plik": "File",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Download the new package from the release page and install it as before.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Show the archive in the file manager after packing",
+  "Polecenia Pakera w menu menedżera plików": "Paker commands in the file manager menu",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Paker commands have been added to the right-click menu (Nautilus: Scripts → Paker, Dolphin and Nemo: Paker). You may need to restart the file manager.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Paker commands have been removed from the file manager menu.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Update Paker in the software center (Discover / GNOME Software) or with: flatpak update",
+  "spakowane do": "packed to"
 }
