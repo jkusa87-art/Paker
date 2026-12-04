@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Paker
+GenericName=Archive Manager
+GenericName[pl]=Archiwizator
+Comment=Free ZIP, RAR and 7z archiver – no ads, no trial
+Comment[pl]=Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej
+Exec=paker %F
+Icon=io.github.jkusa87_art.Paker
+Terminal=false
+Categories=Utility;Archiving;Compression;
+Keywords=zip;rar;7z;tar;archive;extract;unzip;unrar;archiwum;rozpakuj;spakuj;
+MimeType=application/zip;application/x-zip-compressed;application/vnd.rar;application/x-rar;application/x-rar-compressed;application/x-7z-compressed;application/x-tar;application/x-compressed-tar;application/x-bzip-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/gzip;application/x-gzip;application/x-bzip2;application/x-bzip;application/x-xz;application/zstd;application/x-zstd;application/x-lzip;application/x-arj;application/x-lha;
+StartupWMClass=paker
+StartupNotify=true

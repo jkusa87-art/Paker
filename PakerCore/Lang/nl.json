@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "Archief uitgepakt.",
   "Wypakowano {0} plików.": "{0} bestanden uitgepakt.",
   "Zapisz jako…": "Opslaan als…",
-  "podgląd": "voorbeeld"
+  "podgląd": "voorbeeld",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "Een met een wachtwoord beveiligd archief (AES-256) opent u met Paker, 7-Zip, WinRAR en Bandizip.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Gratis ZIP-, RAR- en 7z-archiver – zonder advertenties of proefversie.",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "Gratis archiver voor Linux – MIT-licentie.\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Paker-opdrachten toevoegen aan het menu van de bestandsbeheerder (Nautilus, Nemo, Dolphin, Caja)",
+  "Folder docelowy:": "Doelmap:",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "Kan het standaardprogramma niet instellen. Stel Paker handmatig in: rechtsklik op een archief → Eigenschappen → Openen met.",
+  "Plik": "Bestand",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "Download het nieuwe pakket van de releasepagina en installeer het zoals eerder.",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "Archief na het inpakken tonen in de bestandsbeheerder",
+  "Polecenia Pakera w menu menedżera plików": "Paker-opdrachten in het menu van de bestandsbeheerder",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "De Paker-opdrachten zijn toegevoegd aan het rechtsklikmenu (Nautilus: Scripts → Paker, Dolphin en Nemo: Paker). Mogelijk moet u de bestandsbeheerder opnieuw starten.",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "De Paker-opdrachten zijn verwijderd uit het menu van de bestandsbeheerder.",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Werk Paker bij via het softwarecentrum (Discover / GNOME Software) of met: flatpak update",
+  "spakowane do": "ingepakt tot"
 }
