@@ -356,5 +356,19 @@
   "Wypakowano archiwum.": "已解压压缩包。",
   "Wypakowano {0} plików.": "已解压 {0} 个文件。",
   "Zapisz jako…": "另存为…",
-  "podgląd": "预览"
+  "podgląd": "预览",
+  "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "受密码保护（AES-256）的压缩包可用 Paker、7-Zip、WinRAR 和 Bandizip 打开。",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "免费的 ZIP、RAR 和 7z 压缩工具 – 无广告、无试用期。",
+  "Darmowy archiwizator dla Linuksa – licencja MIT.\n": "免费的 Linux 压缩工具 – MIT 许可证。\n",
+  "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "将 Paker 命令添加到文件管理器菜单（Nautilus、Nemo、Dolphin、Caja）",
+  "Folder docelowy:": "目标文件夹：",
+  "Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą.": "无法设置默认程序。请手动设置 Paker：右键单击压缩包 → 属性 → 打开方式。",
+  "Plik": "文件",
+  "Pobierz nową paczkę ze strony wydania i zainstaluj ją jak poprzednio.": "请从发布页面下载新安装包，并像以前一样安装。",
+  "Pokaż archiwum w menedżerze plików po spakowaniu": "打包后在文件管理器中显示压缩包",
+  "Polecenia Pakera w menu menedżera plików": "文件管理器菜单中的 Paker 命令",
+  "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Paker 命令已添加到右键菜单（Nautilus：脚本 → Paker，Dolphin 和 Nemo：Paker）。可能需要重新启动文件管理器。",
+  "Polecenia Pakera zostały usunięte z menu menedżera plików.": "已从文件管理器菜单中移除 Paker 命令。",
+  "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "请在软件中心（Discover / GNOME 软件）中更新 Paker，或运行：flatpak update",
+  "spakowane do": "压缩后为"
 }
