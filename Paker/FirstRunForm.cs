@@ -29,24 +29,31 @@ internal sealed class FirstRunForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(480, AppEnv.IsPackaged ? 290 : 372);
+        ClientSize = new Size(520, AppEnv.IsPackaged ? 290 : 380);
 
         int logoPx = 64;
         var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx), Location = new Point(20, 18) };
         var hello = new Label
         {
             Text = L.T("Dzień dobry! Ustawmy Pakera w kilka sekund."),
-            Location = new Point(96, 16), Size = new Size(372, 50), AutoSize = false, Font = new Font("Segoe UI Semibold", 12f)
+            AutoSize = true, MaximumSize = new Size(390, 0), Margin = new Padding(0, 0, 0, 4), Font = new Font("Segoe UI Semibold", 12f)
         };
         var sub = new Label
         {
             Text = L.T("Wszystko zmienisz później w menu Narzędzia i Wygląd."),
-            Location = new Point(96, 68), Size = new Size(372, 38), AutoSize = false, ForeColor = Color.Gray
+            AutoSize = true, MaximumSize = new Size(390, 0), Margin = new Padding(0), ForeColor = Color.Gray
         };
+
+        var head = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true,
+            Location = new Point(96, 14), Size = new Size(400, 90)
+        };
+        head.Controls.Add(hello); head.Controls.Add(sub);
 
         // ── język ──
         var langLbl = new Label { Text = L.T("Język:"), Location = new Point(20, 124), AutoSize = true };
-        _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(150, 120), Width = 310 };
+        _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(150, 120), Width = 350 };
         var codes = new List<string> { "auto" };
         _lang.Items.Add(L.T("Automatycznie (język systemu)"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); _lang.Items.Add(name); }
@@ -55,9 +62,11 @@ internal sealed class FirstRunForm : Form
 
         // ── wygląd ──
         var themeLbl = new Label { Text = L.T("Wygląd:"), Location = new Point(20, 168), AutoSize = true };
-        _light = new RadioButton { Text = L.T("Jasny"), Location = new Point(150, 166), AutoSize = true };
-        _dark = new RadioButton { Text = L.T("Ciemny"), Location = new Point(240, 166), AutoSize = true };
-        _system = new RadioButton { Text = L.T("Jak system"), Location = new Point(330, 166), AutoSize = true };
+        _light = new RadioButton { Text = L.T("Jasny"), AutoSize = true, Margin = new Padding(0, 0, 18, 0) };
+        _dark = new RadioButton { Text = L.T("Ciemny"), AutoSize = true, Margin = new Padding(0, 0, 18, 0) };
+        _system = new RadioButton { Text = L.T("Jak system"), AutoSize = true, Margin = new Padding(0, 0, 4, 0) };
+        var themeRow = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, Location = new Point(150, 164) };
+        themeRow.Controls.AddRange(new Control[] { _light, _dark, _system });
         switch (Theme.Current)
         {
             case Theme.Mode.Light: _light.Checked = true; break;
@@ -69,14 +78,14 @@ internal sealed class FirstRunForm : Form
         _default = new CheckBox
         {
             Text = L.T("Ustaw Paker jako domyślny program dla archiwów (.zip, .rar, .7z)"),
-            Location = new Point(20, 212), Size = new Size(440, 56), AutoSize = false, Checked = true,
+            Location = new Point(20, 212), Size = new Size(480, 56), AutoSize = false, Checked = true,
             Visible = !AppEnv.IsPackaged
         };
 
         var ok = new Button { Text = L.T("Gotowe"), DialogResult = DialogResult.OK, Size = new Size(120, 34), Location = new Point(ClientSize.Width - 258, ClientSize.Height - 48) };
         var skip = new Button { Text = L.T("Pomiń"), DialogResult = DialogResult.Cancel, Size = new Size(120, 34), Location = new Point(ClientSize.Width - 130, ClientSize.Height - 48) };
 
-        Controls.AddRange(new Control[] { logo, hello, sub, langLbl, _lang, themeLbl, _light, _dark, _system, _default, ok, skip });
+        Controls.AddRange(new Control[] { logo, head, langLbl, _lang, themeLbl, themeRow, _default, ok, skip });
         AcceptButton = ok; CancelButton = skip;
         Theme.Hook(this);
     }
