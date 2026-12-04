@@ -183,10 +183,10 @@ jobs:
           sudo apt-get install -y -q rpm flatpak flatpak-builder libfuse2
 
       - name: Paczki tar.gz, AppImage, .deb, .rpm
-        run: packaging/linux/build-linux.sh "${GITHUB_REF_NAME#v}"
+        run: bash packaging/linux/build-linux.sh "${GITHUB_REF_NAME#v}"
 
       - name: Paczka Flatpak (Linux, SteamOS)
-        run: packaging/linux/flatpak/build-flatpak.sh "${GITHUB_REF_NAME#v}"
+        run: bash packaging/linux/flatpak/build-flatpak.sh "${GITHUB_REF_NAME#v}"
 
       - name: Dodanie paczek Linux do wydania
         uses: softprops/action-gh-release@v2
