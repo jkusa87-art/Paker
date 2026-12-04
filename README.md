@@ -23,7 +23,16 @@
 - Built-in auto-update, **14 languages** (English, Polski, Deutsch, Français, Español, Italiano, Português, Nederlands, Čeština, Slovenčina, Українська, Русский, Türkçe, 中文)
 - **100% free – also for commercial use** (MIT license). No 40-day trial, no license nag screen.
 
-👉 **[Download the latest version](https://github.com/jkusa87-art/Paker/releases/latest)** (Windows installer `.exe`, portable `.zip`, Android `.apk`).
+## ⬇ Quick download – always the latest version
+
+| Platform / Platforma | One-click download / Szybkie pobieranie |
+|---|---|
+| 💻 **Windows** 10 / 11 | **[⬇ Paker-Windows.exe](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows.exe)** |
+| 📱 **Android** 8+ | **[⬇ Paker-Android.apk](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk)** |
+| 🐧 **Linux** (any distro, AppImage) | **[⬇ Paker-Linux.AppImage](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage)** |
+| 🎮 **SteamOS / Steam Deck** (Flatpak, desktop mode) | **[⬇ Paker-SteamOS.flatpak](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-SteamOS.flatpak)** |
+
+Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.com/jkusa87-art/Paker/releases/latest).
 
 **Which file do I click?** (scroll to **Assets** at the bottom of the download page)
 
@@ -87,7 +96,7 @@
 
 Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
 
-👉 **[Pobierz najnowszą wersję](https://github.com/jkusa87-art/Paker/releases/latest)** – pliki są na dole strony, w sekcji **Assets**.
+👉 **Szybkie pobieranie** (zawsze najnowsza wersja) – tabela na samej górze tej strony. Pozostałe pliki: **[wszystkie pobrania](https://github.com/jkusa87-art/Paker/releases/latest)**.
 
 Obie wersje same sprawdzają, czy jest nowa wersja, i proponują aktualizację.
 
