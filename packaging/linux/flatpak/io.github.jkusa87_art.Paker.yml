@@ -24,8 +24,8 @@ modules:
       - ln -s /app/lib/paker/paker /app/bin/paker
       - install -Dm644 io.github.jkusa87_art.Paker.desktop /app/share/applications/io.github.jkusa87_art.Paker.desktop
       - install -Dm644 io.github.jkusa87_art.Paker.metainfo.xml /app/share/metainfo/io.github.jkusa87_art.Paker.metainfo.xml
-      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 icons/${s}x${s}/io.github.jkusa87_art.Paker.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.jkusa87_art.Paker.png; done
-      - install -Dm644 icons/io.github.jkusa87_art.Paker.svg /app/share/icons/hicolor/scalable/apps/io.github.jkusa87_art.Paker.svg
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 icons/paker-${s}.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.jkusa87_art.Paker.png; done
+      - install -Dm644 icons/paker.svg /app/share/icons/hicolor/scalable/apps/io.github.jkusa87_art.Paker.svg
     sources:
       - type: dir
         path: ../build-src
