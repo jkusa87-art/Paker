@@ -38,6 +38,11 @@ for RID in osx-arm64 osx-x64; do
   mkdir -p "$STAGE"
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications"
-  hdiutil create -volname "Paker $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$OUT/Paker-$VERSION-macOS-$ARCH.dmg"
+  # hdiutil na maszynach GitHuba bywa „Resource busy” – ponawiamy
+  for TRY in 1 2 3 4 5; do
+    if hdiutil create -volname "Paker $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$OUT/Paker-$VERSION-macOS-$ARCH.dmg"; then break; fi
+    [ "$TRY" = 5 ] && exit 1
+    sleep $((TRY * 5))
+  done
 done
 ls -la "$OUT"/*.dmg "$OUT"/*.zip
