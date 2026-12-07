@@ -106,7 +106,26 @@ internal sealed class NotePane : Control
 
     public void BeginEdit() { _box.Focus(); _box.SelectionStart = _box.TextLength; }
 
-    private Rectangle Card => new((int)0, (int)(6 * S), Width - (int)(10 * S) - 1, Height - (int)(6 * S) - 1);
+    /// <summary>Szerokość widoczna na ekranie: przy zmaksymalizowanym oknie krawędź okna bywa poza ekranem, więc przycinamy do obszaru roboczego.</summary>
+    private int VisibleWidth
+    {
+        get
+        {
+            try
+            {
+                if (!IsHandleCreated) return Width;
+                int left = RectangleToScreen(ClientRectangle).Left;
+                int room = Screen.FromControl(this).WorkingArea.Right - left;
+                return Math.Max(60, Math.Min(Width, room));
+            }
+            catch { return Width; }
+        }
+    }
+
+    private Rectangle Card => new((int)0, (int)(6 * S), VisibleWidth - (int)(10 * S) - 1, Height - (int)(6 * S) - 1);
+
+    protected override void OnLocationChanged(EventArgs e) { base.OnLocationChanged(e); PerformLayout(); Invalidate(); }
+    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); PerformLayout(); }
 
     protected override void OnLayout(LayoutEventArgs e)
     {
@@ -146,7 +165,7 @@ internal sealed class NotePane : Control
         int cx = r.Right - (int)(16 * S), cy = r.Y + (int)(14 * S), a = (int)(5 * S);
         using (var pen = new Pen(accent, 2f * S) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round })
             g.DrawLines(pen, new[] { new Point(cx - a, cy + a / 2), new Point(cx, cy - a / 2), new Point(cx + a, cy + a / 2) });
-        _collapse = new Rectangle(r.Right - arrowW - pad, r.Y, arrowW + pad, (int)(30 * S));
+        _collapse = new Rectangle(r.X, r.Y, r.Width, (int)(30 * S)); // cały pasek tytułu zwija karteczkę
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
