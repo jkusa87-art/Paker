@@ -12,7 +12,7 @@ internal sealed class NoteBar : Control
 
     public NoteBar()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaintFlag | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         Dock = DockStyle.Top;
         Visible = false;
         Font = new Font("Segoe UI", 9f);
