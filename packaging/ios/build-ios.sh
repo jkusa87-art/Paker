@@ -13,7 +13,7 @@ mkdir -p "$OUT"
 
 # .NET 8 dla iOS wymaga Xcode 16 – wybieramy najnowsze dostępne Xcode 16.x
 ls -d /Applications/Xcode*.app || true
-X=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1 || true)
+X=$(ls -d /Applications/Xcode_16.[0-9].app 2>/dev/null | sort -V | tail -1 || true)
 if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
 xcodebuild -version
 
