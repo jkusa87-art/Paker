@@ -370,5 +370,15 @@
   "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Příkazy Pakeru byly přidány do nabídky pravého tlačítka (Nautilus: Skripty → Paker, Dolphin a Nemo: Paker). Možná bude nutné správce souborů restartovat.",
   "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Příkazy Pakeru byly odebrány z nabídky správce souborů.",
   "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Aktualizujte Paker v centru softwaru (Discover / GNOME Software) nebo příkazem: flatpak update",
-  "spakowane do": "zabaleno na"
+  "spakowane do": "zabaleno na",
+  "Opis archiwum": "Popis archivu",
+  "Tekst zapisany w pliku ZIP – zobaczą go też inne programy, np. 7-Zip i WinRAR. Zostaw puste, aby usunąć opis.": "Text uložený v souboru ZIP – zobrazí ho i jiné programy, např. 7-Zip a WinRAR. Nechte prázdné, chcete-li popis odstranit.",
+  "Opis archiwum…": "Popis archivu…",
+  "Opis": "Popis",
+  "Opis archiwum:": "Popis archivu:",
+  "Opis archiwum można dodać tylko do plików ZIP.": "Popis archivu lze přidat jen k souborům ZIP.",
+  "Opis jest za długi (maksymalnie około 65 000 bajtów).": "Popis je příliš dlouhý (nejvýše asi 65 000 bajtů).",
+  "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Nepodařilo se najít konec archivu ZIP – soubor může být poškozený.",
+  "Nie udało się zapisać opisu: {0}": "Popis se nepodařilo uložit: {0}",
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Popis archivu (volitelný, pouze ZIP):"
 }

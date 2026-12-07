@@ -53,6 +53,7 @@ internal sealed class MainForm : Form
         mCmd.DropDownItems.Add(Reg("extractSel", Item(L.T("Wypakuj zaznaczone do…"), Keys.Control | Keys.Shift | Keys.E, (_, _) => ExtractDialog(true))));
         mCmd.DropDownItems.Add(Reg("extractHere", Item(L.T("Wypakuj obok archiwum"), Keys.None, (_, _) => ExtractNextTo())));
         mCmd.DropDownItems.Add(Reg("test", Item(L.T("Testuj archiwum"), Keys.Control | Keys.T, (_, _) => TestArchive())));
+        mCmd.DropDownItems.Add(Reg("comment", Item(L.T("Opis archiwum…"), Keys.Control | Keys.D, (_, _) => EditComment())));
         mCmd.DropDownItems.Add(new ToolStripSeparator());
         mCmd.DropDownItems.Add(Reg("add", Item(L.T("Dodaj pliki do archiwum…"), Keys.Control | Keys.Shift | Keys.A, (_, _) => AddFilesDialog())));
         mCmd.DropDownItems.Add(Reg("delete", Item(L.T("Usuń zaznaczone z archiwum"), Keys.None, (_, _) => DeleteSelected())));
@@ -347,6 +348,7 @@ internal sealed class MainForm : Form
         E("cOpenExt", oneFile != null);
         E("cPreview", oneFile != null && PreviewForm.CanPreview(oneFile.Name));
         E("add", mod); E("tAdd", mod); E("cAdd", mod);
+        E("comment", open && ArchiveService.SupportsComment(_archive!.FilePath));
         E("delete", mod && sel); E("tDelete", mod && sel); E("cDelete", mod && sel);
     }
 
@@ -371,6 +373,7 @@ internal sealed class MainForm : Form
         if (!ok || result == null) return false;
 
         _archive = result;
+        LoadComment();
         _password = pw;
         _children = BuildTree(result.Items);
         Text = $"{Path.GetFileName(path)} – {Ui.AppName}";
@@ -398,6 +401,7 @@ internal sealed class MainForm : Form
     private void CloseArchive()
     {
         _archive = null;
+        _comment = null;
         _password = null;
         _children.Clear();
         _list.Items.Clear();
@@ -460,7 +464,7 @@ internal sealed class MainForm : Form
         int files = items.Count(i => !i.IsDirectory), dirs = items.Count(i => i.IsDirectory);
         var total = _archive.Items.Where(i => !i.IsDirectory).ToList();
         _status.Text = L.F("Tutaj: {0} folderów, {1} plików   |   Razem w archiwum: {2} plików, {3}", dirs, files, total.Count, Ui.Size(total.Sum(i => i.Size))) +
-                       (_archive.TotalPacked > 0 && _archive.TotalSize > 0 ? $" (spakowane do {Ui.Size(_archive.TotalPacked)}, {100.0 * _archive.TotalPacked / _archive.TotalSize:0}%)" : "");
+                       (_archive.TotalPacked > 0 && _archive.TotalSize > 0 ? $" (spakowane do {Ui.Size(_archive.TotalPacked)}, {100.0 * _archive.TotalPacked / _archive.TotalSize:0}%)" : "") + CommentSuffix();
         UpdateActions();
     }
 
@@ -786,6 +790,38 @@ internal sealed class MainForm : Form
         else if (e.KeyCode == Keys.F5) { OpenArchive(_archive.FilePath, _folder); e.Handled = true; }
     }
 
+    private string? _comment;
+
+    /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na pasku stanu.</summary>
+    private void LoadComment()
+    {
+        _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
+    }
+
+    private string CommentSuffix()
+    {
+        if (string.IsNullOrWhiteSpace(_comment)) return "";
+        var line = _comment.Replace("\r", "").Split('\n')[0].Trim();
+        if (line.Length > 60) line = line[..60] + "…";
+        return "   |   " + L.T("Opis") + ": " + line;
+    }
+
+    private void EditComment()
+    {
+        if (_archive == null) return;
+        if (!ArchiveService.SupportsComment(_archive.FilePath))
+        { Ui.Info(this, L.T("Opis archiwum można dodać tylko do plików ZIP.")); return; }
+        using var f = new CommentForm(Path.GetFileName(_archive.FilePath), _comment);
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            ArchiveService.SetComment(_archive.FilePath, f.CommentText);
+            LoadComment();
+            _status.Text = (_status.Text.Contains("   |   " + L.T("Opis") + ": ") ? _status.Text[.._status.Text.IndexOf("   |   " + L.T("Opis") + ": ", StringComparison.Ordinal)] : _status.Text) + CommentSuffix();
+        }
+        catch (Exception ex) { Ui.Error(this, ex.Message); }
+    }
+
     private void ShowProperties()
     {
         if (_archive == null) return;
@@ -801,7 +837,8 @@ internal sealed class MainForm : Form
             L.F("Plików: {0}, folderów: {1}\n", files, dirs) +
             L.F("Rozmiar po rozpakowaniu: {0}\n", Ui.Size(a.TotalSize)) +
             (a.TotalPacked > 0 && a.TotalSize > 0 ? L.F("Stopień kompresji: {0:0.0}%\n", 100.0 * a.TotalPacked / a.TotalSize) : "") +
-            L.F("Modyfikacja (dodawanie/usuwanie): {0}", (a.CanModify ? L.T("możliwa") : L.T("niedostępna dla tego formatu"))));
+            L.F("Modyfikacja (dodawanie/usuwanie): {0}", (a.CanModify ? L.T("możliwa") : L.T("niedostępna dla tego formatu"))) +
+            (string.IsNullOrWhiteSpace(_comment) ? "" : "\n\n" + L.T("Opis archiwum:") + "\n" + _comment));
     }
 
     private void About() =>

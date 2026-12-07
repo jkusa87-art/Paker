@@ -19,6 +19,9 @@ internal sealed class ZipFileWriter : IDisposable
     private readonly List<CentralEntry> _entries = new();
     private bool _finished;
 
+    /// <summary>Opis (komentarz) całego archiwum – zapisywany w rekordzie końcowym ZIP (UTF-8, do 65535 bajtów).</summary>
+    public string? Comment { get; set; }
+
     public ZipFileWriter(Stream output, string? password, int level)
     {
         if (!output.CanSeek) throw new ArgumentException(L.T("Wymagany strumień z możliwością przewijania."));
@@ -159,7 +162,10 @@ internal sealed class ZipFileWriter : IDisposable
         W32(_out, 0x06054b50); W16(_out, 0); W16(_out, 0);
         W16(_out, needZip64 ? 0xFFFF : _entries.Count); W16(_out, needZip64 ? 0xFFFF : _entries.Count);
         W32(_out, needZip64 ? 0xFFFFFFFF : (uint)cdSize); W32(_out, needZip64 ? 0xFFFFFFFF : (uint)cdStart);
-        W16(_out, 0);
+        var comment = string.IsNullOrEmpty(Comment) ? Array.Empty<byte>() : Encoding.UTF8.GetBytes(Comment);
+        if (comment.Length > 0xFFFF) comment = comment[..0xFFFF];
+        W16(_out, comment.Length);
+        _out.Write(comment);
         _out.Flush();
     }
 

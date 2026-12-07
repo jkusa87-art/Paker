@@ -370,5 +370,15 @@
   "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Os comandos do Paker foram adicionados ao menu do botão direito (Nautilus: Scripts → Paker, Dolphin e Nemo: Paker). Talvez seja preciso reiniciar o gerenciador de arquivos.",
   "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Os comandos do Paker foram removidos do menu do gerenciador de arquivos.",
   "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Atualize o Paker na central de programas (Discover / GNOME Software) ou com: flatpak update",
-  "spakowane do": "compactado para"
+  "spakowane do": "compactado para",
+  "Opis archiwum": "Descrição do arquivo",
+  "Tekst zapisany w pliku ZIP – zobaczą go też inne programy, np. 7-Zip i WinRAR. Zostaw puste, aby usunąć opis.": "Texto guardado no ficheiro ZIP – outros programas, como o 7-Zip e o WinRAR, também o mostram. Deixe vazio para remover a descrição.",
+  "Opis archiwum…": "Descrição do arquivo…",
+  "Opis": "Descrição",
+  "Opis archiwum:": "Descrição do arquivo:",
+  "Opis archiwum można dodać tylko do plików ZIP.": "Só é possível adicionar uma descrição a ficheiros ZIP.",
+  "Opis jest za długi (maksymalnie około 65 000 bajtów).": "A descrição é demasiado longa (no máximo cerca de 65 000 bytes).",
+  "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Não foi possível encontrar o fim do arquivo ZIP – o ficheiro pode estar danificado.",
+  "Nie udało się zapisać opisu: {0}": "Não foi possível guardar a descrição: {0}",
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Descrição do arquivo (opcional, só ZIP):"
 }

@@ -564,6 +564,73 @@ public static class ArchiveService
         }
     }
 
+    // ───────────────────────── opis archiwum (komentarz ZIP) ─────────────────────────
+
+    /// <summary>Tylko ZIP ma standardowe miejsce na opis całego archiwum.</summary>
+    public static bool SupportsComment(string path)
+    {
+        var e = Path.GetExtension(path).ToLowerInvariant();
+        return e is ".zip" or ".zipx";
+    }
+
+    private static bool FindEndRecord(FileStream fs, out long pos, out int len)
+    {
+        pos = 0; len = 0;
+        long total = fs.Length;
+        if (total < 22) return false;
+        int max = (int)Math.Min(total, 22 + 65535);
+        var buf = new byte[max];
+        fs.Seek(total - max, SeekOrigin.Begin);
+        int got = 0;
+        while (got < max) { int n = fs.Read(buf, got, max - got); if (n <= 0) break; got += n; }
+        for (int i = max - 22; i >= 0; i--)
+        {
+            if (buf[i] != 0x50 || buf[i + 1] != 0x4B || buf[i + 2] != 5 || buf[i + 3] != 6) continue;
+            int cl = buf[i + 20] | (buf[i + 21] << 8);
+            if (i + 22 + cl != max) continue;
+            pos = total - max + i; len = cl; return true;
+        }
+        return false;
+    }
+
+    /// <summary>Odczytuje opis archiwum ZIP. Zwraca null, gdy go nie ma albo format go nie obsługuje.</summary>
+    public static string? ReadComment(string path)
+    {
+        try
+        {
+            if (!SupportsComment(path)) return null;
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (!FindEndRecord(fs, out var pos, out var len) || len == 0) return null;
+            var b = new byte[len];
+            fs.Seek(pos + 22, SeekOrigin.Begin);
+            int got = 0;
+            while (got < len) { int n = fs.Read(b, got, len - got); if (n <= 0) break; got += n; }
+            var text = new System.Text.UTF8Encoding(false, false).GetString(b, 0, got).Replace("\0", "");
+            return text.Trim().Length == 0 ? null : text;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Zapisuje (lub usuwa – pusty tekst) opis archiwum ZIP, bez przepisywania pliku.</summary>
+    public static void SetComment(string path, string? comment)
+    {
+        if (!SupportsComment(path)) throw new PakerException(L.T("Opis archiwum można dodać tylko do plików ZIP."));
+        var bytes = string.IsNullOrWhiteSpace(comment) ? Array.Empty<byte>() : System.Text.Encoding.UTF8.GetBytes(comment.Trim());
+        if (bytes.Length > 0xFFFF) throw new PakerException(L.T("Opis jest za długi (maksymalnie około 65 000 bajtów)."));
+        try
+        {
+            if (File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)) File.SetAttributes(path, FileAttributes.Normal);
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            if (!FindEndRecord(fs, out var pos, out _)) throw new PakerException(L.T("Nie znaleziono końca archiwum ZIP – plik może być uszkodzony."));
+            fs.Seek(pos + 20, SeekOrigin.Begin);
+            fs.WriteByte((byte)bytes.Length); fs.WriteByte((byte)(bytes.Length >> 8));
+            fs.Write(bytes, 0, bytes.Length);
+            fs.SetLength(pos + 22 + bytes.Length);
+        }
+        catch (PakerException) { throw; }
+        catch (Exception ex) { throw new PakerException(L.F("Nie udało się zapisać opisu: {0}", ex.Message), ex); }
+    }
+
     /// <summary>Tworzy nowe archiwum z podanych plików i folderów.</summary>
     public static void Create(string destPath, IReadOnlyList<string> sources, CreateOptions o, IProgress<ProgressInfo>? progress = null, CancellationToken ct = default)
     {
@@ -590,7 +657,7 @@ public static class ArchiveService
         var addNames = new HashSet<string>(adds.Select(a => a.EntryName), StringComparer.OrdinalIgnoreCase);
         var ex = new ExtractOptions { OnlyPaths = removePaths };
         bool Keep(string p) => !(removePaths.Count > 0 && Selected(p, ex)) && !addNames.Contains(p);
-        WriteArchive(Path.GetFullPath(archivePath), new CreateOptions { Format = fmt, Level = level, Password = contents.IsEncrypted ? password : null }, adds, contents, Keep, progress, ct, password);
+        WriteArchive(Path.GetFullPath(archivePath), new CreateOptions { Format = fmt, Level = level, Password = contents.IsEncrypted ? password : null, Comment = fmt == OutputFormat.Zip ? ReadComment(archivePath) : null }, adds, contents, Keep, progress, ct, password);
     }
 
     private static void WriteArchive(string destPath, CreateOptions o, List<SourceEntry> entries, ArchiveContents? existing,
@@ -669,7 +736,7 @@ public static class ArchiveService
 
     private static IEntrySink OpenSink(Stream output, CreateOptions o, long total, int count) =>
         o.Format == OutputFormat.Zip
-            ? new ZipSink(output, o.Password, o.Level)
+            ? new ZipSink(output, o.Password, o.Level, o.Comment)
             : new WriterSink(OpenWriter(output, o, total, count));
 
     private sealed class WriterSink(IWriter w) : IEntrySink
@@ -684,9 +751,9 @@ public static class ArchiveService
     }
 
     /// <summary>ZIP szyfrowany AES-256 (zgodny z 7-Zip, WinRAR, Bandizip).</summary>
-    private sealed class ZipSink(Stream output, string? password, int level) : IEntrySink
+    private sealed class ZipSink(Stream output, string? password, int level, string? comment) : IEntrySink
     {
-        private readonly ZipFileWriter _w = new(output, password, level);
+        private readonly ZipFileWriter _w = new(output, password, level) { Comment = comment };
         public void File(string name, Stream s, DateTime modified, long size) => _w.WriteFile(name, s, modified, size);
         public void Dir(string name, DateTime? modified) => _w.WriteDirectory(name, modified);
         public void Dispose() => _w.Dispose();
