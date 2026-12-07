@@ -280,6 +280,7 @@ public static class ArchiveService
         public long Done, Total;
         public int Files, FilesTotal;
         public bool? GlobalOverwrite; // null = pytaj
+        public string? ZoneIdentifier; // znacznik „z internetu” archiwum, przenoszony na wypakowane pliki
     }
 
     private static void CopyWithProgress(Stream src, Stream dst, string name, ExtractState st, IProgress<ProgressInfo>? progress, CancellationToken ct)
@@ -340,6 +341,7 @@ public static class ArchiveService
                 CopyWithProgress(src, dst, itemPath, st, progress, ct);
             if (File.Exists(final)) { File.SetAttributes(final, FileAttributes.Normal); File.Delete(final); }
             File.Move(tmp, final);
+            CopyZoneIdentifier(st.ZoneIdentifier, final);
             if (entry.LastModifiedTime is { } t && t.Year > 1980)
                 try { File.SetLastWriteTime(final, t); } catch { }
         }
@@ -352,6 +354,20 @@ public static class ArchiveService
         progress?.Report(new ProgressInfo(itemPath, st.Done, st.Total, st.Files, st.FilesTotal));
     }
 
+    /// <summary>Znacznik „pobrano z internetu” (Mark-of-the-Web) archiwum – null, gdy go nie ma lub poza Windows.</summary>
+    private static string? ReadZoneIdentifier(string archivePath)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        try { return File.ReadAllText(archivePath + ":Zone.Identifier"); } catch { return null; }
+    }
+
+    /// <summary>Przenosi znacznik pochodzenia z internetu na wypakowany plik, żeby SmartScreen i Office go nie pomijały.</summary>
+    private static void CopyZoneIdentifier(string? zone, string file)
+    {
+        if (zone == null) return;
+        try { File.WriteAllText(file + ":Zone.Identifier", zone); } catch { }
+    }
+
     /// <summary>Wypakowuje archiwum do wskazanego folderu.</summary>
     public static int Extract(string path, string destDir, ExtractOptions o, IProgress<ProgressInfo>? progress = null, CancellationToken ct = default)
     {
@@ -359,7 +375,7 @@ public static class ArchiveService
         var contents = List(path, o.Password);
         if (contents.IsEncrypted && string.IsNullOrEmpty(o.Password)) throw new PasswordRequiredException();
         var selected = contents.Items.Where(i => !i.IsDirectory && Selected(i.Path, o)).ToList();
-        var st = new ExtractState { Total = selected.Sum(i => i.Size), FilesTotal = selected.Count };
+        var st = new ExtractState { Total = selected.Sum(i => i.Size), FilesTotal = selected.Count, ZoneIdentifier = ReadZoneIdentifier(path) };
         var gzSingleName = contents.FormatName == "GZip" && contents.Items.Count == 1 ? contents.Items[0].Path : null;
 
         try
