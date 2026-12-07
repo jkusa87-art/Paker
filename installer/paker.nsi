@@ -29,6 +29,8 @@ VIAddVersionKey "CompanyName" "Paker"
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "FileFunc.nsh"
+!insertmacro GetFileName
+!insertmacro un.GetFileName
 !include "LogicLib.nsh"
 
 !define MUI_ICON "paker.ico"
@@ -89,6 +91,12 @@ Section "$(S_MAIN)" SecMain
   ; zamknij działającą wersję (aktualizacja)
   nsExec::Exec 'taskkill /im Paker.exe /f'
   Sleep 300
+  ; Folder instalacji zawsze nazywa się „Paker” – dzięki temu odinstalowanie nie usunie cudzych plików
+  ; (np. gdy ktoś wskaże „Dokumenty” jako folder instalacji).
+  ${GetFileName} "$INSTDIR" $0
+  ${If} $0 != "Paker"
+    StrCpy $INSTDIR "$INSTDIR\Paker"
+  ${EndIf}
   SetOutPath "$INSTDIR"
   ; PakerShell.dll może być załadowana przez Eksploratora (menu przeciągania) – nie da się jej nadpisać,
   ; ale można zmienić nazwę; Eksplorator przestaje jej używać po restarcie
@@ -210,6 +218,18 @@ Section "Uninstall"
   ExecWait '"$INSTDIR\Paker.exe" /unregister'
   Delete "$SMPROGRAMS\Paker.lnk"
   Delete "$DESKTOP\Paker.lnk"
-  RMDir /r "$INSTDIR"
+  ; Całość usuwamy tylko z folderu o nazwie „Paker”; w innym miejscu (starsza instalacja) – wyłącznie pliki programu.
+  ${un.GetFileName} "$INSTDIR" $0
+  ${If} $0 == "Paker"
+    RMDir /r "$INSTDIR"
+  ${Else}
+    Delete "$INSTDIR\Paker.exe"
+    Delete "$INSTDIR\PakerShell.dll"
+    Delete "$INSTDIR\PakerShell.old"
+    Delete "$INSTDIR\*.dll"
+    Delete "$INSTDIR\*.json"
+    Delete "$INSTDIR\Odinstaluj.exe"
+    RMDir "$INSTDIR"
+  ${EndIf}
   DeleteRegKey HKCU "${UNINSTKEY}"
 SectionEnd
