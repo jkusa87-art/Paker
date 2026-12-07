@@ -520,11 +520,11 @@ public static class LanReceiver
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw new IOException(L.T("Komputer nie odpowiada. Sprawdź, czy telefon i komputer są w tej samej sieci Wi-Fi i czy okno z kodem jest nadal otwarte."));
+            throw new IOException(L.T("Urządzenie wysyłające nie odpowiada. Sprawdź, czy oba urządzenia są w tej samej sieci Wi-Fi i czy okno z kodem jest nadal otwarte."));
         }
         catch (SocketException)
         {
-            throw new IOException(L.T("Nie można połączyć się z komputerem. Udostępnianie mogło się już zakończyć albo blokuje je zapora Windows."));
+            throw new IOException(L.T("Nie można połączyć się z urządzeniem wysyłającym. Udostępnianie mogło się już zakończyć albo blokuje je zapora."));
         }
 
         var s = c.GetStream();
@@ -536,7 +536,7 @@ public static class LanReceiver
             try { line = await LanProtocol.ReadLineAsync(s, LanProtocol.MaxLine, lc.Token).ConfigureAwait(false); }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested) { line = null; }
         }
-        if (line == null) throw new IOException(L.T("Komputer przerwał połączenie."));
+        if (line == null) throw new IOException(L.T("Urządzenie wysyłające przerwało połączenie."));
 
         var parts = line.Trim().Split(' ', 3);
         switch (parts[0])
@@ -550,7 +550,7 @@ public static class LanReceiver
             case "OK" when parts.Length == 3 && long.TryParse(parts[1], out var size) && size >= 0:
                 break;
             default:
-                throw new IOException(L.T("Nieznana odpowiedź komputera – zaktualizuj Pakera na obu urządzeniach."));
+                throw new IOException(L.T("Nieznana odpowiedź urządzenia – zaktualizuj Pakera na obu urządzeniach."));
         }
 
         var total = long.Parse(parts[1]);
