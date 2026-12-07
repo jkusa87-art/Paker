@@ -53,6 +53,7 @@ internal sealed class MainForm : Form
         mCmd.DropDownItems.Add(Reg("extractSel", Item(L.T("Wypakuj zaznaczone do…"), Keys.Control | Keys.Shift | Keys.E, (_, _) => ExtractDialog(true))));
         mCmd.DropDownItems.Add(Reg("extractHere", Item(L.T("Wypakuj obok archiwum"), Keys.None, (_, _) => ExtractNextTo())));
         mCmd.DropDownItems.Add(Reg("test", Item(L.T("Testuj archiwum"), Keys.Control | Keys.T, (_, _) => TestArchive())));
+        mCmd.DropDownItems.Add(Reg("comment", Item(L.T("Opis archiwum…"), Keys.Control | Keys.D, (_, _) => EditComment())));
         mCmd.DropDownItems.Add(new ToolStripSeparator());
         mCmd.DropDownItems.Add(Reg("add", Item(L.T("Dodaj pliki do archiwum…"), Keys.Control | Keys.Shift | Keys.A, (_, _) => AddFilesDialog())));
         mCmd.DropDownItems.Add(Reg("delete", Item(L.T("Usuń zaznaczone z archiwum"), Keys.None, (_, _) => DeleteSelected())));
@@ -118,8 +119,6 @@ internal sealed class MainForm : Form
         _list.Columns.Add(L.T("Spakowany"), LogicalToDeviceUnits(100), HorizontalAlignment.Right);
         _list.Columns.Add(L.T("Typ"), LogicalToDeviceUnits(150));
         _list.Columns.Add(L.T("Zmodyfikowano"), LogicalToDeviceUnits(140));
-        _list.Columns.Add(L.T("Metoda"), LogicalToDeviceUnits(110));
-        _list.Columns.Add("CRC32", LogicalToDeviceUnits(80));
         _list.ItemActivate += (_, _) => ActivateSelected();
         _list.ColumnClick += (_, e) => { _sortDesc = e.Column == _sortColumn && !_sortDesc; _sortColumn = e.Column; ShowFolder(_folder); };
         _list.ItemDrag += (_, _) => DragOut();
@@ -164,12 +163,24 @@ internal sealed class MainForm : Form
         _format = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleRight };
         statusStrip.Items.AddRange(new ToolStripItem[] { _status, _format });
 
+        _noteStrip = new NoteStrip();
+        _noteStrip.ExpandClicked += () => { _noteExpanded = true; UpdateNote(); };
+        _notePane = new NotePane { Width = LogicalToDeviceUnits(320) };
+        _notePane.CollapseClicked += () => { _noteExpanded = false; UpdateNote(); };
+        _notePane.EditClicked += () => EditComment();
+
         Controls.Add(_list);
         Controls.Add(_welcome);
         Controls.Add(addrPanel);
         Controls.Add(tools);
+        Controls.Add(_notePane); // dokowany tuż pod menu: zaczyna się przy pasku narzędzi i sięga do dołu okna
         Controls.Add(menu);
         Controls.Add(statusStrip);
+        Controls.Add(_noteStrip);
+        _noteStrip.BringToFront();
+        tools.SizeChanged += (_, _) => UpdateNote();
+        Resize += (_, _) => UpdateNote();
+        Shown += (_, _) => UpdateNote();
         MainMenuStrip = menu;
 
         foreach (Control c in new Control[] { this, _list, _welcome })
@@ -347,6 +358,7 @@ internal sealed class MainForm : Form
         E("cOpenExt", oneFile != null);
         E("cPreview", oneFile != null && PreviewForm.CanPreview(oneFile.Name));
         E("add", mod); E("tAdd", mod); E("cAdd", mod);
+        E("comment", open && ArchiveService.SupportsComment(_archive!.FilePath));
         E("delete", mod && sel); E("tDelete", mod && sel); E("cDelete", mod && sel);
     }
 
@@ -371,6 +383,7 @@ internal sealed class MainForm : Form
         if (!ok || result == null) return false;
 
         _archive = result;
+        LoadComment();
         _password = pw;
         _children = BuildTree(result.Items);
         Text = $"{Path.GetFileName(path)} – {Ui.AppName}";
@@ -398,6 +411,8 @@ internal sealed class MainForm : Form
     private void CloseArchive()
     {
         _archive = null;
+        _comment = null;
+        UpdateNote();
         _password = null;
         _children.Clear();
         _list.Items.Clear();
@@ -450,8 +465,6 @@ internal sealed class MainForm : Form
             }
             it.SubItems.Add(Ui.TypeName(i.Name, i.IsDirectory));
             it.SubItems.Add(i.Modified?.ToString("yyyy-MM-dd HH:mm") ?? "");
-            it.SubItems.Add(i.IsDirectory ? "" : i.Method);
-            it.SubItems.Add(i.IsDirectory || i.Crc == 0 ? "" : i.Crc.ToString("X8"));
             if (i.IsEncrypted) it.ForeColor = Color.FromArgb(160, 70, 0);
             _list.Items.Add(it);
         }
@@ -786,6 +799,56 @@ internal sealed class MainForm : Form
         else if (e.KeyCode == Keys.F5) { OpenArchive(_archive.FilePath, _folder); e.Handled = true; }
     }
 
+    private string? _comment;
+    private bool _noteExpanded;
+    private readonly NoteStrip _noteStrip;
+    private readonly NotePane _notePane;
+
+    /// <summary>Układ karteczki: lewa krawędź = koniec przycisków (liczony z ich szerokości, więc stabilny także w wąskim oknie).</summary>
+    private void LayoutNote()
+    {
+        if (_tools == null) return;
+        int left = _tools.Padding.Left + LogicalToDeviceUnits(16);
+        foreach (ToolStripItem i in _tools.Items) left += i.Width + i.Margin.Horizontal;
+        int top = _tools.Top + LogicalToDeviceUnits(6);
+        int desired = ClientSize.Width - left;
+        int maxW = (int)(ClientSize.Width * 0.6);
+        int minW = Math.Min(LogicalToDeviceUnits(240), (int)(ClientSize.Width * 0.7));
+        _notePane.Width = Math.Max(minW, Math.Min(desired, maxW));
+        _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, _tools.Height - LogicalToDeviceUnits(12)));
+    }
+
+    private void UpdateNote()
+    {
+        LayoutNote();
+        bool has = _archive != null && !string.IsNullOrWhiteSpace(_comment);
+        if (has) { _noteStrip.Note = _comment!.Trim(); _notePane.Note = _comment!.Trim(); }
+        _notePane.Visible = has && _noteExpanded;
+        _noteStrip.Visible = has && !_noteExpanded && _noteStrip.Width >= LogicalToDeviceUnits(120);
+    }
+
+    /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na pasku stanu.</summary>
+    private void LoadComment()
+    {
+        _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
+        UpdateNote();
+    }
+
+    private void EditComment()
+    {
+        if (_archive == null) return;
+        if (!ArchiveService.SupportsComment(_archive.FilePath))
+        { Ui.Info(this, L.T("Opis archiwum można dodać tylko do plików ZIP.")); return; }
+        using var f = new CommentForm(Path.GetFileName(_archive.FilePath), _comment);
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            ArchiveService.SetComment(_archive.FilePath, f.CommentText);
+            LoadComment();
+        }
+        catch (Exception ex) { Ui.Error(this, ex.Message); }
+    }
+
     private void ShowProperties()
     {
         if (_archive == null) return;
@@ -801,7 +864,8 @@ internal sealed class MainForm : Form
             L.F("Plików: {0}, folderów: {1}\n", files, dirs) +
             L.F("Rozmiar po rozpakowaniu: {0}\n", Ui.Size(a.TotalSize)) +
             (a.TotalPacked > 0 && a.TotalSize > 0 ? L.F("Stopień kompresji: {0:0.0}%\n", 100.0 * a.TotalPacked / a.TotalSize) : "") +
-            L.F("Modyfikacja (dodawanie/usuwanie): {0}", (a.CanModify ? L.T("możliwa") : L.T("niedostępna dla tego formatu"))));
+            L.F("Modyfikacja (dodawanie/usuwanie): {0}", (a.CanModify ? L.T("możliwa") : L.T("niedostępna dla tego formatu"))) +
+            (string.IsNullOrWhiteSpace(_comment) ? "" : "\n\n" + L.T("Opis archiwum:") + "\n" + _comment));
     }
 
     private void About() =>

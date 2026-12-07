@@ -17,7 +17,8 @@ internal sealed class CreateArchiveForm : Form
     private readonly TextBox _name, _pass, _pass2;
     private readonly ComboBox _format, _level;
     private readonly CheckBox _contentsOnly, _showPass, _openAfter;
-    private readonly Label _passInfo;
+    private readonly Label _passInfo, _commentLabel;
+    private readonly TextBox _comment;
 
     public string ArchivePath => _name.Text.Trim();
     public CreateOptions Options => new()
@@ -26,6 +27,7 @@ internal sealed class CreateArchiveForm : Form
         Level = Levels[_level.SelectedIndex].level,
         ContentsOnly = _contentsOnly.Enabled && _contentsOnly.Checked,
         Password = _pass.Enabled && _pass.Text.Length > 0 ? _pass.Text : null,
+        Comment = _comment.Enabled && _comment.Text.Trim().Length > 0 ? _comment.Text.Trim() : null,
     };
     public bool OpenAfter => _openAfter.Checked;
 
@@ -40,7 +42,7 @@ internal sealed class CreateArchiveForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(580, 446);
+        ClientSize = new Size(580, 560);
         ShowInTaskbar = true;
 
         int y = 14;
@@ -71,17 +73,17 @@ internal sealed class CreateArchiveForm : Form
         _contentsOnly = new CheckBox
         {
             Text = L.T("Pakuj tylko zawartość folderu (bez folderu nadrzędnego w archiwum)"),
-            Location = new Point(16, y), AutoSize = true, Enabled = singleDir
+            Location = new Point(16, y), AutoSize = false, Size = new Size(548, 40), Enabled = singleDir
         };
         Controls.Add(_contentsOnly);
-        y += 36;
+        y += 46;
 
-        var grp = new GroupBox { Text = L.T("Szyfrowanie (ZIP: AES-256)"), Location = new Point(16, y), Size = new Size(548, 150) };
+        var grp = new GroupBox { Text = L.T("Szyfrowanie (ZIP: AES-256)"), Location = new Point(16, y), Size = new Size(548, 170) };
         _pass = new TextBox { Location = new Point(14, 46), Width = 250, UseSystemPasswordChar = true };
         _pass2 = new TextBox { Location = new Point(282, 46), Width = 250, UseSystemPasswordChar = true };
         _showPass = new CheckBox { Text = L.T("Pokaż hasło"), Location = new Point(14, 80), AutoSize = true };
         _showPass.CheckedChanged += (_, _) => { _pass.UseSystemPasswordChar = _pass2.UseSystemPasswordChar = !_showPass.Checked; _pass2.Enabled = !_showPass.Checked && _pass.Enabled; };
-        _passInfo = new Label { Location = new Point(14, 106), Size = new Size(520, 36), ForeColor = Color.DimGray };
+        _passInfo = new Label { Location = new Point(14, 106), Size = new Size(520, 54), ForeColor = Color.DimGray };
         grp.Controls.AddRange(new Control[]
         {
             new Label { Text = L.T("Hasło:"), Location = new Point(14, 24), AutoSize = true },
@@ -89,17 +91,30 @@ internal sealed class CreateArchiveForm : Form
             _pass, _pass2, _showPass, _passInfo
         });
         Controls.Add(grp);
-        y += 162;
+        y += 182;
+
+        _commentLabel = new Label { Text = L.T("Opis archiwum (opcjonalnie, tylko ZIP):"), Location = new Point(16, y), AutoSize = true };
+        y += 22;
+        _comment = new TextBox { Location = new Point(16, y), Size = new Size(548, 48), Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, MaxLength = 20000 };
+        Controls.AddRange(new Control[] { _commentLabel, _comment });
+        y += 58;
 
         _openAfter = new CheckBox { Text = L.T("Pokaż archiwum w Eksploratorze po spakowaniu"), Location = new Point(16, y), AutoSize = true };
         Controls.Add(_openAfter);
 
-        var ok = new Button { Text = L.T("Pakuj"), Location = new Point(372, 400), Size = new Size(92, 32) };
-        var cancel = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(472, 400), Size = new Size(92, 32) };
+        var ok = new Button { Text = L.T("Pakuj"), Location = new Point(372, 514), Size = new Size(92, 32) };
+        var cancel = new Button { Text = L.T("Anuluj"), DialogResult = DialogResult.Cancel, Location = new Point(472, 514), Size = new Size(92, 32) };
         ok.Click += (_, _) => Validate(ok);
         Controls.AddRange(new Control[] { ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
 
+        // Dopasuj okno do zawartości (przy większej czcionce/skalowaniu nic się nie ucina)
+        Load += (_, _) =>
+        {
+            int w = 0, h = 0;
+            foreach (Control c in Controls) { w = Math.Max(w, c.Right); h = Math.Max(h, c.Bottom); }
+            ClientSize = new Size(Math.Max(ClientSize.Width, w + 16), Math.Max(ClientSize.Height, h + 16));
+        };
         _format.SelectedIndexChanged += (_, _) => FormatChanged();
         _name.Text = SuggestName(sources, format);
         _format.SelectedIndex = Array.IndexOf(Formats, format) is var i and >= 0 ? i : 0;
@@ -141,6 +156,8 @@ internal sealed class CreateArchiveForm : Form
             ? L.T("Archiwum z hasłem otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem. Wbudowany w Windows podgląd ZIP nie obsługuje szyfrowania AES.")
             : L.T("Szyfrowanie hasłem jest dostępne tylko dla formatu ZIP.");
         _level.Enabled = f != OutputFormat.Tar;
+        _comment.Enabled = zip;
+        _commentLabel.Enabled = zip;
     }
 
     private void Browse()

@@ -370,5 +370,15 @@
   "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Paker 命令已添加到右键菜单（Nautilus：脚本 → Paker，Dolphin 和 Nemo：Paker）。可能需要重新启动文件管理器。",
   "Polecenia Pakera zostały usunięte z menu menedżera plików.": "已从文件管理器菜单中移除 Paker 命令。",
   "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "请在软件中心（Discover / GNOME 软件）中更新 Paker，或运行：flatpak update",
-  "spakowane do": "压缩后为"
+  "spakowane do": "压缩后为",
+  "Opis archiwum": "压缩包说明",
+  "Tekst zapisany w pliku ZIP – zobaczą go też inne programy, np. 7-Zip i WinRAR. Zostaw puste, aby usunąć opis.": "保存在 ZIP 文件中的文本——7-Zip、WinRAR 等其他程序也会显示。留空可删除说明。",
+  "Opis archiwum…": "压缩包说明…",
+  "Opis": "说明",
+  "Opis archiwum:": "压缩包说明：",
+  "Opis archiwum można dodać tylko do plików ZIP.": "只能为 ZIP 文件添加压缩包说明。",
+  "Opis jest za długi (maksymalnie około 65 000 bajtów).": "说明过长（最多约 65,000 字节）。",
+  "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "找不到 ZIP 压缩包的结尾——文件可能已损坏。",
+  "Nie udało się zapisać opisu: {0}": "无法保存说明：{0}",
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "压缩包说明（可选，仅限 ZIP）："
 }

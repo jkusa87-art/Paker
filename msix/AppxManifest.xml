@@ -17,7 +17,7 @@
             ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Paker</DisplayName>
+    <DisplayName>Paker – archiwizator ZIP, RAR, 7z</DisplayName>
     <PublisherDisplayName>Jacek Kusa</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Free file archiver – ZIP, RAR, 7z, TAR.</Description>
