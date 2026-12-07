@@ -178,18 +178,9 @@ internal sealed class MainForm : Form
         Controls.Add(statusStrip);
         Controls.Add(_noteStrip);
         _noteStrip.BringToFront();
-        void PlaceStrip()
-        {
-            var last = tools.Items.Count > 0 ? tools.Items[tools.Items.Count - 1] : null;
-            int left = (last?.Bounds.Right ?? 0) + LogicalToDeviceUnits(16);
-            int top = tools.Top + LogicalToDeviceUnits(6);
-            _notePane.Width = Math.Max(LogicalToDeviceUnits(220), ClientSize.Width - left);
-            _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, tools.Height - LogicalToDeviceUnits(12)));
-            if (_noteStrip.Width < LogicalToDeviceUnits(120)) _noteStrip.Visible = false; else UpdateNote();
-        }
-        tools.SizeChanged += (_, _) => PlaceStrip();
-        Resize += (_, _) => PlaceStrip();
-        Shown += (_, _) => PlaceStrip();
+        tools.SizeChanged += (_, _) => UpdateNote();
+        Resize += (_, _) => UpdateNote();
+        Shown += (_, _) => UpdateNote();
         MainMenuStrip = menu;
 
         foreach (Control c in new Control[] { this, _list, _welcome })
@@ -813,8 +804,23 @@ internal sealed class MainForm : Form
     private readonly NoteStrip _noteStrip;
     private readonly NotePane _notePane;
 
+    /// <summary>Układ karteczki: lewa krawędź = koniec przycisków (liczony z ich szerokości, więc stabilny także w wąskim oknie).</summary>
+    private void LayoutNote()
+    {
+        if (_tools == null) return;
+        int left = _tools.Padding.Left + LogicalToDeviceUnits(16);
+        foreach (ToolStripItem i in _tools.Items) left += i.Width + i.Margin.Horizontal;
+        int top = _tools.Top + LogicalToDeviceUnits(6);
+        int desired = ClientSize.Width - left;
+        int maxW = (int)(ClientSize.Width * 0.6);
+        int minW = Math.Min(LogicalToDeviceUnits(240), (int)(ClientSize.Width * 0.7));
+        _notePane.Width = Math.Max(minW, Math.Min(desired, maxW));
+        _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, _tools.Height - LogicalToDeviceUnits(12)));
+    }
+
     private void UpdateNote()
     {
+        LayoutNote();
         bool has = _archive != null && !string.IsNullOrWhiteSpace(_comment);
         if (has) { _noteStrip.Note = _comment!.Trim(); _notePane.Note = _comment!.Trim(); }
         _notePane.Visible = has && _noteExpanded;

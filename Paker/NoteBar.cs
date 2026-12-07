@@ -91,7 +91,7 @@ internal sealed class NotePane : Control
         var fore = dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(50, 40, 20);
 
         // te same marginesy co zwinięta karteczka na pasku narzędzi (góra 6, prawo 10)
-        var r = new Rectangle(0, (int)(6 * S), Width - (int)(10 * S) - 1, Height - (int)(6 * S) - (int)(6 * S) - 1);
+        var r = new Rectangle(0, (int)(6 * S), Width - (int)(10 * S) - 1, Height - (int)(6 * S) - 1);
         using (var b = new SolidBrush(back)) g.FillRectangle(b, r);
         using (var p = new Pen(border)) g.DrawRectangle(p, r);
         using (var b = new SolidBrush(accent)) g.FillRectangle(b, r.X, r.Y, (int)(4 * S), r.Height + 1);
