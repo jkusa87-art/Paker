@@ -11,6 +11,53 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
 </p>
 
+## 🇵🇱 Po polsku
+
+**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja MIT).
+
+## 📥 Pobierz
+
+**Wolisz Sklep?** Paker jest też w **[Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** – instalacja i aktualizacje jednym kliknięciem.
+
+**Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) jest kilka plików – wybierz jeden:
+
+| Mam… | Kliknij ten plik | Co to jest |
+|---|---|---|
+| 💻 **Komputer lub laptop z Windows** (większość osób) | **`Paker-Setup-…exe`** | instalator – uruchom i klikaj „Dalej” |
+| 💻 Windows, ale bez instalowania (np. na pendrive) | `Paker-…-przenosny.zip` | wersja przenośna – rozpakuj i uruchom `Paker.exe` |
+| 📱 **Telefon lub tablet z Androidem** | **`Paker-….apk`** | aplikacja na Androida (8.0 lub nowszy) |
+| 🐧 **Komputer z Linuxem** | `Paker-Linux.AppImage` (albo `.deb` / `.rpm` / `.tar.gz`) | wersja na Linuxa – dowolna dystrybucja |
+| 🎮 **Steam Deck** (tryb pulpitu) | `Paker-SteamOS.flatpak` | wersja na SteamOS |
+| ⚙️ – | `Paker-…-Store.msix` | pakiet wgrywany do Sklepu Microsoft – nie do ręcznej instalacji, **możesz go pominąć** |
+
+Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
+
+👉 **Szybkie pobieranie** (zawsze najnowsza wersja) – tabela na samej górze tej strony. Pozostałe pliki: **[wszystkie pobrania](https://github.com/jkusa87-art/Paker/releases/latest)**.
+
+Obie wersje same sprawdzają, czy jest nowa wersja, i proponują aktualizację.
+
+Licencja: **MIT** (darmowy także do użytku komercyjnego).
+
+## Co potrafi
+
+| | Formaty |
+|---|---|
+| **Rozpakowuje** | ZIP, ZIPX, RAR 1.5–5 (także wieloczęściowe `.part1.rar` / `.r00` i z hasłem), 7z (także dzielone `.7z.001`, z hasłem), TAR, TAR.GZ/TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ, TAR.Z, GZ, BZ2, XZ, ARJ |
+| **Pakuje** | ZIP (opcjonalnie z hasłem **AES-256**), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ |
+| **Modyfikuje** | ZIP, 7z, TAR, TAR.GZ, TAR.BZ2 – dodawanie i usuwanie plików w otwartym archiwum |
+
+- Przeglądanie archiwum jak folderu, podwójne kliknięcie otwiera plik, przeciąganie plików do i z Eksploratora
+- „Wypakuj tutaj” (inteligentnie: jeden folder w archiwum → bez dodatkowego folderu), „Wypakuj do…”, wypakowanie zaznaczonych
+- Test integralności (CRC), pytanie o nadpisanie (Tak / Nie / dla wszystkich / zmień nazwę)
+- Polskie znaki: nazwy w ZIP zapisywane w UTF-8, stare archiwa z polskiego Windowsa (CP852) odczytywane poprawnie
+- Ochrona przed „zip slip” (pliki nie wyjdą poza folder docelowy)
+- Menu kontekstowe Eksploratora (Dodaj do archiwum, Spakuj do ZIP/7z, Wypakuj tutaj…), obsługa wielu zaznaczonych plików
+- Instalacja bez uprawnień administratora (Narzędzia → Integracja z Windows), wpis w „Aplikacje i funkcje”
+
+RAR można tylko rozpakowywać – tworzenie RAR jest zastrzeżone przez autora formatu (tak samo w 7-Zipie i Bandizipie).
+
+---
+
 ## 🇬🇧 In English
 
 **Paker** is a **free, open-source file archiver** – a no-nag, no-trial, no-ads replacement for paid tools like **WinRAR**, **WinZip**, **Bandizip Pro** or **PowerArchiver**, and a friendlier alternative to **7-Zip**.
@@ -81,51 +128,6 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 <sub>WinRAR, WinZip, 7-Zip, Bandizip and PowerArchiver are trademarks of their respective owners. Paker is an independent project, not affiliated with them. Creating RAR archives is not supported (RAR format is proprietary) – Paker extracts RAR.</sub>
 
 ---
-
-## 🇵🇱 Po polsku
-
-**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja MIT).
-
-## 📥 Pobierz
-
-**Wolisz Sklep?** Paker jest też w **[Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** – instalacja i aktualizacje jednym kliknięciem.
-
-**Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) jest kilka plików – wybierz jeden:
-
-| Mam… | Kliknij ten plik | Co to jest |
-|---|---|---|
-| 💻 **Komputer lub laptop z Windows** (większość osób) | **`Paker-Setup-…exe`** | instalator – uruchom i klikaj „Dalej” |
-| 💻 Windows, ale bez instalowania (np. na pendrive) | `Paker-…-przenosny.zip` | wersja przenośna – rozpakuj i uruchom `Paker.exe` |
-| 📱 **Telefon lub tablet z Androidem** | **`Paker-….apk`** | aplikacja na Androida (8.0 lub nowszy) |
-| 🐧 **Komputer z Linuxem** | `Paker-Linux.AppImage` (albo `.deb` / `.rpm` / `.tar.gz`) | wersja na Linuxa – dowolna dystrybucja |
-| 🎮 **Steam Deck** (tryb pulpitu) | `Paker-SteamOS.flatpak` | wersja na SteamOS |
-| ⚙️ – | `Paker-…-Store.msix` | pakiet wgrywany do Sklepu Microsoft – nie do ręcznej instalacji, **możesz go pominąć** |
-
-Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
-
-👉 **Szybkie pobieranie** (zawsze najnowsza wersja) – tabela na samej górze tej strony. Pozostałe pliki: **[wszystkie pobrania](https://github.com/jkusa87-art/Paker/releases/latest)**.
-
-Obie wersje same sprawdzają, czy jest nowa wersja, i proponują aktualizację.
-
-Licencja: **MIT** (darmowy także do użytku komercyjnego).
-
-## Co potrafi
-
-| | Formaty |
-|---|---|
-| **Rozpakowuje** | ZIP, ZIPX, RAR 1.5–5 (także wieloczęściowe `.part1.rar` / `.r00` i z hasłem), 7z (także dzielone `.7z.001`, z hasłem), TAR, TAR.GZ/TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ, TAR.Z, GZ, BZ2, XZ, ARJ |
-| **Pakuje** | ZIP (opcjonalnie z hasłem **AES-256**), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ |
-| **Modyfikuje** | ZIP, 7z, TAR, TAR.GZ, TAR.BZ2 – dodawanie i usuwanie plików w otwartym archiwum |
-
-- Przeglądanie archiwum jak folderu, podwójne kliknięcie otwiera plik, przeciąganie plików do i z Eksploratora
-- „Wypakuj tutaj” (inteligentnie: jeden folder w archiwum → bez dodatkowego folderu), „Wypakuj do…”, wypakowanie zaznaczonych
-- Test integralności (CRC), pytanie o nadpisanie (Tak / Nie / dla wszystkich / zmień nazwę)
-- Polskie znaki: nazwy w ZIP zapisywane w UTF-8, stare archiwa z polskiego Windowsa (CP852) odczytywane poprawnie
-- Ochrona przed „zip slip” (pliki nie wyjdą poza folder docelowy)
-- Menu kontekstowe Eksploratora (Dodaj do archiwum, Spakuj do ZIP/7z, Wypakuj tutaj…), obsługa wielu zaznaczonych plików
-- Instalacja bez uprawnień administratora (Narzędzia → Integracja z Windows), wpis w „Aplikacje i funkcje”
-
-RAR można tylko rozpakowywać – tworzenie RAR jest zastrzeżone przez autora formatu (tak samo w 7-Zipie i Bandizipie).
 
 ## Języki / Languages
 
