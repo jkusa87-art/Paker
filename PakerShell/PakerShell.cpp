@@ -35,12 +35,12 @@ static HMODULE g_module = nullptr;
 static LONG g_refs = 0;
 
 // ───────────── teksty (z PakerCore/Lang/*.json) ─────────────
-enum Cmd { C_OPEN, C_XTO, C_XHERE, C_XFOLDER, C_TEST, C_ADD, C_ZIP, C_7Z, C_SEND, C_COUNT };
+enum Cmd { C_OPEN, C_XTO, C_XHERE, C_XFOLDER, C_TEST, C_ADD, C_ZIP, C_7Z, C_SEND, C_RECV, C_COUNT };
 struct LangRow { const wchar_t* code; const wchar_t* t[C_COUNT]; };
 // Płaskie pozycje menu Windows 11/10 (wersja ze Sklepu): osobny identyfikator COM dla każdej pozycji,
-// {4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01} … 08; kolejność = kolejność w AppxManifest.xml
-static const int kTopCmd[] = { C_ADD, C_ZIP, C_7Z, C_OPEN, C_XHERE, C_XFOLDER, C_TEST, C_SEND };
-static const int kTopCount = 8;
+// {4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01} … 09; kolejność = kolejność w AppxManifest.xml
+static const int kTopCmd[] = { C_ADD, C_ZIP, C_7Z, C_OPEN, C_XHERE, C_XFOLDER, C_TEST, C_SEND, C_RECV };
+static const int kTopCount = 9;
 static CLSID TopClsid(int i) { return { 0x4c7e5b20, 0x6f2d, 0x4e3b, { 0x9a, 0x8c, 0x1d, 0x2e, 0x3f, 0x4a, 0x5b, (unsigned char)(1 + i) } }; }
 static int TopIndexOf(REFCLSID clsid)
 {
@@ -49,24 +49,24 @@ static int TopIndexOf(REFCLSID clsid)
 }
 
 static const LangRow kLangs[] = {
-    { L"pl", { L"Otwórz w Pakerze", L"Wypakuj pliki…", L"Wypakuj tutaj", L"Wypakuj do osobnego folderu", L"Testuj archiwum", L"Dodaj do archiwum…", L"Spakuj do ZIP", L"Spakuj do 7z", L"Wyślij przez Paker" } },
-    { L"en", { L"Open in Paker", L"Extract files…", L"Extract here", L"Extract to a separate folder", L"Test archive", L"Add to archive…", L"Pack to ZIP", L"Pack to 7z", L"Send via Paker" } },
-    { L"de", { L"In Paker öffnen", L"Dateien entpacken…", L"Hier entpacken", L"In separaten Ordner entpacken", L"Archiv testen", L"Zum Archiv hinzufügen…", L"Als ZIP packen", L"Als 7z packen", L"Mit Paker senden" } },
-    { L"fr", { L"Ouvrir dans Paker", L"Extraire les fichiers…", L"Extraire ici", L"Extraire dans un dossier séparé", L"Tester l'archive", L"Ajouter à l'archive…", L"Compresser en ZIP", L"Compresser en 7z", L"Envoyer avec Paker" } },
-    { L"es", { L"Abrir en Paker", L"Extraer archivos…", L"Extraer aquí", L"Extraer en una carpeta aparte", L"Probar archivo", L"Añadir al archivo…", L"Comprimir en ZIP", L"Comprimir en 7z", L"Enviar con Paker" } },
-    { L"it", { L"Apri in Paker", L"Estrai file…", L"Estrai qui", L"Estrai in una cartella separata", L"Verifica archivio", L"Aggiungi all'archivio…", L"Comprimi in ZIP", L"Comprimi in 7z", L"Invia con Paker" } },
-    { L"pt", { L"Abrir no Paker", L"Extrair arquivos…", L"Extrair aqui", L"Extrair em uma pasta separada", L"Testar arquivo", L"Adicionar ao arquivo…", L"Compactar em ZIP", L"Compactar em 7z", L"Enviar pelo Paker" } },
-    { L"nl", { L"Openen in Paker", L"Bestanden uitpakken…", L"Hier uitpakken", L"Uitpakken naar aparte map", L"Archief testen", L"Toevoegen aan archief…", L"Inpakken als ZIP", L"Inpakken als 7z", L"Versturen via Paker" } },
-    { L"cs", { L"Otevřít v Pakeru", L"Rozbalit soubory…", L"Rozbalit sem", L"Rozbalit do samostatné složky", L"Otestovat archiv", L"Přidat do archivu…", L"Zabalit do ZIP", L"Zabalit do 7z", L"Odeslat přes Paker" } },
-    { L"sk", { L"Otvoriť v Pakeri", L"Rozbaliť súbory…", L"Rozbaliť sem", L"Rozbaliť do samostatného priečinka", L"Otestovať archív", L"Pridať do archívu…", L"Zabaliť do ZIP", L"Zabaliť do 7z", L"Odoslať cez Paker" } },
-    { L"uk", { L"Відкрити в Paker", L"Розпакувати файли…", L"Розпакувати тут", L"Розпакувати в окрему папку", L"Перевірити архів", L"Додати до архіву…", L"Запакувати в ZIP", L"Запакувати в 7z", L"Надіслати через Paker" } },
-    { L"ru", { L"Открыть в Paker", L"Извлечь файлы…", L"Извлечь сюда", L"Извлечь в отдельную папку", L"Проверить архив", L"Добавить в архив…", L"Упаковать в ZIP", L"Упаковать в 7z", L"Отправить через Paker" } },
-    { L"tr", { L"Paker'da aç", L"Dosyaları çıkar…", L"Buraya çıkar", L"Ayrı klasöre çıkar", L"Arşivi test et", L"Arşive ekle…", L"ZIP olarak paketle", L"7z olarak paketle", L"Paker ile gönder" } },
-    { L"zh", { L"用 Paker 打开", L"解压文件…", L"解压到此处", L"解压到单独文件夹", L"测试压缩包", L"添加到压缩包…", L"压缩为 ZIP", L"压缩为 7z", L"通过 Paker 发送" } },
+    { L"pl", { L"Otwórz w Pakerze", L"Wypakuj pliki…", L"Wypakuj tutaj", L"Wypakuj do osobnego folderu", L"Testuj archiwum", L"Dodaj do archiwum…", L"Spakuj do ZIP", L"Spakuj do 7z", L"Wyślij przez Paker", L"Odbierz tu przez Paker" } },
+    { L"en", { L"Open in Paker", L"Extract files…", L"Extract here", L"Extract to a separate folder", L"Test archive", L"Add to archive…", L"Pack to ZIP", L"Pack to 7z", L"Send via Paker", L"Receive here via Paker" } },
+    { L"de", { L"In Paker öffnen", L"Dateien entpacken…", L"Hier entpacken", L"In separaten Ordner entpacken", L"Archiv testen", L"Zum Archiv hinzufügen…", L"Als ZIP packen", L"Als 7z packen", L"Mit Paker senden", L"Hier mit Paker empfangen" } },
+    { L"fr", { L"Ouvrir dans Paker", L"Extraire les fichiers…", L"Extraire ici", L"Extraire dans un dossier séparé", L"Tester l'archive", L"Ajouter à l'archive…", L"Compresser en ZIP", L"Compresser en 7z", L"Envoyer avec Paker", L"Recevoir ici avec Paker" } },
+    { L"es", { L"Abrir en Paker", L"Extraer archivos…", L"Extraer aquí", L"Extraer en una carpeta aparte", L"Probar archivo", L"Añadir al archivo…", L"Comprimir en ZIP", L"Comprimir en 7z", L"Enviar con Paker", L"Recibir aquí con Paker" } },
+    { L"it", { L"Apri in Paker", L"Estrai file…", L"Estrai qui", L"Estrai in una cartella separata", L"Verifica archivio", L"Aggiungi all'archivio…", L"Comprimi in ZIP", L"Comprimi in 7z", L"Invia con Paker", L"Ricevi qui con Paker" } },
+    { L"pt", { L"Abrir no Paker", L"Extrair arquivos…", L"Extrair aqui", L"Extrair em uma pasta separada", L"Testar arquivo", L"Adicionar ao arquivo…", L"Compactar em ZIP", L"Compactar em 7z", L"Enviar pelo Paker", L"Receber aqui pelo Paker" } },
+    { L"nl", { L"Openen in Paker", L"Bestanden uitpakken…", L"Hier uitpakken", L"Uitpakken naar aparte map", L"Archief testen", L"Toevoegen aan archief…", L"Inpakken als ZIP", L"Inpakken als 7z", L"Versturen via Paker", L"Hier ontvangen via Paker" } },
+    { L"cs", { L"Otevřít v Pakeru", L"Rozbalit soubory…", L"Rozbalit sem", L"Rozbalit do samostatné složky", L"Otestovat archiv", L"Přidat do archivu…", L"Zabalit do ZIP", L"Zabalit do 7z", L"Odeslat přes Paker", L"Přijmout sem přes Paker" } },
+    { L"sk", { L"Otvoriť v Pakeri", L"Rozbaliť súbory…", L"Rozbaliť sem", L"Rozbaliť do samostatného priečinka", L"Otestovať archív", L"Pridať do archívu…", L"Zabaliť do ZIP", L"Zabaliť do 7z", L"Odoslať cez Paker", L"Prijať sem cez Paker" } },
+    { L"uk", { L"Відкрити в Paker", L"Розпакувати файли…", L"Розпакувати тут", L"Розпакувати в окрему папку", L"Перевірити архів", L"Додати до архіву…", L"Запакувати в ZIP", L"Запакувати в 7z", L"Надіслати через Paker", L"Отримати сюди через Paker" } },
+    { L"ru", { L"Открыть в Paker", L"Извлечь файлы…", L"Извлечь сюда", L"Извлечь в отдельную папку", L"Проверить архив", L"Добавить в архив…", L"Упаковать в ZIP", L"Упаковать в 7z", L"Отправить через Paker", L"Получить сюда через Paker" } },
+    { L"tr", { L"Paker'da aç", L"Dosyaları çıkar…", L"Buraya çıkar", L"Ayrı klasöre çıkar", L"Arşivi test et", L"Arşive ekle…", L"ZIP olarak paketle", L"7z olarak paketle", L"Paker ile gönder", L"Paker ile buraya al" } },
+    { L"zh", { L"用 Paker 打开", L"解压文件…", L"解压到此处", L"解压到单独文件夹", L"测试压缩包", L"添加到压缩包…", L"压缩为 ZIP", L"压缩为 7z", L"通过 Paker 发送", L"通过 Paker 接收到此处" } },
 };
 
 static const wchar_t* const kArgs[C_COUNT] = {
-    L"", L"/extract-to", L"/extract-here", L"/extract-folder", L"/test", L"/add", L"/zip", L"/7z", L"/send"
+    L"", L"/extract-to", L"/extract-here", L"/extract-folder", L"/test", L"/add", L"/zip", L"/7z", L"/send", L"/receive"
 };
 
 static const wchar_t* const kArchiveExt[] = {
@@ -201,6 +201,11 @@ public:
         *state = ECS_ENABLED;
         auto paths = GetPaths(items);
         if (m_cmd == C_SEND) { if (paths.empty()) *state = ECS_HIDDEN; return S_OK; } // pliki, foldery i archiwa
+        if (m_cmd == C_RECV) // jeden folder albo tło otwartego folderu (wtedy Eksplorator może nie podać zaznaczenia)
+        {
+            if (!paths.empty() && (paths.size() != 1 || !PathIsDirectoryW(paths[0].c_str()))) *state = ECS_HIDDEN;
+            return S_OK;
+        }
         bool archiveCmd = m_cmd <= C_TEST;
         bool anyArchive = false, allArchives = !paths.empty();
         for (auto& p : paths) { bool a = IsArchive(p); anyArchive |= a; allArchives &= a; }
@@ -212,7 +217,7 @@ public:
     IFACEMETHODIMP Invoke(IShellItemArray* items, IBindCtx*) override
     {
         auto paths = GetPaths(items);
-        if (paths.empty()) return S_OK;
+        if (paths.empty() && m_cmd != C_RECV) return S_OK; // bez folderu – odbiór do ostatnio używanego / Pobranych
         return Launch(m_cmd, paths);
     }
     IFACEMETHODIMP GetFlags(EXPCMDFLAGS* flags) override { *flags = ECF_DEFAULT; return S_OK; }
