@@ -370,5 +370,15 @@
   "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "De Paker-opdrachten zijn toegevoegd aan het rechtsklikmenu (Nautilus: Scripts → Paker, Dolphin en Nemo: Paker). Mogelijk moet u de bestandsbeheerder opnieuw starten.",
   "Polecenia Pakera zostały usunięte z menu menedżera plików.": "De Paker-opdrachten zijn verwijderd uit het menu van de bestandsbeheerder.",
   "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Werk Paker bij via het softwarecentrum (Discover / GNOME Software) of met: flatpak update",
-  "spakowane do": "ingepakt tot"
+  "spakowane do": "ingepakt tot",
+  "Opis archiwum": "Archiefbeschrijving",
+  "Tekst zapisany w pliku ZIP – zobaczą go też inne programy, np. 7-Zip i WinRAR. Zostaw puste, aby usunąć opis.": "Tekst die in het ZIP-bestand wordt opgeslagen – ook andere programma’s zoals 7-Zip en WinRAR tonen die. Laat leeg om de beschrijving te verwijderen.",
+  "Opis archiwum…": "Archiefbeschrijving…",
+  "Opis": "Beschrijving",
+  "Opis archiwum:": "Archiefbeschrijving:",
+  "Opis archiwum można dodać tylko do plików ZIP.": "Een archiefbeschrijving kan alleen aan ZIP-bestanden worden toegevoegd.",
+  "Opis jest za długi (maksymalnie około 65 000 bajtów).": "De beschrijving is te lang (maximaal ongeveer 65.000 bytes).",
+  "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Het einde van het ZIP-archief is niet gevonden – het bestand is mogelijk beschadigd.",
+  "Nie udało się zapisać opisu: {0}": "De beschrijving kon niet worden opgeslagen: {0}",
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Archiefbeschrijving (optioneel, alleen ZIP):"
 }

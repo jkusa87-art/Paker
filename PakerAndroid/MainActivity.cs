@@ -44,6 +44,9 @@ public class MainActivity : Activity
     private LinearLayout _browser = null!;
     private TextView _path = null!;
     private ListView _list = null!;
+    private LinearLayout _noteBox = null!;
+    private TextView _noteText = null!;
+    private bool _noteOpen;
     private Button _extractAll = null!, _extractSel = null!;
     private ItemsAdapter _adapter = null!;
 
@@ -152,8 +155,27 @@ public class MainActivity : Activity
         _extractSel.Click += async (_, _) => await Extract(selectedOnly: true);
         bottom.AddView(_extractAll);
         bottom.AddView(_extractSel);
+        // opis archiwum (komentarz ZIP) – pod listą, tylko gdy plik go zawiera
+        _noteBox = new LinearLayout(this) { Orientation = Orientation.Vertical, Visibility = ViewStates.Gone };
+        _noteBox.SetBackgroundColor(Color.ParseColor("#FFF1E3"));
+        _noteBox.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+        var noteTitle = new TextView(this) { Text = L.T("Opis archiwum"), TextSize = 12 };
+        noteTitle.SetTextColor(Orange);
+        noteTitle.SetTypeface(noteTitle.Typeface, Android.Graphics.TypefaceStyle.Bold);
+        _noteText = new TextView(this) { TextSize = 14 };
+        _noteText.SetTextColor(Color.ParseColor("#3A2A14"));
+        _noteText.SetMaxLines(3);
+        _noteText.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+        _noteBox.AddView(noteTitle);
+        _noteBox.AddView(_noteText);
+        _noteBox.Click += (_, _) =>
+        {
+            _noteOpen = !_noteOpen;
+            _noteText.SetMaxLines(_noteOpen ? 1000 : 3);
+        };
         _browser.AddView(_path);
         _browser.AddView(_list);
+        _browser.AddView(_noteBox);
         _browser.AddView(bottom);
 
         root.AddView(_home);
@@ -350,6 +372,11 @@ public class MainActivity : Activity
         _arcPath = path;
         _children = BuildTree(contents.Items);
         _selected.Clear();
+        var note = ArchiveService.ReadComment(path);
+        _noteOpen = false;
+        _noteText.SetMaxLines(3);
+        _noteText.Text = note ?? "";
+        _noteBox.Visibility = string.IsNullOrWhiteSpace(note) ? ViewStates.Gone : ViewStates.Visible;
         ShowFolder("");
         ShowBrowser();
     }
