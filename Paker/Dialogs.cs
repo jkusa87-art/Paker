@@ -66,7 +66,8 @@ internal sealed class ProgressForm : Form
 
         // animowany Paker podnoszący sztangę
         _frames = Ui.LiftFrames(LogicalToDeviceUnits(112));
-        _lifter = new PictureBox { Dock = DockStyle.Left, Width = 128, SizeMode = PictureBoxSizeMode.CenterImage };
+        // Zoom: obrazek zawsze mieści się w polu (przy skalowaniu ekranu 125%/150% CenterImage obcinał sztangę po bokach)
+        _lifter = new PictureBox { Dock = DockStyle.Left, Width = 128, SizeMode = PictureBoxSizeMode.Zoom };
         if (_frames.Length > 0)
         {
             _lifter.Image = _frames[_level][0];
