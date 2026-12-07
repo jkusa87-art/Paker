@@ -435,8 +435,51 @@ internal static class ShellIntegration
     private static IEnumerable<string> MenuRoots() =>
         new[] { @"*\shell", @"Directory\shell" }.Concat(Formats.Select(f => $@"SystemFileAssociations\{f.Ext}\shell"));
 
+    // Menu po przeciągnięciu prawym przyciskiem myszy: klasyczny handler COM z PakerShell.dll (leży obok Paker.exe).
+    private const string DragClsid = "{172DD2B2-D04F-4BCA-9099-2E39B656C956}";
+    private static readonly string[] DragRoots = { @"Directory", @"Folder", @"Drive" };
+
+    private static void AddDragHandler(RegistryKey classes, string exe)
+    {
+        if (AppEnv.IsPackaged) return;
+        var dll = Path.Combine(Path.GetDirectoryName(exe) ?? "", "PakerShell.dll");
+        if (!File.Exists(dll)) return;
+        using (var c = classes.CreateSubKey($@"CLSID\{DragClsid}"))
+            c.SetValue("", "Paker – menu przeciągania");
+        using (var i = classes.CreateSubKey($@"CLSID\{DragClsid}\InprocServer32"))
+        {
+            i.SetValue("", dll);
+            i.SetValue("ThreadingModel", "Apartment");
+        }
+        foreach (var root in DragRoots)
+        {
+            using var k = classes.CreateSubKey($@"{root}\shellex\DragDropHandlers\Paker");
+            k.SetValue("", DragClsid);
+        }
+        try
+        {
+            using var ap = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved");
+            ap.SetValue(DragClsid, "Paker – menu przeciągania");
+        }
+        catch { }
+    }
+
+    private static void DeleteDragHandler(RegistryKey classes)
+    {
+        foreach (var root in DragRoots)
+            classes.DeleteSubKeyTree($@"{root}\shellex\DragDropHandlers\Paker", false);
+        classes.DeleteSubKeyTree($@"CLSID\{DragClsid}", false);
+        try
+        {
+            using var ap = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved", true);
+            ap?.DeleteValue(DragClsid, false);
+        }
+        catch { }
+    }
+
     private static void AddMenus(RegistryKey classes, string exe, bool flat)
     {
+        AddDragHandler(classes, exe);
         var icon = $"\"{exe}\",0";
         foreach (var root in new[] { @"*\shell", @"Directory\shell" })
             AddGroup(classes, root, "PakerPack", L.T("Paker – spakuj"), FileVerbs, exe, icon, flat);
@@ -482,6 +525,7 @@ internal static class ShellIntegration
 
     private static void DeleteMenus(RegistryKey classes)
     {
+        DeleteDragHandler(classes);
         foreach (var root in MenuRoots())
         {
             using var r = classes.OpenSubKey(root, true);

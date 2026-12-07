@@ -90,6 +90,10 @@ Section "$(S_MAIN)" SecMain
   nsExec::Exec 'taskkill /im Paker.exe /f'
   Sleep 300
   SetOutPath "$INSTDIR"
+  ; PakerShell.dll może być załadowana przez Eksploratora (menu przeciągania) – nie da się jej nadpisać,
+  ; ale można zmienić nazwę; Eksplorator przestaje jej używać po restarcie
+  Delete "$INSTDIR\PakerShell.old"
+  Rename "$INSTDIR\PakerShell.dll" "$INSTDIR\PakerShell.old"
   File /r /x "*.pdb" "${SRCDIR}\*.*"
   WriteUninstaller "$INSTDIR\Odinstaluj.exe"
 

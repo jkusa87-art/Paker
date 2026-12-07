@@ -6,6 +6,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #include <shobjidl.h>
 #include <shlwapi.h>
@@ -15,6 +16,7 @@
 
 #ifdef _MSC_VER
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "gdi32.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "shell32.lib")
@@ -24,6 +26,10 @@
 
 // {4C7E5B1A-6F2D-4E3B-9A8C-1D2E3F4A5B6C}
 static const CLSID CLSID_PakerCommand = { 0x4c7e5b1a, 0x6f2d, 0x4e3b, { 0x9a, 0x8c, 0x1d, 0x2e, 0x3f, 0x4a, 0x5b, 0x6c } };
+
+// Handler menu przeciągania prawym przyciskiem myszy (Directory\\shellex\\DragDropHandlers) – wersja z instalatora
+// {172DD2B2-D04F-4BCA-9099-2E39B656C956}
+static const CLSID CLSID_PakerDragMenu = { 0x172dd2b2, 0xd04f, 0x4bca, { 0x90, 0x99, 0x2e, 0x39, 0xb6, 0x56, 0xc9, 0x56 } };
 
 static HMODULE g_module = nullptr;
 static LONG g_refs = 0;
@@ -112,7 +118,7 @@ static std::wstring ModuleDir()
     return buf;
 }
 
-static HRESULT Launch(int cmd, const std::vector<std::wstring>& paths)
+static HRESULT Launch(int cmd, const std::vector<std::wstring>& paths, const std::wstring& dest = L"")
 {
     // Lista plików w pliku tymczasowym (UTF-8) – bez limitu długości wiersza poleceń.
     wchar_t tmpDir[MAX_PATH] = L"", tmp[MAX_PATH] = L"";
@@ -136,6 +142,7 @@ static HRESULT Launch(int cmd, const std::vector<std::wstring>& paths)
     std::wstring cl = L"\"" + exe + L"\" ";
     if (kArgs[cmd][0]) { cl += kArgs[cmd]; cl += L" "; }
     cl += L"\"--list="; cl += tmp; cl += L"\"";
+    if (!dest.empty()) { cl += L" \"--dest="; cl += dest; cl += L"\""; }
 
     STARTUPINFOW si = { sizeof(si) };
     PROCESS_INFORMATION pi = {};
@@ -264,10 +271,125 @@ public:
     }
 };
 
+// ───────────── menu po przeciągnięciu prawym przyciskiem myszy (klasyczny handler) ─────────────
+// Windows dokłada do menu „Kopiuj tutaj / Przenieś tutaj” tylko pozycje z handlerów DragDropHandlers
+// (zwykłe wpisy „shell” tu nie działają). Archiwum powstaje w folderze, nad którym puszczono pliki.
+class DragMenu : public IShellExtInit, public IContextMenu
+{
+    LONG m_ref = 1;
+    std::wstring m_dest;
+    std::vector<std::wstring> m_files;
+    HBITMAP m_icon = nullptr;
+    static const int kCmds = 3;
+
+    // Ikona Pakera (z Paker.exe) jako bitmapa z kanałem alfa – do pozycji klasycznego menu.
+    HBITMAP MakeIcon()
+    {
+        int sz = GetSystemMetrics(SM_CXSMICON);
+        std::wstring exe = ModuleDir() + L"\\Paker.exe";
+        HICON ico = nullptr;
+        if (ExtractIconExW(exe.c_str(), 0, nullptr, &ico, 1) < 1 || !ico) return nullptr;
+        BITMAPINFO bi = {};
+        bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        bi.bmiHeader.biWidth = sz; bi.bmiHeader.biHeight = -sz;
+        bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32; bi.bmiHeader.biCompression = BI_RGB;
+        void* bits = nullptr;
+        HDC dc = CreateCompatibleDC(nullptr);
+        HBITMAP bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+        if (bmp)
+        {
+            HGDIOBJ old = SelectObject(dc, bmp);
+            DrawIconEx(dc, 0, 0, ico, sz, sz, 0, nullptr, DI_NORMAL);
+            SelectObject(dc, old);
+        }
+        DeleteDC(dc);
+        DestroyIcon(ico);
+        return bmp;
+    }
+    static int CmdAt(UINT i) { return i == 0 ? C_ZIP : (i == 1 ? C_7Z : C_ADD); }
+public:
+    DragMenu() { InterlockedIncrement(&g_refs); }
+    virtual ~DragMenu() { if (m_icon) DeleteObject(m_icon); InterlockedDecrement(&g_refs); }
+
+    IFACEMETHODIMP QueryInterface(REFIID riid, void** ppv) override
+    {
+        if (!ppv) return E_POINTER;
+        if (riid == IID_IUnknown || riid == IID_IShellExtInit) { *ppv = static_cast<IShellExtInit*>(this); AddRef(); return S_OK; }
+        if (riid == IID_IContextMenu) { *ppv = static_cast<IContextMenu*>(this); AddRef(); return S_OK; }
+        *ppv = nullptr; return E_NOINTERFACE;
+    }
+    IFACEMETHODIMP_(ULONG) AddRef() override { return InterlockedIncrement(&m_ref); }
+    IFACEMETHODIMP_(ULONG) Release() override { LONG r = InterlockedDecrement(&m_ref); if (!r) delete this; return r; }
+
+    // pidlFolder = folder docelowy (miejsce upuszczenia), pdtobj = przeciągane pliki
+    IFACEMETHODIMP Initialize(PCIDLIST_ABSOLUTE pidlFolder, IDataObject* pdtobj, HKEY) override
+    {
+        m_dest.clear(); m_files.clear();
+        if (!pidlFolder || !pdtobj) return E_INVALIDARG;
+        wchar_t folder[MAX_PATH] = L"";
+        if (!SHGetPathFromIDListW(pidlFolder, folder) || !folder[0]) return E_INVALIDARG;
+        m_dest = folder;
+
+        FORMATETC fmt = { CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
+        STGMEDIUM stg = {};
+        if (FAILED(pdtobj->GetData(&fmt, &stg))) return E_INVALIDARG;
+        HDROP drop = static_cast<HDROP>(GlobalLock(stg.hGlobal));
+        if (drop)
+        {
+            UINT n = DragQueryFileW(drop, 0xFFFFFFFF, nullptr, 0);
+            for (UINT i = 0; i < n; i++)
+            {
+                UINT len = DragQueryFileW(drop, i, nullptr, 0);
+                std::wstring p(len + 1, L'\0');
+                DragQueryFileW(drop, i, &p[0], len + 1);
+                p.resize(len);
+                if (!p.empty()) m_files.push_back(p);
+            }
+            GlobalUnlock(stg.hGlobal);
+        }
+        ReleaseStgMedium(&stg);
+        return m_files.empty() ? E_INVALIDARG : S_OK;
+    }
+
+    IFACEMETHODIMP QueryContextMenu(HMENU menu, UINT index, UINT idFirst, UINT idLast, UINT flags) override
+    {
+        if ((flags & CMF_DEFAULTONLY) || m_files.empty() || idFirst + kCmds - 1 > idLast)
+            return MAKE_HRESULT(SEVERITY_SUCCESS, FACILITY_NULL, 0);
+        const LangRow& lang = CurrentLang();
+        for (UINT i = 0; i < (UINT)kCmds; i++)
+        {
+            std::wstring text = L"Paker \x2013 "; // „Paker – …”
+            text += lang.t[CmdAt(i)];
+            InsertMenuW(menu, index + i, MF_BYPOSITION | MF_STRING, idFirst + i, text.c_str());
+            if (!m_icon) m_icon = MakeIcon();
+            if (m_icon)
+            {
+                MENUITEMINFOW mi = { sizeof(mi) };
+                mi.fMask = MIIM_BITMAP;
+                mi.hbmpItem = m_icon;
+                SetMenuItemInfoW(menu, index + i, TRUE, &mi);
+            }
+        }
+        return MAKE_HRESULT(SEVERITY_SUCCESS, FACILITY_NULL, kCmds);
+    }
+
+    IFACEMETHODIMP InvokeCommand(CMINVOKECOMMANDINFO* info) override
+    {
+        if (!info || !IS_INTRESOURCE(info->lpVerb)) return E_INVALIDARG;
+        UINT i = LOWORD(info->lpVerb);
+        if (i >= (UINT)kCmds || m_files.empty()) return E_INVALIDARG;
+        return Launch(CmdAt(i), m_files, m_dest);
+    }
+
+    IFACEMETHODIMP GetCommandString(UINT_PTR, UINT, UINT*, CHAR*, UINT) override { return E_NOTIMPL; }
+};
+
 class Factory : public IClassFactory
 {
     LONG m_ref = 1;
+    bool m_drag;
 public:
+    explicit Factory(bool drag) : m_drag(drag) {}
     IFACEMETHODIMP QueryInterface(REFIID riid, void** ppv) override
     {
         if (!ppv) return E_POINTER;
@@ -280,7 +402,9 @@ public:
     {
         *ppv = nullptr;
         if (outer) return CLASS_E_NOAGGREGATION;
-        auto* c = new (std::nothrow) RootCommand();
+        IUnknown* c = nullptr;
+        if (m_drag) c = static_cast<IShellExtInit*>(new (std::nothrow) DragMenu());
+        else c = static_cast<IExplorerCommand*>(new (std::nothrow) RootCommand());
         if (!c) return E_OUTOFMEMORY;
         HRESULT hr = c->QueryInterface(riid, ppv);
         c->Release();
@@ -299,8 +423,8 @@ extern "C" HRESULT __stdcall DllGetClassObject(REFCLSID clsid, REFIID riid, void
 {
     if (!ppv) return E_POINTER;
     *ppv = nullptr;
-    if (clsid != CLSID_PakerCommand) return CLASS_E_CLASSNOTAVAILABLE;
-    auto* f = new (std::nothrow) Factory();
+    if (clsid != CLSID_PakerCommand && clsid != CLSID_PakerDragMenu) return CLASS_E_CLASSNOTAVAILABLE;
+    auto* f = new (std::nothrow) Factory(clsid == CLSID_PakerDragMenu);
     if (!f) return E_OUTOFMEMORY;
     HRESULT hr = f->QueryInterface(riid, ppv);
     f->Release();
