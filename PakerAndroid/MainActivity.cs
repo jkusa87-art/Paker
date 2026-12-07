@@ -26,7 +26,7 @@ namespace Paker.Droid;
 // „Udostępnij” → Spakuj w Pakerze
 [IntentFilter(new[] { Intent.ActionSend, Intent.ActionSendMultiple }, Categories = new[] { Intent.CategoryDefault },
     DataMimeType = "*/*", Label = "@string/pack_with_paker")]
-public class MainActivity : Activity
+public partial class MainActivity : Activity
 {
     private static readonly Color Orange = Color.ParseColor("#E8711C");
 
@@ -115,9 +115,11 @@ public class MainActivity : Activity
         var bOpen = BigButton(L.T("📂  Otwórz archiwum"), true);
         var bPackFiles = BigButton(L.T("🗜️  Spakuj pliki"), false);
         var bPackFolder = BigButton(L.T("📁  Spakuj folder"), false);
+        var bReceive = BigButton(L.T("📥  Pobierz plik z komputera"), false);
         bOpen.Click += async (_, _) => await PickArchive();
         bPackFiles.Click += async (_, _) => await PickFilesToPack();
         bPackFolder.Click += async (_, _) => await PickFolderToPack();
+        bReceive.Click += async (_, _) => await ReceiveFromComputer();
         var hint = new TextView(this)
         {
             Text = L.T("Wskazówka: archiwum możesz też otworzyć prosto z menedżera plików albo z załącznika, ") +
@@ -126,7 +128,7 @@ public class MainActivity : Activity
         };
         hint.SetTextColor(Color.Gray);
         hint.SetPadding(0, Dp(22), 0, 0);
-        foreach (var v in new View[] { logo, title, sub, bOpen, bPackFiles, bPackFolder, hint }) homeBox.AddView(v);
+        foreach (var v in new View[] { logo, title, sub, bOpen, bPackFiles, bPackFolder, bReceive, hint }) homeBox.AddView(v);
         var homeScroll = new ScrollView(this) { FillViewport = true };
         homeScroll.AddView(homeBox);
         _home = homeScroll;
@@ -214,6 +216,7 @@ public class MainActivity : Activity
         else
         {
             menu.Add(0, 5, 0, L.T("Otwórz archiwum"));
+            menu.Add(0, 9, 0, L.T("Pobierz plik z komputera"));
         }
         menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
         menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
@@ -232,6 +235,7 @@ public class MainActivity : Activity
             case 5: _ = PickArchive(); break;
             case 6: AndroidUpdater.CheckManually(this); break;
             case 8: _ = ChooseLanguage(); break;
+            case 9: _ = ReceiveFromComputer(); break;
             case 7:
                 _ = Dialogs.Info(this, L.T("O programie"),
                     L.F("Paker {0}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{1}\n\n", AndroidUpdater.Current, AndroidUpdater.Repo) +

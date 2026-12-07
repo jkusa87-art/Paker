@@ -43,6 +43,9 @@ internal sealed class MainForm : Form
         mFile.DropDownItems.Add(Item(L.T("Spakuj pliki…"), Keys.Control | Keys.N, (_, _) => PackFilesDialog()));
         mFile.DropDownItems.Add(Item(L.T("Spakuj folder…"), Keys.Control | Keys.Shift | Keys.N, (_, _) => PackFolderDialog()));
         mFile.DropDownItems.Add(new ToolStripSeparator());
+        mFile.DropDownItems.Add(Item(L.T("Wyślij plik na telefon…"), Keys.Control | Keys.Shift | Keys.S, (_, _) => SendFilesDialog()));
+        mFile.DropDownItems.Add(Reg("sendArc", Item(L.T("Wyślij to archiwum na telefon"), Keys.None, (_, _) => { if (_archive != null) SendForm.Run(this, new[] { _archive.FilePath }); })));
+        mFile.DropDownItems.Add(new ToolStripSeparator());
         mFile.DropDownItems.Add(Reg("close", Item(L.T("Zamknij archiwum"), Keys.Control | Keys.W, (_, _) => CloseArchive())));
         mFile.DropDownItems.Add(Reg("props", Item(L.T("Właściwości archiwum"), Keys.Alt | Keys.Enter, (_, _) => ShowProperties())));
         mFile.DropDownItems.Add(new ToolStripSeparator());
@@ -355,7 +358,7 @@ internal sealed class MainForm : Form
         bool sel = SelectedItems().Count > 0;
         bool mod = open && _archive!.CanModify;
         void E(string k, bool v) { if (_actions.TryGetValue(k, out var a)) a.Enabled = v; }
-        foreach (var k in new[] { "close", "props", "extract", "extractHere", "test", "tExtract", "tExtractHere", "tTest", "tInfo", "selectAll" }) E(k, open);
+        foreach (var k in new[] { "close", "props", "sendArc", "extract", "extractHere", "test", "tExtract", "tExtractHere", "tTest", "tInfo", "selectAll" }) E(k, open);
         E("extractSel", open && sel); E("cExtract", sel); E("cOpen", sel);
         var oneFile = SelectedItems().FirstOrDefault(i => !i.IsDirectory);
         E("cOpenExt", oneFile != null);
@@ -680,6 +683,12 @@ internal sealed class MainForm : Form
     }
 
     // ───────────────────────── pakowanie ─────────────────────────
+
+    private void SendFilesDialog()
+    {
+        using var d = new OpenFileDialog { Title = L.T("Wybierz pliki do wysłania na telefon"), Multiselect = true };
+        if (d.ShowDialog(this) == DialogResult.OK) SendForm.Run(this, d.FileNames);
+    }
 
     private void PackFilesDialog()
     {

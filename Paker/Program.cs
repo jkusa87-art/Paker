@@ -7,7 +7,7 @@ internal static class Program
 {
     /// <summary>Polecenia, które Eksplorator wywołuje osobno dla każdego zaznaczonego pliku – zbieramy je w jedno.</summary>
     private static readonly HashSet<string> MultiCommands = new(StringComparer.OrdinalIgnoreCase)
-        { "/add", "/zip", "/7z", "/extract-here", "/extract-folder" };
+        { "/add", "/zip", "/7z", "/extract-here", "/extract-folder", "/send" };
 
     [STAThread]
     private static void Main(string[] args)
@@ -74,6 +74,9 @@ internal static class Program
                 case "/test":
                     foreach (var f in files) TestOnly(f);
                     break;
+                case "/send": // „Wyślij przez Paker” – na telefon w tej samej sieci
+                    SendForm.Run(null, files);
+                    break;
                 case "/setup": // wywoływane przez instalator
                     ShellIntegration.ApplyFromArgs(files);
                     break;
@@ -98,6 +101,7 @@ internal static class Program
                         L.T("Paker.exe [archiwum]\n") +
                         L.T("Paker.exe /add | /zip | /7z  pliki…\n") +
                         L.T("Paker.exe /extract-here | /extract-folder | /extract-to | /test  archiwum…\n") +
+                        L.T("Paker.exe /send  pliki…  (wyślij na telefon)\n") +
                         "Paker.exe /settings | /register | /unregister");
                     break;
             }

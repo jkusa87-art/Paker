@@ -9,6 +9,8 @@ ManifestDPIAware true
   !define SRCDIR "..\publish"
 !endif
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Paker"
+; reguła Zapory Windows dla „Wyślij przez Paker” (ta sama nazwa w Paker/SendForm.cs)
+!define FWRULE "Paker - Wyslij przez Paker"
 
 Name "${APPNAME}"
 OutFile "Paker-Setup-${VERSION}.exe"
@@ -133,6 +135,22 @@ Section /o "$(S_DESK)" SecDesk
   CreateShortCut "$DESKTOP\Paker.lnk" "$INSTDIR\Paker.exe" "" "$INSTDIR\Paker.exe" 0
 SectionEnd
 
+; „Wyślij przez Paker” – telefon łączy się z Pakerem w sieci lokalnej. Reguła zapory wymaga zgody
+; administratora (okno UAC); przy aktualizacji z programu i instalacji cichej jej nie dodajemy –
+; wtedy można ją dodać z okna wysyłania („Telefon nie widzi komputera?”).
+Section "$(S_FW)" SecFw
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/UPDATE" $R1
+  ${IfNot} ${Errors}
+    Return
+  ${EndIf}
+  IfSilent fw_done
+  DetailPrint "$(M_FW)"
+  ExecShellWait "runas" "$SYSDIR\cmd.exe" '/c ""$SYSDIR\netsh.exe" advfirewall firewall delete rule name="${FWRULE}" >nul 2>&1 & "$SYSDIR\netsh.exe" advfirewall firewall add rule name="${FWRULE}" dir=in action=allow program="$INSTDIR\Paker.exe" enable=yes profile=any"' SW_HIDE
+  fw_done:
+SectionEnd
+
 Section "-Rejestracja" SecReg
   StrCpy $0 "0"
   StrCpy $1 "0"
@@ -185,6 +203,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} "$(D_ASSOC)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SecW11} "$(D_W11)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesk} "$(D_DESK)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecFw} "$(D_FW)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Function .onInit
@@ -216,6 +235,14 @@ Section "Uninstall"
   nsExec::Exec 'taskkill /im Paker.exe /f'
   Sleep 300
   ExecWait '"$INSTDIR\Paker.exe" /unregister'
+  ; reguła zapory (jeśli była dodana) – usunięcie wymaga zgody administratora
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall show rule name="${FWRULE}"'
+  Pop $0
+  ${If} $0 == "0"
+    IfSilent fw_skip
+    ExecShellWait "runas" "$SYSDIR\netsh.exe" 'advfirewall firewall delete rule name="${FWRULE}"' SW_HIDE
+    fw_skip:
+  ${EndIf}
   Delete "$SMPROGRAMS\Paker.lnk"
   Delete "$DESKTOP\Paker.lnk"
   ; Całość usuwamy tylko z folderu o nazwie „Paker”; w innym miejscu (starsza instalacja) – wyłącznie pliki programu.
