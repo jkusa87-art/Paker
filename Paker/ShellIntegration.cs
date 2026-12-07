@@ -484,7 +484,26 @@ internal static class ShellIntegration
         foreach (var root in new[] { @"*\shell", @"Directory\shell" })
             AddGroup(classes, root, "PakerPack", L.T("Paker – spakuj"), FileVerbs, exe, icon, flat);
         foreach (var f in Formats)
-            AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", L.T("Paker – rozpakuj"), ArchiveVerbs, exe, icon, flat);
+        {
+            var verbs = ArchiveVerbs;
+            if (flat)
+            {
+                // Bez powtórzeń: „Wypakuj pliki…” pomijamy, a „Otwórz w Pakerze” – gdy Windows i tak pokazuje je jako pozycję domyślną.
+                bool paker = IsPakerDefaultFor(f.Ext);
+                verbs = ArchiveVerbs.Where(v => v.Id != "xto" && !(paker && v.Id == "open")).ToArray();
+            }
+            AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", L.T("Paker – rozpakuj"), verbs, exe, icon, flat);
+        }
+    }
+
+    private static bool IsPakerDefaultFor(string ext)
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(FileExtsRoot + ext + @"\UserChoice");
+            return k?.GetValue("ProgId") is string id && id.StartsWith("Paker.", StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
     }
 
     private static void AddGroup(RegistryKey classes, string root, string groupId, string groupText, Verb[] verbs, string exe, string icon, bool flat)
