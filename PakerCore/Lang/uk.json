@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Отримати файл з комп’ютера",
   "🔄  Szukaj ponownie": "🔄  Шукати знову",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Очікування комп’ютера… Код дійсний ще {0}.",
-  "Folder docelowy nie istnieje.": "Папка призначення не існує.",
   "Gdzie zapisywać odebrane pliki?": "Куди зберігати отримані файли?",
   "Gotowe! Komputer odebrał plik.": "Готово! Комп’ютер отримав файл.",
   "Kod z urządzenia wysyłającego:": "Код із пристрою-відправника:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Під’єднання до {0}…",
   "💻  Wyślij na komputer": "💻  Надіслати на комп’ютер",
   "📤  Wyślij plik na komputer": "📤  Надіслати файл на комп’ютер",
-  "🗜️  Spakuj": "🗜️  Запакувати"
+  "🗜️  Spakuj": "🗜️  Запакувати",
+  "Jak przesyłać pliki między komputerem a telefonem": "Як передавати файли між комп’ютером і телефоном",
+  "Nie można utworzyć folderu docelowego:": "Не вдається створити папку призначення:"
 }

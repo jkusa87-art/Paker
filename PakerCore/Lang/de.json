@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Datei vom Computer holen",
   "🔄  Szukaj ponownie": "🔄  Erneut suchen",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Warte auf den Computer… Der Code ist noch {0} gültig.",
-  "Folder docelowy nie istnieje.": "Der Zielordner existiert nicht.",
   "Gdzie zapisywać odebrane pliki?": "Wo sollen empfangene Dateien gespeichert werden?",
   "Gotowe! Komputer odebrał plik.": "Fertig! Der Computer hat die Datei empfangen.",
   "Kod z urządzenia wysyłającego:": "Code vom sendenden Gerät:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Verbinde mit {0}…",
   "💻  Wyślij na komputer": "💻  An Computer senden",
   "📤  Wyślij plik na komputer": "📤  Datei an Computer senden",
-  "🗜️  Spakuj": "🗜️  Packen"
+  "🗜️  Spakuj": "🗜️  Packen",
+  "Jak przesyłać pliki między komputerem a telefonem": "Dateien zwischen Computer und Handy übertragen – so geht’s",
+  "Nie można utworzyć folderu docelowego:": "Der Zielordner kann nicht erstellt werden:"
 }

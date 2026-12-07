@@ -110,8 +110,8 @@ internal sealed class SendForm : Form
         y += 42;
         _bar = new ProgressBar { Location = new Point(16, y), Size = new Size(468, 14), Maximum = 1000, Visible = false };
         y += 24;
-        _addr = new Label { Location = new Point(16, y), Size = new Size(468, 36), ForeColor = Color.DimGray, TextAlign = ContentAlignment.TopCenter, UseMnemonic = false };
-        y += 38;
+        _addr = new Label { Location = new Point(16, y), Size = new Size(468, 50), ForeColor = Color.DimGray, TextAlign = ContentAlignment.TopCenter, UseMnemonic = false };
+        y += 52;
         _help = new LinkLabel { Text = L.T("Telefon nie widzi komputera?"), Location = new Point(16, y), Size = new Size(468, 20), TextAlign = ContentAlignment.MiddleCenter };
         _help.LinkClicked += (_, _) => ShowHelp();
 
