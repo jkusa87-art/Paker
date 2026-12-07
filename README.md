@@ -68,6 +68,11 @@ Prawy przycisk na pliku → **„Wyślij przez Paker”**, na telefonie **„Pob
 W drugą stronę: na telefonie **„Wyślij plik na komputer”**, na komputerze **„Odbierz plik z telefonu…”**.
 Kod zawsze pokazuje urządzenie, które wysyła. 👉 **[Instrukcja krok po kroku ze zrzutami](docs/wysylanie.md)**
 
+## 🍏 macOS, iPhone i iPad (wersje testowe)
+
+Paker działa też na Macu (Apple Silicon i Intel) i na iPhonie/iPadzie. Wersje nie są jeszcze podpisane przez Apple,
+więc instalacja ma kilka dodatkowych kroków. 👉 **[Jak zainstalować na Macu i iPhonie](docs/macos-ios.md)**
+
 ## Języki / Languages
 
 Paker (Windows i Android) działa w 14 językach: polski, English, Deutsch, Français, Español, Italiano, Português, Nederlands, Čeština, Slovenčina, Українська, Русский, Türkçe, 中文.
