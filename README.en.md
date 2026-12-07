@@ -59,6 +59,13 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 | Modern UI, 14 languages | ✅ | – | – | – |
 | Open source | ✅ (MIT) | ❌ | ❌ | ✅ (LGPL) |
 
+## 📲 Computer ⇄ phone file transfer
+
+Paker sends files between a Windows computer and an Android phone on the same Wi-Fi network – no cable, internet or account.
+Right-click a file → **“Send via Paker”**, on the phone **“Get file from computer”** and type the 3-digit code.
+The other way: **“Send file to computer”** on the phone, **“Receive file from phone…”** on the computer.
+The code is always shown by the sending device. 👉 **[Step-by-step guide with screenshots](docs/sending.en.md)**
+
 ## 🏢 For businesses, schools and offices / Dla firm, szkół i urzędów
 
 **Paker is free for everyone – at home, in a company, in a school or in a public office.** MIT license: no per-user fees, no registration, no license keys, no audits.

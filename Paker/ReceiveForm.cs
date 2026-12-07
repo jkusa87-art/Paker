@@ -1,6 +1,5 @@
 using System.Net;
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
 using Paker.Core;
 
 namespace Paker;
@@ -25,8 +24,6 @@ internal sealed class ReceiveForm : Form
     private CancellationTokenSource? _transfer;
     private bool _busy;
     private string? _lastFile;
-
-    private const string SettingsKey = @"Software\Paker\Settings";
 
     public static void Run(IWin32Window? owner, string? folder)
     {
@@ -115,16 +112,14 @@ internal sealed class ReceiveForm : Form
 
     // ───────── folder docelowy ─────────
 
+    /// <summary>
+    /// Folder kliknięty prawym przyciskiem („Odbierz tu przez Paker”), a w pozostałych przypadkach Pobrane\Paker
+    /// (tworzony dopiero przy zapisie pierwszego pliku).
+    /// </summary>
     private static string InitialFolder(string? folder)
     {
         if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder)) return Path.GetFullPath(folder);
-        try
-        {
-            using var k = Registry.CurrentUser.OpenSubKey(SettingsKey);
-            if (k?.GetValue("ReceiveFolder") is string s && Directory.Exists(s)) return s;
-        }
-        catch { }
-        return DownloadsFolder();
+        return Path.Combine(DownloadsFolder(), "Paker");
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
@@ -147,10 +142,9 @@ internal sealed class ReceiveForm : Form
 
     private void ChangeFolder()
     {
-        using var d = new FolderBrowserDialog { SelectedPath = _dest.Text, ShowNewFolderButton = true, UseDescriptionForTitle = true, Description = L.T("Gdzie zapisywać odebrane pliki?") };
+        using var d = new FolderBrowserDialog { SelectedPath = Directory.Exists(_dest.Text) ? _dest.Text : DownloadsFolder(), ShowNewFolderButton = true, UseDescriptionForTitle = true, Description = L.T("Gdzie zapisywać odebrane pliki?") };
         if (d.ShowDialog(this) != DialogResult.OK) return;
         _dest.Text = d.SelectedPath;
-        try { using var k = Registry.CurrentUser.CreateSubKey(SettingsKey); k.SetValue("ReceiveFolder", d.SelectedPath); } catch { }
     }
 
     // ───────── wyszukiwanie ─────────
@@ -219,7 +213,8 @@ internal sealed class ReceiveForm : Form
         var code = _code.Text.Trim();
         if (!LanProtocol.IsValidCode(code)) { SetStatus(L.T("Kod składa się z 3 cyfr."), true); _code.Focus(); return; }
         var dir = _dest.Text;
-        if (!Directory.Exists(dir)) { SetStatus(L.T("Folder docelowy nie istnieje."), true); return; }
+        try { Directory.CreateDirectory(dir); }
+        catch (Exception ex) { SetStatus(L.T("Nie można utworzyć folderu docelowego:") + " " + ex.Message, true); return; }
 
         _busy = true;
         _transfer = CancellationTokenSource.CreateLinkedTokenSource(_life.Token);

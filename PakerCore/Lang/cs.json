@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Stáhnout soubor z počítače",
   "🔄  Szukaj ponownie": "🔄  Hledat znovu",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Čekám na počítač… Kód platí ještě {0}.",
-  "Folder docelowy nie istnieje.": "Cílová složka neexistuje.",
   "Gdzie zapisywać odebrane pliki?": "Kam ukládat přijaté soubory?",
   "Gotowe! Komputer odebrał plik.": "Hotovo! Počítač soubor přijal.",
   "Kod z urządzenia wysyłającego:": "Kód z odesílajícího zařízení:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Připojování k {0}…",
   "💻  Wyślij na komputer": "💻  Odeslat do počítače",
   "📤  Wyślij plik na komputer": "📤  Odeslat soubor do počítače",
-  "🗜️  Spakuj": "🗜️  Zabalit"
+  "🗜️  Spakuj": "🗜️  Zabalit",
+  "Jak przesyłać pliki między komputerem a telefonem": "Jak přenášet soubory mezi počítačem a telefonem",
+  "Nie można utworzyć folderu docelowego:": "Cílovou složku nelze vytvořit:"
 }

@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  从电脑接收文件",
   "🔄  Szukaj ponownie": "🔄  重新搜索",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "正在等待电脑… 代码还剩 {0} 有效。",
-  "Folder docelowy nie istnieje.": "目标文件夹不存在。",
   "Gdzie zapisywać odebrane pliki?": "将收到的文件保存到哪里？",
   "Gotowe! Komputer odebrał plik.": "完成！电脑已收到文件。",
   "Kod z urządzenia wysyłającego:": "发送设备上的代码：",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "正在连接 {0}…",
   "💻  Wyślij na komputer": "💻  发送到电脑",
   "📤  Wyślij plik na komputer": "📤  发送文件到电脑",
-  "🗜️  Spakuj": "🗜️  打包"
+  "🗜️  Spakuj": "🗜️  打包",
+  "Jak przesyłać pliki między komputerem a telefonem": "如何在电脑和手机之间传输文件",
+  "Nie można utworzyć folderu docelowego:": "无法创建目标文件夹："
 }

@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Recibir del ordenador",
   "🔄  Szukaj ponownie": "🔄  Buscar de nuevo",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Esperando al ordenador… El código es válido durante {0} más.",
-  "Folder docelowy nie istnieje.": "La carpeta de destino no existe.",
   "Gdzie zapisywać odebrane pliki?": "¿Dónde guardar los archivos recibidos?",
   "Gotowe! Komputer odebrał plik.": "¡Listo! El ordenador ha recibido el archivo.",
   "Kod z urządzenia wysyłającego:": "Código del dispositivo que envía:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Conectando con {0}…",
   "💻  Wyślij na komputer": "💻  Enviar al ordenador",
   "📤  Wyślij plik na komputer": "📤  Enviar archivo al ordenador",
-  "🗜️  Spakuj": "🗜️  Comprimir"
+  "🗜️  Spakuj": "🗜️  Comprimir",
+  "Jak przesyłać pliki między komputerem a telefonem": "Cómo transferir archivos entre el ordenador y el teléfono",
+  "Nie można utworzyć folderu docelowego:": "No se puede crear la carpeta de destino:"
 }

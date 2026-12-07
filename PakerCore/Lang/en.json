@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Get file from computer",
   "🔄  Szukaj ponownie": "🔄  Search again",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Waiting for the computer… The code is valid for another {0}.",
-  "Folder docelowy nie istnieje.": "The destination folder does not exist.",
   "Gdzie zapisywać odebrane pliki?": "Where to save received files?",
   "Gotowe! Komputer odebrał plik.": "Done! The computer has received the file.",
   "Kod z urządzenia wysyłającego:": "Code from the sending device:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Connecting to {0}…",
   "💻  Wyślij na komputer": "💻  Send to computer",
   "📤  Wyślij plik na komputer": "📤  Send file to computer",
-  "🗜️  Spakuj": "🗜️  Pack"
+  "🗜️  Spakuj": "🗜️  Pack",
+  "Jak przesyłać pliki między komputerem a telefonem": "How to transfer files between computer and phone",
+  "Nie można utworzyć folderu docelowego:": "Cannot create the destination folder:"
 }
