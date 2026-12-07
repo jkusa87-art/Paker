@@ -1,4 +1,4 @@
-# Paker – free WinRAR / WinZip alternative for Windows, Linux & Android
+# Paker – archiwizator ZIP, RAR, 7z | free WinRAR / WinZip alternative for Windows, Linux & Android
 
 <p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
 
