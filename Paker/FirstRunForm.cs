@@ -29,31 +29,31 @@ internal sealed class FirstRunForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(520, AppEnv.IsPackaged ? 290 : 380);
+        // Układ w tabelach z automatyczną wysokością – nic się nie ucina ani nie nakłada przy skalowaniu 125–200%.
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        Padding = new Padding(20, 16, 20, 16);
 
         int logoPx = 64;
-        var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx), Location = new Point(20, 18) };
+        var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx), Margin = new Padding(0, 0, 16, 0) };
         var hello = new Label
         {
             Text = L.T("Dzień dobry! Ustawmy Pakera w kilka sekund."),
-            AutoSize = true, MaximumSize = new Size(390, 0), Margin = new Padding(0, 0, 0, 4), Font = new Font("Segoe UI Semibold", 12f)
+            AutoSize = true, MaximumSize = new Size(380, 0), Margin = new Padding(0, 0, 0, 4), Font = new Font("Segoe UI Semibold", 12f)
         };
         var sub = new Label
         {
             Text = L.T("Wszystko zmienisz później w menu Narzędzia i Wygląd."),
-            AutoSize = true, MaximumSize = new Size(390, 0), Margin = new Padding(0), ForeColor = Color.Gray
+            AutoSize = true, MaximumSize = new Size(380, 0), Margin = new Padding(0), ForeColor = Color.Gray
         };
-
-        var head = new FlowLayoutPanel
-        {
-            FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true,
-            Location = new Point(96, 14), Size = new Size(400, 90)
-        };
-        head.Controls.Add(hello); head.Controls.Add(sub);
+        var texts = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0) };
+        texts.Controls.Add(hello); texts.Controls.Add(sub);
+        var head = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, Margin = new Padding(0, 0, 0, 14) };
+        head.Controls.Add(logo); head.Controls.Add(texts);
 
         // ── język ──
-        var langLbl = new Label { Text = L.T("Język:"), Location = new Point(20, 124), AutoSize = true };
-        _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(150, 120), Width = 350 };
+        var langLbl = new Label { Text = L.T("Język:"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 12, 6) };
+        _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330, Margin = new Padding(0, 4, 0, 4) };
         var codes = new List<string> { "auto" };
         _lang.Items.Add(L.T("Automatycznie (język systemu)"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); _lang.Items.Add(name); }
@@ -61,11 +61,11 @@ internal sealed class FirstRunForm : Form
         _lang.SelectedIndex = Math.Max(0, Array.IndexOf(_codes, currentLang));
 
         // ── wygląd ──
-        var themeLbl = new Label { Text = L.T("Wygląd:"), Location = new Point(20, 168), AutoSize = true };
+        var themeLbl = new Label { Text = L.T("Wygląd:"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 12, 6) };
         _light = new RadioButton { Text = L.T("Jasny"), AutoSize = true, Margin = new Padding(0, 0, 18, 0) };
         _dark = new RadioButton { Text = L.T("Ciemny"), AutoSize = true, Margin = new Padding(0, 0, 18, 0) };
         _system = new RadioButton { Text = L.T("Jak system"), AutoSize = true, Margin = new Padding(0, 0, 4, 0) };
-        var themeRow = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, Location = new Point(150, 164) };
+        var themeRow = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, Margin = new Padding(0, 4, 0, 4) };
         themeRow.Controls.AddRange(new Control[] { _light, _dark, _system });
         switch (Theme.Current)
         {
@@ -74,18 +74,29 @@ internal sealed class FirstRunForm : Form
             default: _system.Checked = true; break;
         }
 
+        var grid = new TableLayoutPanel { ColumnCount = 2, RowCount = 2, AutoSize = true, Margin = new Padding(0, 0, 0, 10) };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        grid.Controls.Add(langLbl, 0, 0); grid.Controls.Add(_lang, 1, 0);
+        grid.Controls.Add(themeLbl, 0, 1); grid.Controls.Add(themeRow, 1, 1);
+
         // ── domyślny program ──
         _default = new CheckBox
         {
             Text = L.T("Ustaw Paker jako domyślny program dla archiwów (.zip, .rar, .7z)"),
-            Location = new Point(20, 212), Size = new Size(480, 56), AutoSize = false, Checked = true,
+            AutoSize = true, MaximumSize = new Size(440, 0), Checked = true, Margin = new Padding(0, 4, 0, 10),
             Visible = !AppEnv.IsPackaged
         };
 
-        var ok = new Button { Text = L.T("Gotowe"), DialogResult = DialogResult.OK, Size = new Size(120, 34), Location = new Point(ClientSize.Width - 258, ClientSize.Height - 48) };
-        var skip = new Button { Text = L.T("Pomiń"), DialogResult = DialogResult.Cancel, Size = new Size(120, 34), Location = new Point(ClientSize.Width - 130, ClientSize.Height - 48) };
+        var ok = new Button { Text = L.T("Gotowe"), DialogResult = DialogResult.OK, AutoSize = true, MinimumSize = new Size(120, 34), Margin = new Padding(8, 0, 0, 0) };
+        var skip = new Button { Text = L.T("Pomiń"), DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(120, 34), Margin = new Padding(8, 0, 0, 0) };
+        var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 0) };
+        buttons.Controls.Add(skip); buttons.Controls.Add(ok);
 
-        Controls.AddRange(new Control[] { logo, head, langLbl, _lang, themeLbl, themeRow, _default, ok, skip });
+        var root = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, Dock = DockStyle.Fill };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        root.Controls.Add(head); root.Controls.Add(grid); root.Controls.Add(_default); root.Controls.Add(buttons);
+        Controls.Add(root);
         AcceptButton = ok; CancelButton = skip;
         Theme.Hook(this);
     }
