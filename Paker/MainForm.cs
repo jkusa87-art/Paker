@@ -165,8 +165,13 @@ internal sealed class MainForm : Form
         _format = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleRight };
         statusStrip.Items.AddRange(new ToolStripItem[] { _status, _format });
 
+        _noteBar = new NoteBar();
+        _noteBar.EditClicked += () => EditComment();
+        _noteBar.HideClicked += () => { _noteHidden = true; UpdateNote(); };
+
         Controls.Add(_list);
         Controls.Add(_welcome);
+        Controls.Add(_noteBar);
         Controls.Add(addrPanel);
         Controls.Add(tools);
         Controls.Add(menu);
@@ -402,6 +407,7 @@ internal sealed class MainForm : Form
     {
         _archive = null;
         _comment = null;
+        UpdateNote();
         _password = null;
         _children.Clear();
         _list.Items.Clear();
@@ -791,11 +797,22 @@ internal sealed class MainForm : Form
     }
 
     private string? _comment;
+    private bool _noteHidden;
+    private readonly NoteBar _noteBar;
+
+    private void UpdateNote()
+    {
+        bool show = _archive != null && !_noteHidden && !string.IsNullOrWhiteSpace(_comment);
+        if (show) _noteBar.Note = _comment!.Trim();
+        _noteBar.Visible = show;
+    }
 
     /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na pasku stanu.</summary>
     private void LoadComment()
     {
         _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
+        _noteHidden = false;
+        UpdateNote();
     }
 
     private string CommentSuffix()
