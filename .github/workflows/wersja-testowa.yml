@@ -56,3 +56,28 @@ jobs:
           name: Paker-test-${{ env.VERSION }}
           path: installer/Paker-Setup-${{ env.VERSION }}.exe
           retention-days: 14
+
+      # Wersja ze Sklepu do wypróbowania lokalnie: rozpakowany układ pakietu + skrypt rejestrujący
+      # (wymaga włączonego „Trybu dewelopera”; zastępuje zainstalowaną wersję ze Sklepu).
+      - name: Układ pakietu Sklepu (test lokalny)
+        run: |
+          $layout = "msix-test"
+          New-Item -ItemType Directory -Force $layout | Out-Null
+          Copy-Item -Recurse publish\* $layout\
+          Get-ChildItem $layout -Filter *.pdb -Recurse | Remove-Item
+          Copy-Item PakerShell\PakerShell.dll $layout\
+          Copy-Item -Recurse msix\Assets $layout\Assets
+          (Get-Content msix\AppxManifest.xml -Raw).Replace("__VERSION__", "${{ env.VERSION }}.0") | Set-Content -Encoding UTF8 $layout\AppxManifest.xml
+          @'
+          # Instaluje wersję testową ze Sklepu z tego folderu. Wymaga: Ustawienia -> System -> Dla programistów -> Tryb dewelopera = Włączony.
+          $ErrorActionPreference = 'Stop'
+          Get-AppxPackage *Paker* | Remove-AppxPackage
+          Add-AppxPackage -Register "$PSScriptRoot\AppxManifest.xml"
+          Write-Host 'Gotowe. Zrestartuj Eksploratora Windows.'
+          '@ | Set-Content -Encoding UTF8 $layout\Zainstaluj-test-Sklepu.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paker-Sklep-test-${{ env.VERSION }}
+          path: msix-test
+          retention-days: 14

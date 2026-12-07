@@ -30,7 +30,7 @@ internal sealed class MainForm : Form
         Icon = Ui.AppIcon;
         AutoScaleMode = AutoScaleMode.None; // rozmiary liczone ręcznie wg DPI (LogicalToDeviceUnits)
         Font = new Font("Segoe UI", 9f);
-        Size = LogicalToDeviceUnits(new Size(980, 640));
+        Size = LogicalToDeviceUnits(new Size(820, 480)); // zwarte okno, żeby dało się łatwo przeciągać pliki na pulpit
         MinimumSize = LogicalToDeviceUnits(new Size(640, 400));
         StartPosition = FormStartPosition.CenterScreen;
         AllowDrop = true;
@@ -498,6 +498,10 @@ internal sealed class MainForm : Form
     /// </summary>
     private void OpenFileFromArchive(ArchiveItem item, bool preferPreview = true)
     {
+        // Pliki, które po otwarciu coś uruchamiają, wymagają potwierdzenia – to częsty sposób rozsyłania złośliwego oprogramowania.
+        if (IsRunnable(item.Name) &&
+            !Ui.Confirm(this, L.F("„{0}” to plik wykonywalny lub skrypt. Jego uruchomienie może zaszkodzić komputerowi.\n\nUruchamiaj tylko pliki z zaufanego źródła. Uruchomić ten plik?", item.Name)))
+            return;
         var files = ExtractTemp(new[] { item.Path });
         if (files == null || files.Count == 0) return;
         var f = files[0];
@@ -514,6 +518,14 @@ internal sealed class MainForm : Form
         try { Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
         catch (Exception ex) { Ui.Error(this, L.F("Nie można otworzyć pliku:\n{0}", ex.Message)); }
     }
+
+    private static readonly HashSet<string> RunnableExts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".exe", ".com", ".scr", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta",
+        ".lnk", ".msi", ".msp", ".reg", ".cpl", ".jar", ".dll", ".pif", ".appx", ".msix", ".appinstaller", ".url",
+    };
+
+    private static bool IsRunnable(string name) => RunnableExts.Contains(Path.GetExtension(name));
 
     private void OpenSelectedExternally()
     {

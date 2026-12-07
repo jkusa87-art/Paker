@@ -37,6 +37,17 @@ static LONG g_refs = 0;
 // ───────────── teksty (z PakerCore/Lang/*.json) ─────────────
 enum Cmd { C_OPEN, C_XTO, C_XHERE, C_XFOLDER, C_TEST, C_ADD, C_ZIP, C_7Z, C_COUNT };
 struct LangRow { const wchar_t* code; const wchar_t* t[C_COUNT]; };
+// Płaskie pozycje menu Windows 11/10 (wersja ze Sklepu): osobny identyfikator COM dla każdej pozycji,
+// {4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01} … 07; kolejność = kolejność w AppxManifest.xml
+static const int kTopCmd[] = { C_ADD, C_ZIP, C_7Z, C_OPEN, C_XHERE, C_XFOLDER, C_TEST };
+static const int kTopCount = 7;
+static CLSID TopClsid(int i) { return { 0x4c7e5b20, 0x6f2d, 0x4e3b, { 0x9a, 0x8c, 0x1d, 0x2e, 0x3f, 0x4a, 0x5b, (unsigned char)(1 + i) } }; }
+static int TopIndexOf(REFCLSID clsid)
+{
+    for (int i = 0; i < kTopCount; i++) if (clsid == TopClsid(i)) return i;
+    return -1;
+}
+
 static const LangRow kLangs[] = {
     { L"pl", { L"Otwórz w Pakerze", L"Wypakuj pliki…", L"Wypakuj tutaj", L"Wypakuj do osobnego folderu", L"Testuj archiwum", L"Dodaj do archiwum…", L"Spakuj do ZIP", L"Spakuj do 7z" } },
     { L"en", { L"Open in Paker", L"Extract files…", L"Extract here", L"Extract to a separate folder", L"Test archive", L"Add to archive…", L"Pack to ZIP", L"Pack to 7z" } },
@@ -194,7 +205,7 @@ public:
         for (auto& p : paths) { bool a = IsArchive(p); anyArchive |= a; allArchives &= a; }
         if (archiveCmd && !anyArchive) *state = ECS_HIDDEN;
         if (m_cmd == C_OPEN && paths.size() != 1) *state = ECS_HIDDEN;
-        if (!archiveCmd && allArchives && paths.size() == 1) *state = ECS_ENABLED; // pakowanie archiwum też dozwolone
+        if (!archiveCmd && allArchives) *state = ECS_HIDDEN; // spakowanego pliku nie pakujemy drugi raz
         return S_OK;
     }
     IFACEMETHODIMP Invoke(IShellItemArray* items, IBindCtx*) override
@@ -387,9 +398,9 @@ public:
 class Factory : public IClassFactory
 {
     LONG m_ref = 1;
-    bool m_drag;
+    int m_mode; // -2 = menu przeciągania, -1 = podmenu „Paker” (stare), >= 0 = pozycja kTopCmd[m_mode]
 public:
-    explicit Factory(bool drag) : m_drag(drag) {}
+    explicit Factory(int mode) : m_mode(mode) {}
     IFACEMETHODIMP QueryInterface(REFIID riid, void** ppv) override
     {
         if (!ppv) return E_POINTER;
@@ -403,8 +414,9 @@ public:
         *ppv = nullptr;
         if (outer) return CLASS_E_NOAGGREGATION;
         IUnknown* c = nullptr;
-        if (m_drag) c = static_cast<IShellExtInit*>(new (std::nothrow) DragMenu());
-        else c = static_cast<IExplorerCommand*>(new (std::nothrow) RootCommand());
+        if (m_mode == -2) c = static_cast<IShellExtInit*>(new (std::nothrow) DragMenu());
+        else if (m_mode == -1) c = static_cast<IExplorerCommand*>(new (std::nothrow) RootCommand());
+        else c = static_cast<IExplorerCommand*>(new (std::nothrow) SubCommand(kTopCmd[m_mode]));
         if (!c) return E_OUTOFMEMORY;
         HRESULT hr = c->QueryInterface(riid, ppv);
         c->Release();
@@ -423,8 +435,9 @@ extern "C" HRESULT __stdcall DllGetClassObject(REFCLSID clsid, REFIID riid, void
 {
     if (!ppv) return E_POINTER;
     *ppv = nullptr;
-    if (clsid != CLSID_PakerCommand && clsid != CLSID_PakerDragMenu) return CLASS_E_CLASSNOTAVAILABLE;
-    auto* f = new (std::nothrow) Factory(clsid == CLSID_PakerDragMenu);
+    int mode = clsid == CLSID_PakerDragMenu ? -2 : (clsid == CLSID_PakerCommand ? -1 : TopIndexOf(clsid));
+    if (mode == -1 && clsid != CLSID_PakerCommand) return CLASS_E_CLASSNOTAVAILABLE;
+    auto* f = new (std::nothrow) Factory(mode);
     if (!f) return E_OUTOFMEMORY;
     HRESULT hr = f->QueryInterface(riid, ppv);
     f->Release();

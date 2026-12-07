@@ -95,10 +95,22 @@
         <desktop4:Extension Category="windows.fileExplorerContextMenus">
           <desktop4:FileExplorerContextMenus>
             <desktop5:ItemType Type="*">
-              <desktop5:Verb Id="Paker" Clsid="4C7E5B1A-6F2D-4E3B-9A8C-1D2E3F4A5B6C" />
+              <desktop5:Verb Id="PakerAdd" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01" />
+              <desktop5:Verb Id="PakerZip" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B02" />
+              <desktop5:Verb Id="PakerSevenZ" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B03" />
+              <desktop5:Verb Id="PakerOpen" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B04" />
+              <desktop5:Verb Id="PakerXHere" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B05" />
+              <desktop5:Verb Id="PakerXFolder" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B06" />
+              <desktop5:Verb Id="PakerTest" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B07" />
             </desktop5:ItemType>
             <desktop5:ItemType Type="Directory">
-              <desktop5:Verb Id="Paker" Clsid="4C7E5B1A-6F2D-4E3B-9A8C-1D2E3F4A5B6C" />
+              <desktop5:Verb Id="PakerAdd" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01" />
+              <desktop5:Verb Id="PakerZip" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B02" />
+              <desktop5:Verb Id="PakerSevenZ" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B03" />
+              <desktop5:Verb Id="PakerOpen" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B04" />
+              <desktop5:Verb Id="PakerXHere" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B05" />
+              <desktop5:Verb Id="PakerXFolder" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B06" />
+              <desktop5:Verb Id="PakerTest" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B07" />
             </desktop5:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>
@@ -107,6 +119,13 @@
           <com:ComServer>
             <com:SurrogateServer DisplayName="Paker context menu">
               <com:Class Id="4C7E5B1A-6F2D-4E3B-9A8C-1D2E3F4A5B6C" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B02" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B03" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B04" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B05" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B06" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B07" Path="PakerShell.dll" ThreadingModel="STA" />
             </com:SurrogateServer>
           </com:ComServer>
         </com:Extension>

@@ -481,13 +481,34 @@ internal static class ShellIntegration
     {
         AddDragHandler(classes, exe);
         var icon = $"\"{exe}\",0";
-        foreach (var root in new[] { @"*\shell", @"Directory\shell" })
-            AddGroup(classes, root, "PakerPack", L.T("Paker – spakuj"), FileVerbs, exe, icon, flat);
+        // Spakowanego pliku nikt nie pakuje drugi raz – pozycje pakowania ukrywamy dla rozpoznawanych archiwów.
+        var notArchive = string.Join(" AND ", Formats.Select(f => f.Ext).Distinct().Select(e => $"NOT System.FileExtension:=\"{e}\""));
+        AddGroup(classes, @"*\shell", "PakerPack", L.T("Paker – spakuj"), FileVerbs, exe, icon, flat, notArchive);
+        AddGroup(classes, @"Directory\shell", "PakerPack", L.T("Paker – spakuj"), FileVerbs, exe, icon, flat);
         foreach (var f in Formats)
-            AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", L.T("Paker – rozpakuj"), ArchiveVerbs, exe, icon, flat);
+        {
+            var verbs = ArchiveVerbs;
+            if (flat)
+            {
+                // Bez powtórzeń: „Wypakuj pliki…” pomijamy, a „Otwórz w Pakerze” – gdy Windows i tak pokazuje je jako pozycję domyślną.
+                bool paker = IsPakerDefaultFor(f.Ext);
+                verbs = ArchiveVerbs.Where(v => v.Id != "xto" && !(paker && v.Id == "open")).ToArray();
+            }
+            AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", L.T("Paker – rozpakuj"), verbs, exe, icon, flat);
+        }
     }
 
-    private static void AddGroup(RegistryKey classes, string root, string groupId, string groupText, Verb[] verbs, string exe, string icon, bool flat)
+    private static bool IsPakerDefaultFor(string ext)
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(FileExtsRoot + ext + @"\UserChoice");
+            return k?.GetValue("ProgId") is string id && id.StartsWith("Paker.", StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    private static void AddGroup(RegistryKey classes, string root, string groupId, string groupText, Verb[] verbs, string exe, string icon, bool flat, string? appliesTo = null)
     {
         if (flat)
         {
@@ -499,6 +520,7 @@ internal static class ShellIntegration
                 k.SetValue("MUIVerb", v.Text);
                 k.SetValue("Icon", icon);
                 k.SetValue("MultiSelectModel", "Player");
+                if (appliesTo != null) k.SetValue("AppliesTo", appliesTo);
                 if (i == 0) k.SetValue("SeparatorBefore", "");
                 if (i == verbs.Length - 1) k.SetValue("SeparatorAfter", "");
                 using var c = k.CreateSubKey("command");
@@ -511,6 +533,7 @@ internal static class ShellIntegration
             m.SetValue("MUIVerb", groupText);
             m.SetValue("Icon", icon);
             m.SetValue("SubCommands", "");
+            if (appliesTo != null) m.SetValue("AppliesTo", appliesTo);
             for (int i = 0; i < verbs.Length; i++)
             {
                 var v = verbs[i];
