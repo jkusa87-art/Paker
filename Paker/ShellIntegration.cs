@@ -421,6 +421,7 @@ internal static class ShellIntegration
         new("add", L.T("Dodaj do archiwum…"), "/add"),
         new("zip", L.T("Spakuj do ZIP"), "/zip"),
         new("7z", L.T("Spakuj do 7z"), "/7z"),
+        new("send", L.T("Wyślij przez Paker"), "/send"),
     };
 
     private static readonly Verb[] ArchiveVerbs =
@@ -430,6 +431,7 @@ internal static class ShellIntegration
         new("xhere", L.T("Wypakuj tutaj"), "/extract-here"),
         new("xfolder", L.T("Wypakuj do osobnego folderu"), "/extract-folder"),
         new("test", L.T("Testuj archiwum"), "/test"),
+        new("send", L.T("Wyślij przez Paker"), "/send"),
     };
 
     private static IEnumerable<string> MenuRoots() =>
