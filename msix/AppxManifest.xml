@@ -5,11 +5,12 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
   xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
   xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 desktop desktop4 desktop5 com rescap">
+  IgnorableNamespaces="uap uap3 desktop desktop2 desktop4 desktop5 com rescap">
 
   <Identity Name="JacekKusa.Paker"
             Publisher="CN=40E89852-A1EC-4C78-9613-D5CF88CF9602"
@@ -102,6 +103,7 @@
               <desktop5:Verb Id="PakerXHere" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B05" />
               <desktop5:Verb Id="PakerXFolder" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B06" />
               <desktop5:Verb Id="PakerTest" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B07" />
+              <desktop5:Verb Id="PakerSend" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B08" />
             </desktop5:ItemType>
             <desktop5:ItemType Type="Directory">
               <desktop5:Verb Id="PakerAdd" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B01" />
@@ -111,6 +113,7 @@
               <desktop5:Verb Id="PakerXHere" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B05" />
               <desktop5:Verb Id="PakerXFolder" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B06" />
               <desktop5:Verb Id="PakerTest" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B07" />
+              <desktop5:Verb Id="PakerSend" Clsid="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B08" />
             </desktop5:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>
@@ -126,12 +129,23 @@
               <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B05" Path="PakerShell.dll" ThreadingModel="STA" />
               <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B06" Path="PakerShell.dll" ThreadingModel="STA" />
               <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B07" Path="PakerShell.dll" ThreadingModel="STA" />
+              <com:Class Id="4C7E5B20-6F2D-4E3B-9A8C-1D2E3F4A5B08" Path="PakerShell.dll" ThreadingModel="STA" />
             </com:SurrogateServer>
           </com:ComServer>
         </com:Extension>
       </Extensions>
     </Application>
   </Applications>
+
+  <!-- „Wyślij przez Paker”: telefon w sieci lokalnej łączy się z Pakerem (TCP) i wyszukuje go (UDP) -->
+  <Extensions>
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="Paker.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />

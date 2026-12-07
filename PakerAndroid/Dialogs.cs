@@ -78,6 +78,65 @@ internal static class Dialogs
         return tcs.Task;
     }
 
+    /// <summary>Kod z okna „Wyślij przez Paker” na komputerze (3 cyfry). null = anulowano.</summary>
+    public static Task<string?> Code(Activity a, string pcName, string? error)
+    {
+        var tcs = new TaskCompletionSource<string?>();
+        var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
+        int p = Dp(a, 20);
+        box.SetPadding(p, Dp(a, 8), p, 0);
+        var edit = new EditText(a) { Hint = "000", Gravity = GravityFlags.Center, TextSize = 34 };
+        edit.InputType = InputTypes.ClassNumber;
+        edit.SetFilters(new IInputFilter[] { new InputFilterLengthFilter(3) });
+        edit.SetTypeface(Typeface.Monospace, TypefaceStyle.Bold);
+        edit.LetterSpacing = 0.4f;
+        box.AddView(edit);
+        var msg = L.F("Wpisz 3-cyfrowy kod widoczny na komputerze „{0}”.", pcName);
+        var dlg = new AlertDialog.Builder(a)
+            .SetTitle(error ?? L.T("Kod z komputera"))!
+            .SetMessage(msg)!
+            .SetView(box)!
+            .SetPositiveButton(L.T("Pobierz"), (_, _) => tcs.TrySetResult(edit.Text ?? ""))!
+            .SetNegativeButton(L.T("Anuluj"), (_, _) => tcs.TrySetResult(null))!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
+            .Create()!;
+        dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        dlg.Show();
+        // po wpisaniu trzeciej cyfry od razu pobieramy
+        edit.AfterTextChanged += (_, _) =>
+        {
+            if (edit.Text?.Length == 3 && edit.Text.All(char.IsAsciiDigit) && tcs.TrySetResult(edit.Text)) dlg.Dismiss();
+        };
+        edit.RequestFocus();
+        return tcs.Task;
+    }
+
+    /// <summary>Pole tekstowe w oknie. null = anulowano.</summary>
+    public static Task<string?> Text(Activity a, string title, string message, string initial, string hint)
+    {
+        var tcs = new TaskCompletionSource<string?>();
+        var box = new LinearLayout(a) { Orientation = Orientation.Vertical };
+        int p = Dp(a, 20);
+        box.SetPadding(p, Dp(a, 8), p, 0);
+        var edit = new EditText(a) { Text = initial, Hint = hint };
+        edit.InputType = InputTypes.ClassText | InputTypes.TextVariationUri;
+        edit.SetSingleLine(true);
+        box.AddView(edit);
+        var dlg = new AlertDialog.Builder(a)
+            .SetTitle(title)!
+            .SetMessage(message)!
+            .SetView(box)!
+            .SetPositiveButton("OK", (_, _) => tcs.TrySetResult(edit.Text ?? ""))!
+            .SetNegativeButton(L.T("Anuluj"), (_, _) => tcs.TrySetResult(null))!
+            .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
+            .Create()!;
+        dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        dlg.Show();
+        edit.RequestFocus();
+        edit.SetSelection(edit.Text?.Length ?? 0);
+        return tcs.Task;
+    }
+
     public sealed record PackOptions(string Name, OutputFormat Format, int Level, string? Password);
 
     /// <summary>Okno „Spakuj”: nazwa, format, poziom, hasło.</summary>
