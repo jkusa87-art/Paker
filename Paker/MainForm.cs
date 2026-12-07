@@ -164,10 +164,10 @@ internal sealed class MainForm : Form
         statusStrip.Items.AddRange(new ToolStripItem[] { _status, _format });
 
         _noteStrip = new NoteStrip();
-        _noteStrip.ExpandClicked += () => { _noteExpanded = true; UpdateNote(); };
+        _noteStrip.ExpandClicked += () => ExpandNote();
         _notePane = new NotePane { Width = LogicalToDeviceUnits(320) };
         _notePane.CollapseClicked += () => { _noteExpanded = false; UpdateNote(); };
-        _notePane.EditClicked += () => EditComment();
+        _notePane.SaveClicked += text => SaveComment(text);
 
         Controls.Add(_list);
         Controls.Add(_welcome);
@@ -180,6 +180,9 @@ internal sealed class MainForm : Form
         _noteStrip.BringToFront();
         tools.SizeChanged += (_, _) => UpdateNote();
         Resize += (_, _) => UpdateNote();
+        SizeChanged += (_, _) => UpdateNote();
+        ClientSizeChanged += (_, _) => UpdateNote();
+        Layout += (_, _) => LayoutNote();   // po każdym układzie okna (też po przywróceniu z maksymalizacji) przelicz szerokość
         Shown += (_, _) => UpdateNote();
         MainMenuStrip = menu;
 
@@ -412,6 +415,8 @@ internal sealed class MainForm : Form
     {
         _archive = null;
         _comment = null;
+        _noteExpanded = false;
+        _notePane.SetSaved("");
         UpdateNote();
         _password = null;
         _children.Clear();
@@ -811,39 +816,51 @@ internal sealed class MainForm : Form
         int left = _tools.Padding.Left + LogicalToDeviceUnits(16);
         foreach (ToolStripItem i in _tools.Items) left += i.Width + i.Margin.Horizontal;
         int top = _tools.Top + LogicalToDeviceUnits(6);
-        int desired = ClientSize.Width - left;
-        int maxW = (int)(ClientSize.Width * 0.6);
-        int minW = Math.Min(LogicalToDeviceUnits(240), (int)(ClientSize.Width * 0.7));
-        _notePane.Width = Math.Max(minW, Math.Min(desired, maxW));
+        int w = Math.Max(LogicalToDeviceUnits(160), ClientSize.Width - left); // dokładnie tyle co zwinięta karteczka
+        if (_notePane.Width != w) _notePane.Width = w;
         _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, _tools.Height - LogicalToDeviceUnits(12)));
     }
 
     private void UpdateNote()
     {
         LayoutNote();
-        bool has = _archive != null && !string.IsNullOrWhiteSpace(_comment);
-        if (has) { _noteStrip.Note = _comment!.Trim(); _notePane.Note = _comment!.Trim(); }
-        _notePane.Visible = has && _noteExpanded;
-        _noteStrip.Visible = has && !_noteExpanded && _noteStrip.Width >= LogicalToDeviceUnits(120);
+        // karteczka jest zawsze widoczna przy otwartym ZIP-ie (także bez opisu – wtedy zachęca: „Dodaj opis…”)
+        bool can = _archive != null && ArchiveService.SupportsComment(_archive.FilePath);
+        _noteStrip.Note = string.IsNullOrWhiteSpace(_comment) ? "" : _comment!.Trim();
+        _notePane.Visible = can && _noteExpanded;
+        _noteStrip.Visible = can && !_noteExpanded && _noteStrip.Width >= LogicalToDeviceUnits(120);
     }
 
-    /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na pasku stanu.</summary>
-    private void LoadComment()
+    private void ExpandNote()
     {
-        _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
+        _noteExpanded = true;
         UpdateNote();
     }
 
+    /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na karteczce.</summary>
+    private void LoadComment()
+    {
+        _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
+        _notePane.SetSaved(_comment ?? "");
+        UpdateNote();
+    }
+
+    /// <summary>Ctrl+D i menu: otwiera karteczkę do edycji.</summary>
     private void EditComment()
     {
         if (_archive == null) return;
         if (!ArchiveService.SupportsComment(_archive.FilePath))
         { Ui.Info(this, L.T("Opis archiwum można dodać tylko do plików ZIP.")); return; }
-        using var f = new CommentForm(Path.GetFileName(_archive.FilePath), _comment);
-        if (f.ShowDialog(this) != DialogResult.OK) return;
+        ExpandNote();
+        _notePane.BeginEdit();
+    }
+
+    private void SaveComment(string text)
+    {
+        if (_archive == null) return;
         try
         {
-            ArchiveService.SetComment(_archive.FilePath, f.CommentText);
+            ArchiveService.SetComment(_archive.FilePath, text);
             LoadComment();
         }
         catch (Exception ex) { Ui.Error(this, ex.Message); }

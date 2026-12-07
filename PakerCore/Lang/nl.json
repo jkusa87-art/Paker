@@ -380,5 +380,7 @@
   "Opis jest za długi (maksymalnie około 65 000 bajtów).": "De beschrijving is te lang (maximaal ongeveer 65.000 bytes).",
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Het einde van het ZIP-archief is niet gevonden – het bestand is mogelijk beschadigd.",
   "Nie udało się zapisać opisu: {0}": "De beschrijving kon niet worden opgeslagen: {0}",
-  "Opis archiwum (opcjonalnie, tylko ZIP):": "Archiefbeschrijving (optioneel, alleen ZIP):"
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Archiefbeschrijving (optioneel, alleen ZIP):",
+  "Dodaj opis…": "Beschrijving toevoegen…",
+  "Edytuj": "Bewerken"
 }

@@ -380,5 +380,7 @@
   "Opis jest za długi (maksymalnie około 65 000 bajtów).": "The description is too long (about 65,000 bytes at most).",
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Could not find the end of the ZIP archive – the file may be damaged.",
   "Nie udało się zapisać opisu: {0}": "Could not save the description: {0}",
-  "Opis archiwum (opcjonalnie, tylko ZIP):": "Archive description (optional, ZIP only):"
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Archive description (optional, ZIP only):",
+  "Dodaj opis…": "Add description…",
+  "Edytuj": "Edit"
 }

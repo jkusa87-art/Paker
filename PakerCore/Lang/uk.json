@@ -380,5 +380,7 @@
   "Opis jest za długi (maksymalnie około 65 000 bajtów).": "Опис задовгий (щонайбільше близько 65 000 байтів).",
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Не вдалося знайти кінець архіву ZIP – файл може бути пошкоджений.",
   "Nie udało się zapisać opisu: {0}": "Не вдалося зберегти опис: {0}",
-  "Opis archiwum (opcjonalnie, tylko ZIP):": "Опис архіву (необов’язково, лише ZIP):"
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Опис архіву (необов’язково, лише ZIP):",
+  "Dodaj opis…": "Додати опис…",
+  "Edytuj": "Змінити"
 }
