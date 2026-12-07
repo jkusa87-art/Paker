@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Bestand van computer ophalen",
   "🔄  Szukaj ponownie": "🔄  Opnieuw zoeken",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Wachten op de computer… De code is nog {0} geldig.",
-  "Folder docelowy nie istnieje.": "De doelmap bestaat niet.",
   "Gdzie zapisywać odebrane pliki?": "Waar moeten ontvangen bestanden worden opgeslagen?",
   "Gotowe! Komputer odebrał plik.": "Klaar! De computer heeft het bestand ontvangen.",
   "Kod z urządzenia wysyłającego:": "Code van het verzendende apparaat:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Verbinden met {0}…",
   "💻  Wyślij na komputer": "💻  Naar computer sturen",
   "📤  Wyślij plik na komputer": "📤  Bestand naar computer sturen",
-  "🗜️  Spakuj": "🗜️  Inpakken"
+  "🗜️  Spakuj": "🗜️  Inpakken",
+  "Jak przesyłać pliki między komputerem a telefonem": "Bestanden overzetten tussen computer en telefoon",
+  "Nie można utworzyć folderu docelowego:": "Kan de doelmap niet maken:"
 }

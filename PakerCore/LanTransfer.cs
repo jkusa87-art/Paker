@@ -38,6 +38,10 @@ public static class LanProtocol
     internal const string Ack = "THX";
     internal const int MaxLine = 512;
 
+    /// <summary>Adres instrukcji „Wyślij przez Paker” (docs/ w repozytorium) – po polsku albo po angielsku.</summary>
+    public static string HelpUrl(string repo) =>
+        $"https://github.com/{repo}/blob/main/docs/" + (L.Language == "pl" ? "wysylanie.md" : "sending.en.md");
+
     /// <summary>Losowy kod 000–999 (kryptograficzny generator liczb losowych).</summary>
     public static string NewCode() => RandomNumberGenerator.GetInt32(0, 1000).ToString("D3");
 
@@ -70,10 +74,13 @@ public static class LanProtocol
         {
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
             {
-                if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+                if (!IsUsable(ni)) continue;
                 IPInterfaceProperties props;
                 try { props = ni.GetIPProperties(); } catch { continue; }
-                bool gateway = props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any));
+                // Android: .NET nie zna bram (PlatformNotSupportedException) – traktujemy kartę jak zwykłą sieć
+                bool gateway;
+                try { gateway = props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any)); }
+                catch { gateway = true; }
                 foreach (var ua in props.UnicastAddresses)
                 {
                     var ip = ua.Address;
@@ -82,12 +89,28 @@ public static class LanProtocol
                     if (b[0] == 169 && b[1] == 254) continue; // brak DHCP
                     // najpierw karty z bramą (prawdziwa sieć domowa), potem wirtualne (Hyper-V, VPN…)
                     int rank = (gateway ? 0 : 2) + (ni.NetworkInterfaceType is NetworkInterfaceType.Wireless80211 or NetworkInterfaceType.Ethernet ? 0 : 1);
+                    // Android: wlan0 = Wi-Fi; rmnet/ccmni = dane komórkowe, tun = VPN – nie pokazujemy ich jako pierwszych
+                    var n = ni.Name ?? "";
+                    if (n.StartsWith("wlan", StringComparison.OrdinalIgnoreCase)) rank -= 1;
+                    else if (n.StartsWith("rmnet", StringComparison.OrdinalIgnoreCase) || n.StartsWith("ccmni", StringComparison.OrdinalIgnoreCase) ||
+                             n.StartsWith("tun", StringComparison.OrdinalIgnoreCase) || n.StartsWith("dummy", StringComparison.OrdinalIgnoreCase)) rank += 10;
                     list.Add((ip, rank));
                 }
             }
         }
         catch { }
         return list.OrderBy(x => x.rank).Select(x => x.ip).Distinct().ToList();
+    }
+
+    /// <summary>Karta działa i nie jest pętlą zwrotną. Android często podaje stan „Unknown” zamiast „Up”.</summary>
+    private static bool IsUsable(NetworkInterface ni)
+    {
+        try
+        {
+            if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) return false;
+            return ni.OperationalStatus is OperationalStatus.Up or OperationalStatus.Unknown;
+        }
+        catch { return true; }
     }
 
     /// <summary>Adresy rozgłoszeniowe sieci, do których należy urządzenie (+ 255.255.255.255).</summary>
@@ -98,8 +121,10 @@ public static class LanProtocol
         {
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
             {
-                if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                if (!IsUsable(ni)) continue;
+                UnicastIPAddressInformationCollection addrs;
+                try { addrs = ni.GetIPProperties().UnicastAddresses; } catch { continue; }
+                foreach (var ua in addrs)
                 {
                     if (ua.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ua.Address)) continue;
                     IPAddress? mask = null;

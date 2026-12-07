@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Bilgisayardan dosya al",
   "🔄  Szukaj ponownie": "🔄  Yeniden ara",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "Bilgisayar bekleniyor… Kod {0} daha geçerli.",
-  "Folder docelowy nie istnieje.": "Hedef klasör yok.",
   "Gdzie zapisywać odebrane pliki?": "Alınan dosyalar nereye kaydedilsin?",
   "Gotowe! Komputer odebrał plik.": "Tamam! Bilgisayar dosyayı aldı.",
   "Kod z urządzenia wysyłającego:": "Gönderen cihazdaki kod:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "{0} cihazına bağlanılıyor…",
   "💻  Wyślij na komputer": "💻  Bilgisayara gönder",
   "📤  Wyślij plik na komputer": "📤  Bilgisayara dosya gönder",
-  "🗜️  Spakuj": "🗜️  Paketle"
+  "🗜️  Spakuj": "🗜️  Paketle",
+  "Jak przesyłać pliki między komputerem a telefonem": "Bilgisayar ile telefon arasında dosya aktarma",
+  "Nie można utworzyć folderu docelowego:": "Hedef klasör oluşturulamıyor:"
 }

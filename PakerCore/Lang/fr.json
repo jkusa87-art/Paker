@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Recevoir depuis l’ordinateur",
   "🔄  Szukaj ponownie": "🔄  Rechercher à nouveau",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "En attente de l’ordinateur… Le code est encore valable {0}.",
-  "Folder docelowy nie istnieje.": "Le dossier de destination n’existe pas.",
   "Gdzie zapisywać odebrane pliki?": "Où enregistrer les fichiers reçus ?",
   "Gotowe! Komputer odebrał plik.": "Terminé ! L’ordinateur a reçu le fichier.",
   "Kod z urządzenia wysyłającego:": "Code de l’appareil émetteur :",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Connexion à {0}…",
   "💻  Wyślij na komputer": "💻  Envoyer vers l’ordinateur",
   "📤  Wyślij plik na komputer": "📤  Envoyer vers l’ordinateur",
-  "🗜️  Spakuj": "🗜️  Compresser"
+  "🗜️  Spakuj": "🗜️  Compresser",
+  "Jak przesyłać pliki między komputerem a telefonem": "Comment transférer des fichiers entre l’ordinateur et le téléphone",
+  "Nie można utworzyć folderu docelowego:": "Impossible de créer le dossier de destination :"
 }

@@ -445,7 +445,6 @@
   "📥  Pobierz plik z komputera": "📥  Ricevi dal computer",
   "🔄  Szukaj ponownie": "🔄  Cerca di nuovo",
   "Czekam na komputer… Kod ważny jeszcze {0}.": "In attesa del computer… Il codice è valido ancora per {0}.",
-  "Folder docelowy nie istnieje.": "La cartella di destinazione non esiste.",
   "Gdzie zapisywać odebrane pliki?": "Dove salvare i file ricevuti?",
   "Gotowe! Komputer odebrał plik.": "Fatto! Il computer ha ricevuto il file.",
   "Kod z urządzenia wysyłającego:": "Codice dal dispositivo che invia:",
@@ -473,5 +472,7 @@
   "Łączenie z {0}…": "Connessione a {0}…",
   "💻  Wyślij na komputer": "💻  Invia al computer",
   "📤  Wyślij plik na komputer": "📤  Invia file al computer",
-  "🗜️  Spakuj": "🗜️  Comprimi"
+  "🗜️  Spakuj": "🗜️  Comprimi",
+  "Jak przesyłać pliki między komputerem a telefonem": "Come trasferire file tra computer e telefono",
+  "Nie można utworzyć folderu docelowego:": "Impossibile creare la cartella di destinazione:"
 }

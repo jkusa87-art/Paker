@@ -223,6 +223,7 @@ public partial class MainActivity : Activity
             menu.Add(0, 11, 0, L.T("Wyślij plik na komputer"));
         }
         menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
+        menu.Add(0, 12, 0, L.T("Jak przesyłać pliki między komputerem a telefonem"));
         menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
         menu.Add(0, 7, 0, L.T("O programie"));
         return true;
@@ -242,6 +243,9 @@ public partial class MainActivity : Activity
             case 9: _ = ReceiveFromComputer(); break;
             case 10: if (_arcPath != null) _ = ShareOnNetwork(_arcPath, _arcName); break;
             case 11: _ = PickFilesToSend(); break;
+            case 12:
+                try { StartActivity(new Intent(Intent.ActionView, AUri.Parse(LanProtocol.HelpUrl(AndroidUpdater.Repo)))); } catch { }
+                break;
             case 7:
                 _ = Dialogs.Info(this, L.T("O programie"),
                     L.F("Paker {0}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{1}\n\n", AndroidUpdater.Current, AndroidUpdater.Repo) +
