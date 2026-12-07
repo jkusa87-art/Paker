@@ -171,9 +171,9 @@ internal sealed class MainForm : Form
 
         Controls.Add(_list);
         Controls.Add(_welcome);
-        Controls.Add(_notePane);
         Controls.Add(addrPanel);
         Controls.Add(tools);
+        Controls.Add(_notePane); // dokowany tuż pod menu: zaczyna się przy pasku narzędzi i sięga do dołu okna
         Controls.Add(menu);
         Controls.Add(statusStrip);
         Controls.Add(_noteStrip);
