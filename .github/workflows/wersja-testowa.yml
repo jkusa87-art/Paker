@@ -1,0 +1,58 @@
+# Buduje instalator Windows do przetestowania PRZED publikacją wydania – nic nie publikuje.
+# Uruchamia się po wypchnięciu gałęzi o nazwie test-* (np. test-1.6.3) albo ręcznie.
+# Gotowy instalator i wersja przenośna są w „Artifacts” na stronie przebiegu (zakładka Actions).
+name: Wersja testowa
+
+on:
+  push:
+    branches: ['test-*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Numer wersji instalatora (np. 1.6.3)'
+        default: '1.6.3'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Numer wersji
+        shell: bash
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#test-}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Budowanie programu
+        run: |
+          dotnet publish Paker/Paker.csproj -c Release -o publish -p:PublishSingleFile=false -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
+          dotnet publish Paker/Paker.csproj -c Release -o portable -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Rozszerzenie menu Eksploratora (PakerShell.dll)
+        run: |
+          cd PakerShell
+          cl /nologo /LD /EHsc /O2 /std:c++17 /utf-8 /DUNICODE /D_UNICODE PakerShell.cpp /link /DEF:PakerShell.def ole32.lib shell32.lib shlwapi.lib uuid.lib advapi32.lib user32.lib /OUT:PakerShell.dll
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Dołącz PakerShell.dll do instalatora
+        run: Copy-Item PakerShell\PakerShell.dll publish\
+
+      - name: Instalator (NSIS)
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\paker.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paker-test-${{ env.VERSION }}
+          path: installer/Paker-Setup-${{ env.VERSION }}.exe
+          retention-days: 14
