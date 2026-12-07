@@ -26,8 +26,10 @@ for RID in osx-arm64 osx-x64; do
   printf 'APPL????' > "$APP/Contents/PkgInfo"
   chmod +x "$APP/Contents/MacOS/paker"
 
-  # podpis ad-hoc: najpierw biblioteki i program, potem cała aplikacja
-  find "$APP/Contents/MacOS" -type f \( -name '*.dylib' -o -name 'paker' \) -exec codesign --force --sign - {} \;
+  # podpis ad-hoc: najpierw każdy plik w Contents/MacOS (także .dll i .json – macOS traktuje je jako
+  # składniki programu i wymaga podpisu), na końcu program i cała aplikacja
+  find "$APP/Contents/MacOS" -type f ! -name 'paker' -exec codesign --force --sign - {} \;
+  codesign --force --sign - "$APP/Contents/MacOS/paker"
   codesign --force --sign - "$APP"
   codesign --verify --verbose "$APP"
 
