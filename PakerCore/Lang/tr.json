@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  Bilgisayara dosya gönder",
   "🗜️  Spakuj": "🗜️  Paketle",
   "Jak przesyłać pliki między komputerem a telefonem": "Bilgisayar ile telefon arasında dosya aktarma",
-  "Nie można utworzyć folderu docelowego:": "Hedef klasör oluşturulamıyor:"
+  "Nie można utworzyć folderu docelowego:": "Hedef klasör oluşturulamıyor:",
+  "Dalej": "İleri",
+  "Hasła nie są takie same.": "Parolalar eşleşmiyor.",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "Bilgisayar listede iPhone’u görmüyorsa bu adresi “veya cihaz adresi” alanına girin.",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "Dosya Dosyalar uygulamasında: iPhone’umda → Paker.",
+  "Pliki: Na moim iPhonie → Paker → {0}": "Dosyalar: iPhone’umda → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "Finder’da bir arşiv seçin, Dosya → Bilgi Al’ı seçin, “Birlikte Aç” altında Paker’ı seçin ve “Tümünü Değiştir…”e tıklayın.",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "İpucu: arşivleri doğrudan Dosyalar, Mail veya Safari’den de açabilirsiniz (“Paylaş” → Paker). Çıkarılan ve alınan dosyalar Dosyalar’da: iPhone’umda → Paker.",
+  "ZIP z hasłem (AES-256)": "Parolalı ZIP (AES-256)",
+  "📁  Pokaż pliki Pakera": "📁  Paker dosyalarını göster",
+  "📁  Pokaż w Plikach": "📁  Dosyalar’da göster"
 }

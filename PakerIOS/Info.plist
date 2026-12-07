@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key>                 <string>Paker</string>
+  <key>LSRequiresIPhoneOS</key>                  <true/>
+  <key>UIDeviceFamily</key>                      <array><integer>1</integer><integer>2</integer></array>
+  <key>UIRequiredDeviceCapabilities</key>        <array><string>arm64</string></array>
+  <key>XSAppIconAssets</key>                     <string>Assets.xcassets/AppIcon.appiconset</string>
+  <key>UILaunchScreen</key>                      <dict/>
+  <key>UISupportedInterfaceOrientations</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+  <key>UISupportedInterfaceOrientations~ipad</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+  <!-- folder „Na moim iPhonie → Paker” w aplikacji Pliki -->
+  <key>UIFileSharingEnabled</key>                <true/>
+  <key>LSSupportsOpeningDocumentsInPlace</key>   <true/>
+  <!-- „Wyślij przez Paker” w sieci Wi-Fi -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Paker przesyła pliki między tym urządzeniem a komputerem w Twojej sieci Wi-Fi.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+  <!-- archiwa otwierane z Plików, Poczty, Safari („Otwórz w…”, „Udostępnij”) -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>   <string>Archiwum</string>
+      <key>CFBundleTypeRole</key>   <string>Editor</string>
+      <key>LSHandlerRank</key>      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.zip-archive</string>
+        <string>com.rarlab.rar-archive</string>
+        <string>org.7-zip.7-zip-archive</string>
+        <string>public.tar-archive</string>
+        <string>org.gnu.gnu-zip-archive</string>
+        <string>org.gnu.gnu-zip-tar-archive</string>
+        <string>public.bzip2-archive</string>
+        <string>org.tukaani.xz-archive</string>
+        <string>public.archive</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>  <string>com.rarlab.rar-archive</string>
+      <key>UTTypeDescription</key> <string>RAR</string>
+      <key>UTTypeConformsTo</key>  <array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>rar</string><string>cbr</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>  <string>org.7-zip.7-zip-archive</string>
+      <key>UTTypeDescription</key> <string>7z</string>
+      <key>UTTypeConformsTo</key>  <array><string>public.data</string><string>public.archive</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>7z</string></array></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

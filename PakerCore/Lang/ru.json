@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  Отправить файл на компьютер",
   "🗜️  Spakuj": "🗜️  Упаковать",
   "Jak przesyłać pliki między komputerem a telefonem": "Как передавать файлы между компьютером и телефоном",
-  "Nie można utworzyć folderu docelowego:": "Не удаётся создать папку назначения:"
+  "Nie można utworzyć folderu docelowego:": "Не удаётся создать папку назначения:",
+  "Dalej": "Далее",
+  "Hasła nie są takie same.": "Пароли не совпадают.",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "Если компьютер не видит iPhone в списке, введите этот адрес в поле «или адрес устройства».",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "Файл находится в приложении «Файлы»: На iPhone → Paker.",
+  "Pliki: Na moim iPhonie → Paker → {0}": "Файлы: На iPhone → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "В Finder выберите архив, выберите Файл → Свойства, в разделе «Открывать в программе» выберите Paker и нажмите «Изменить все…».",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "Совет: архивы можно открывать прямо из «Файлов», Почты или Safari («Поделиться» → Paker). Распакованные и полученные файлы – в «Файлах»: На iPhone → Paker.",
+  "ZIP z hasłem (AES-256)": "ZIP с паролем (AES-256)",
+  "📁  Pokaż pliki Pakera": "📁  Показать файлы Paker",
+  "📁  Pokaż w Plikach": "📁  Показать в «Файлах»"
 }
