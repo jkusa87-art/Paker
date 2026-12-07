@@ -20,7 +20,16 @@ internal static class Program
         Application.ThreadException += (_, e) => Ui.Error(null, L.T("Nieoczekiwany błąd:\n") + e.Exception.Message);
 
         string? cmd = args.Length > 0 && args[0].StartsWith('/') ? args[0].ToLowerInvariant() : null;
-        var files = ExpandLists((cmd == null ? args : args.Skip(1)).Where(a => a.Length > 0)).ToList();
+        // „--dest=folder” – folder docelowy archiwum (menu po przeciągnięciu prawym przyciskiem myszy)
+        var rest = (cmd == null ? args : args.Skip(1)).Where(a => a.Length > 0).ToList();
+        var destArg = rest.FirstOrDefault(a => a.StartsWith("--dest=", StringComparison.OrdinalIgnoreCase));
+        if (destArg != null)
+        {
+            rest.Remove(destArg);
+            var d = destArg[7..].Trim('"');
+            if (Directory.Exists(d)) CreateArchiveForm.DestinationFolder = d;
+        }
+        var files = ExpandLists(rest).ToList();
 
         // Wersja ze sklepu: polecenia instalatora (rejestr, Eksplorator) nie mają zastosowania.
         if (AppEnv.IsPackaged && cmd is "/setup" or "/register" or "/unregister" or "/restart-explorer" or "/settings" or "/set-default")
