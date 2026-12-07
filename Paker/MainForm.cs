@@ -44,6 +44,7 @@ internal sealed class MainForm : Form
         mFile.DropDownItems.Add(Item(L.T("Spakuj folder…"), Keys.Control | Keys.Shift | Keys.N, (_, _) => PackFolderDialog()));
         mFile.DropDownItems.Add(new ToolStripSeparator());
         mFile.DropDownItems.Add(Item(L.T("Wyślij plik na telefon…"), Keys.Control | Keys.Shift | Keys.S, (_, _) => SendFilesDialog()));
+        mFile.DropDownItems.Add(Item(L.T("Odbierz plik z telefonu…"), Keys.Control | Keys.Shift | Keys.R, (_, _) => ReceiveForm.Run(this, null)));
         mFile.DropDownItems.Add(Reg("sendArc", Item(L.T("Wyślij to archiwum na telefon"), Keys.None, (_, _) => { if (_archive != null) SendForm.Run(this, new[] { _archive.FilePath }); })));
         mFile.DropDownItems.Add(new ToolStripSeparator());
         mFile.DropDownItems.Add(Reg("close", Item(L.T("Zamknij archiwum"), Keys.Control | Keys.W, (_, _) => CloseArchive())));
