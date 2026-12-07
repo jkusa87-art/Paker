@@ -183,6 +183,7 @@ internal sealed class MainForm : Form
             var last = tools.Items.Count > 0 ? tools.Items[tools.Items.Count - 1] : null;
             int left = (last?.Bounds.Right ?? 0) + LogicalToDeviceUnits(16);
             int top = tools.Top + LogicalToDeviceUnits(6);
+            _notePane.Width = Math.Max(LogicalToDeviceUnits(220), ClientSize.Width - left);
             _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, tools.Height - LogicalToDeviceUnits(12)));
             if (_noteStrip.Width < LogicalToDeviceUnits(120)) _noteStrip.Visible = false; else UpdateNote();
         }

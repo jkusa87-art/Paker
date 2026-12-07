@@ -60,37 +60,78 @@ internal sealed class NoteStrip : Control
     }
 }
 
-/// <summary>Rozwinięty opis – panel po prawej stronie okna (jak w WinRAR-ze).</summary>
-internal sealed class NotePane : Panel
+/// <summary>Rozwinięty opis – ta sama karteczka co zwinięta (szerokość i kolory), tylko rozciągnięta w dół aż do paska stanu.</summary>
+internal sealed class NotePane : Control
 {
     public event Action? CollapseClicked, EditClicked;
-    private readonly TextBox _text;
+    private string _note = "";
+    private Rectangle _collapse, _edit;
+    private float S => DeviceDpi / 96f;
 
     public NotePane()
     {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         Dock = DockStyle.Right;
         Visible = false;
-        Padding = new Padding(8);
         Font = new Font("Segoe UI", 9f);
-
-        var head = new Panel { Dock = DockStyle.Top, Height = 34 };
-        var title = new Label { Text = L.T("Opis archiwum"), AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font(Font, FontStyle.Bold) };
-        var collapse = new Button { Text = L.T("Zwiń") + " ▲", Dock = DockStyle.Right, Width = 84, FlatStyle = FlatStyle.Standard };
-        collapse.Click += (_, _) => CollapseClicked?.Invoke();
-        head.Controls.Add(title);
-        head.Controls.Add(collapse);
-
-        _text = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle };
-        var foot = new Panel { Dock = DockStyle.Bottom, Height = 40, Padding = new Padding(0, 8, 0, 0) };
-        var edit = new Button { Text = L.T("Edytuj opis…"), Dock = DockStyle.Left, Width = 130 };
-        edit.Click += (_, _) => EditClicked?.Invoke();
-        foot.Controls.Add(edit);
-
-        Controls.Add(_text);
-        Controls.Add(foot);
-        Controls.Add(head);
-        Resize += (_, _) => { };
+        TabStop = false;
     }
 
-    public string Note { set => _text.Text = (value ?? "").Replace("\r\n", "\n").Replace("\n", "\r\n"); }
+    public string Note { get => _note; set { _note = value ?? ""; Invalidate(); } }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        bool dark = Theme.IsDark;
+        g.Clear(Theme.Bg);
+        var back = dark ? Color.FromArgb(58, 50, 32) : Color.FromArgb(255, 249, 229);
+        var border = dark ? Color.FromArgb(105, 88, 50) : Color.FromArgb(238, 214, 150);
+        var accent = dark ? Color.FromArgb(255, 170, 90) : Ui.Accent;
+        var fore = dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(50, 40, 20);
+
+        // te same marginesy co zwinięta karteczka na pasku narzędzi (góra 6, prawo 10)
+        var r = new Rectangle(0, (int)(6 * S), Width - (int)(10 * S) - 1, Height - (int)(6 * S) - (int)(6 * S) - 1);
+        using (var b = new SolidBrush(back)) g.FillRectangle(b, r);
+        using (var p = new Pen(border)) g.DrawRectangle(p, r);
+        using (var b = new SolidBrush(accent)) g.FillRectangle(b, r.X, r.Y, (int)(4 * S), r.Height + 1);
+
+        int pad = (int)(10 * S), arrowW = (int)(26 * S);
+        int x = (int)(14 * S), y = r.Y + (int)(5 * S);
+        using var bold = new Font(Font, FontStyle.Bold);
+        var title = L.T("Opis archiwum");
+        TextRenderer.DrawText(g, title, bold, new Point(x, y), accent, TextFormatFlags.NoPadding);
+        int th = TextRenderer.MeasureText(title, bold, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Height;
+
+        // strzałka w górę (zwiń) – w prawym górnym rogu
+        int cx = r.Right - (int)(16 * S), cy = r.Y + (int)(14 * S), a = (int)(5 * S);
+        using (var pen = new Pen(accent, 2f * S) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round })
+            g.DrawLines(pen, new[] { new Point(cx - a, cy + a / 2), new Point(cx, cy - a / 2), new Point(cx + a, cy + a / 2) });
+        _collapse = new Rectangle(r.Right - arrowW - pad, r.Y, arrowW + pad, (int)(30 * S));
+
+        // „Edytuj opis…” na dole
+        var tEdit = L.T("Edytuj opis…");
+        var sEdit = TextRenderer.MeasureText(tEdit, Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
+        _edit = new Rectangle(x, r.Bottom - (int)(10 * S) - sEdit.Height, sEdit.Width, sEdit.Height);
+        using (var f = new Font(Font, FontStyle.Underline))
+            TextRenderer.DrawText(g, tEdit, f, _edit.Location, accent, TextFormatFlags.NoPadding);
+
+        int bodyTop = y + th + (int)(4 * S);
+        var body = new Rectangle(x, bodyTop, r.Right - pad - x, Math.Max(10, _edit.Top - (int)(8 * S) - bodyTop));
+        TextRenderer.DrawText(g, _note, Font, body, fore, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        Cursor = _collapse.Contains(e.Location) || _edit.Contains(e.Location) ? Cursors.Hand : Cursors.Default;
+    }
+
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        base.OnMouseClick(e);
+        if (e.Button != MouseButtons.Left) return;
+        if (_collapse.Contains(e.Location)) CollapseClicked?.Invoke();
+        else if (_edit.Contains(e.Location)) EditClicked?.Invoke();
+    }
 }
