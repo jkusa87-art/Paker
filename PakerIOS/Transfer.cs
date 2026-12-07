@@ -189,7 +189,7 @@ internal sealed class SendViewController : UIViewController
             Text = L.T("Na komputerze otwórz Pakera, wybierz Plik → „Odbierz plik z telefonu…”, wskaż ten telefon i wpisz kod:"),
             Lines = 0, TextAlignment = UITextAlignment.Center, Font = UIFont.SystemFontOfSize(15), TextColor = UIColor.SecondaryLabel,
         };
-        _code.Font = UIFont.GetMonospacedDigitSystemFont(64, UIFontWeight.Bold);
+        _code.Font = UIFont.MonospacedDigitSystemFontOfSize(64, UIFontWeight.Bold);
         _code.TextAlignment = UITextAlignment.Center;
         _info.TextAlignment = UITextAlignment.Center;
         _info.LineBreakMode = UILineBreakMode.MiddleTruncation;
