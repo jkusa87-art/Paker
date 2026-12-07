@@ -30,7 +30,7 @@ internal sealed class MainForm : Form
         Icon = Ui.AppIcon;
         AutoScaleMode = AutoScaleMode.None; // rozmiary liczone ręcznie wg DPI (LogicalToDeviceUnits)
         Font = new Font("Segoe UI", 9f);
-        Size = LogicalToDeviceUnits(new Size(980, 640));
+        Size = LogicalToDeviceUnits(new Size(820, 480)); // zwarte okno, żeby dało się łatwo przeciągać pliki na pulpit
         MinimumSize = LogicalToDeviceUnits(new Size(640, 400));
         StartPosition = FormStartPosition.CenterScreen;
         AllowDrop = true;
