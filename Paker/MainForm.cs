@@ -181,6 +181,9 @@ internal sealed class MainForm : Form
         _noteStrip.BringToFront();
         tools.SizeChanged += (_, _) => UpdateNote();
         Resize += (_, _) => UpdateNote();
+        SizeChanged += (_, _) => UpdateNote();
+        ClientSizeChanged += (_, _) => UpdateNote();
+        Layout += (_, _) => LayoutNote();   // po każdym układzie okna (też po przywróceniu z maksymalizacji) przelicz szerokość
         Shown += (_, _) => UpdateNote();
         MainMenuStrip = menu;
 
@@ -817,7 +820,8 @@ internal sealed class MainForm : Form
         int desired = ClientSize.Width - left;
         int maxW = (int)(ClientSize.Width * 0.6);
         int minW = Math.Min(LogicalToDeviceUnits(240), (int)(ClientSize.Width * 0.7));
-        _notePane.Width = Math.Max(minW, Math.Min(desired, maxW));
+        int w = Math.Max(minW, Math.Min(desired, maxW));
+        if (_notePane.Width != w) _notePane.Width = w;
         _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, _tools.Height - LogicalToDeviceUnits(12)));
     }
 
