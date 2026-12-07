@@ -728,8 +728,30 @@ internal sealed class MainForm : Form
         string? pw = _password;
         var folder = _folder.Length > 0 ? _folder : null;
         // Rozpakowanie dopiero po upuszczeniu (gdy cel zacznie czytać pliki); bez okien, bo działa wewnątrz wywołania COM.
+        var title = L.T("Przygotowywanie plików");
         var data = new VirtualFileDrag(entries, files =>
-            files.Count == 0 ? new Dictionary<string, string>() : ArchiveService.ExtractToTempMap(arc, pw, files, folder));
+        {
+            if (files.Count == 0) return new Dictionary<string, string>();
+            // Okno postępu (z Pakerem podnoszącym sztangę) działa we własnym wątku z własną pętlą komunikatów,
+            // a rozpakowanie w jego zadaniu – dzięki temu animacja żyje, choć wątek główny czeka w wywołaniu COM.
+            Dictionary<string, string>? map = null;
+            Exception? error = null;
+            var t = new Thread(() =>
+            {
+                using var pf = new ProgressForm(title, false, LiftMode.Shrink);
+                pf.Work = (prog, ct) =>
+                {
+                    try { map = ArchiveService.ExtractToTempMap(arc, pw, files, folder, prog, ct); }
+                    catch (Exception ex) { error = ex; throw; }
+                };
+                pf.ShowDialog();
+            });
+            t.SetApartmentState(ApartmentState.STA);
+            t.Start();
+            t.Join();
+            if (map == null || error != null) throw new IOException(error?.Message ?? "Anulowano.");
+            return map;
+        });
         _draggingOut = true;
         try { _list.DoDragDrop(data, DragDropEffects.Copy); }
         finally { _draggingOut = false; }
