@@ -66,6 +66,11 @@ Right-click a file → **“Send via Paker”**, on the phone **“Get file from
 The other way: **“Send file to computer”** on the phone, **“Receive file from phone…”** on the computer.
 The code is always shown by the sending device. 👉 **[Step-by-step guide with screenshots](docs/sending.en.md)**
 
+## 🍏 macOS, iPhone and iPad (test versions)
+
+Paker also runs on the Mac (Apple Silicon and Intel) and on iPhone/iPad. These builds are not signed by Apple yet,
+so installation takes a few extra steps. 👉 **[How to install on Mac and iPhone](docs/macos-ios.en.md)**
+
 ## 🏢 For businesses, schools and offices / Dla firm, szkół i urzędów
 
 **Paker is free for everyone – at home, in a company, in a school or in a public office.** MIT license: no per-user fees, no registration, no license keys, no audits.
