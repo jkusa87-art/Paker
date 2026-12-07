@@ -1,0 +1,84 @@
+# Paker – free WinRAR / WinZip alternative for Windows, Linux & Android
+
+<p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
+
+
+<p align="center"><img src="art/paker-badge.png" width="220" alt="Paker – free archiver, WinRAR alternative"></p>
+
+<p align="center">
+  <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
+  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
+</p>
+
+**Paker** is a **free, open-source file archiver** – a no-nag, no-trial, no-ads replacement for paid tools like **WinRAR**, **WinZip**, **Bandizip Pro** or **PowerArchiver**, and a friendlier alternative to **7-Zip**.
+
+- **Extract:** ZIP, **RAR** (RAR4 & RAR5, multi-volume, password-protected), **7z**, TAR, TAR.GZ, TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, GZ, BZ2, XZ, ARJ, ZIPX
+- **Create:** ZIP (with **AES-256 password**), 7z, TAR, TAR.GZ, TAR.BZ2, GZ
+- **Windows Explorer right-click menu:** *Extract here*, *Extract to folder*, *Add to archive…*, *Compress to ZIP / 7z* – just like WinRAR
+- **Android app:** open ZIP / RAR / 7z from any app, share files to pack them
+- Double-click installer, **no admin rights** needed, portable version available
+- Built-in auto-update, **14 languages** (English, Polski, Deutsch, Français, Español, Italiano, Português, Nederlands, Čeština, Slovenčina, Українська, Русский, Türkçe, 中文)
+- **100% free – also for commercial use** (MIT license). No 40-day trial, no license nag screen.
+
+## ⬇ Quick download – always the latest version
+
+| Platform / Platforma | One-click download / Szybkie pobieranie |
+|---|---|
+| 💻 **Windows** 10 / 11 | **[⬇ Paker-Windows.exe](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows.exe)** |
+| 🛍️ **Microsoft Store** (Windows 10 / 11) | **[⬇ Get it from Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** |
+| 📱 **Android** 8+ | **[⬇ Paker-Android.apk](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk)** |
+| 🐧 **Linux** (any distro, AppImage) | **[⬇ Paker-Linux.AppImage](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage)** |
+| 🎮 **SteamOS / Steam Deck** (Flatpak, desktop mode) | **[⬇ Paker-SteamOS.flatpak](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-SteamOS.flatpak)** |
+
+Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.com/jkusa87-art/Paker/releases/latest).
+
+**Which file do I click?** (scroll to **Assets** at the bottom of the download page)
+
+| I have… | Click this file | What it is |
+|---|---|---|
+| 💻 **A Windows PC or laptop** (most people) | **`Paker-Setup-…exe`** | installer – run it and click “Next” |
+| 💻 Windows, no installation (e.g. USB stick) | `Paker-…-przenosny.zip` | portable version – unzip and run `Paker.exe` |
+| 📱 **An Android phone or tablet** | **`Paker-….apk`** | Android app (8.0 or newer) |
+| 🐧 **A Linux PC** | `Paker-Linux.AppImage` (or `.deb` / `.rpm` / `.tar.gz`) | Linux version – any distro |
+| 🎮 **A Steam Deck** (desktop mode) | `Paker-SteamOS.flatpak` | SteamOS version |
+| ⚙️ – | `Paker-…-Store.msix` | package uploaded to the Microsoft Store – not for manual installation, **you can ignore it** |
+
+> **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker's installer is not yet digitally code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
+
+| | Paker | WinRAR | WinZip | 7-Zip |
+|---|:-:|:-:|:-:|:-:|
+| Price | **Free** | Paid (trial) | Paid (trial) | Free |
+| Free for companies, schools & offices | ✅ | ❌ (license per user) | ❌ (license per user) | ✅ |
+| No license nag screen | ✅ | ❌ | ❌ | ✅ |
+| Open RAR / ZIP / 7z | ✅ | ✅ | ✅ | ✅ |
+| Right-click menu | ✅ | ✅ | ✅ | ✅ |
+| AES-256 ZIP password | ✅ | ✅ | ✅ | ✅ |
+| Android app | ✅ | ✅ | ✅ | ❌ |
+| Modern UI, 14 languages | ✅ | – | – | – |
+| Open source | ✅ (MIT) | ❌ | ❌ | ✅ (LGPL) |
+
+## 🏢 For businesses, schools and offices / Dla firm, szkół i urzędów
+
+**Paker is free for everyone – at home, in a company, in a school or in a public office.** MIT license: no per-user fees, no registration, no license keys, no audits.
+
+- **No admin rights needed** – installs per user; a portable `.zip` is available too.
+- **Silent install:** `Paker-Setup-….exe /S` (standard NSIS switch).
+- **No telemetry, no ads.** The only network connection is an optional update check on GitHub; turn it off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
+- **Open source** – the whole code is here to review; third-party libraries are listed in `THIRD-PARTY-NOTICES.txt`.
+- Windows 10 / 11 (64-bit), **14 languages** including Polish and English.
+
+**Paker jest darmowy dla wszystkich – w domu, w firmie, w szkole i w urzędzie.** Licencja MIT: bez opłat za stanowisko, bez rejestracji, kluczy licencyjnych i audytów.
+
+- **Bez uprawnień administratora** – instalacja per użytkownik; jest też wersja przenośna `.zip`.
+- **Cicha instalacja:** `Paker-Setup-….exe /S` (standardowy przełącznik NSIS).
+- **Bez telemetrii i reklam.** Jedyne połączenie z siecią to opcjonalne sprawdzanie aktualizacji na GitHubie; wyłączysz je w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
+- **Otwarty kod** – można go w całości sprawdzić; biblioteki zewnętrzne są wymienione w `THIRD-PARTY-NOTICES.txt`.
+- Windows 10 / 11 (64-bit), **14 języków**, w tym polski.
+
+<sub>WinRAR, WinZip, 7-Zip, Bandizip and PowerArchiver are trademarks of their respective owners. Paker is an independent project, not affiliated with them. Creating RAR archives is not supported (RAR format is proprietary) – Paker extracts RAR.</sub>
+
+---
+
+Polish documentation (installation, Linux, Android, command line, building): see [README.md](README.md).
