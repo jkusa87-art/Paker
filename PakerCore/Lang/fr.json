@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  Envoyer vers l’ordinateur",
   "🗜️  Spakuj": "🗜️  Compresser",
   "Jak przesyłać pliki między komputerem a telefonem": "Comment transférer des fichiers entre l’ordinateur et le téléphone",
-  "Nie można utworzyć folderu docelowego:": "Impossible de créer le dossier de destination :"
+  "Nie można utworzyć folderu docelowego:": "Impossible de créer le dossier de destination :",
+  "Dalej": "Suivant",
+  "Hasła nie są takie same.": "Les mots de passe ne correspondent pas.",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "Si l’ordinateur ne voit pas l’iPhone dans la liste, saisissez cette adresse dans le champ « ou adresse de l’appareil ».",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "Le fichier se trouve dans l’app Fichiers : Sur mon iPhone → Paker.",
+  "Pliki: Na moim iPhonie → Paker → {0}": "Fichiers : Sur mon iPhone → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "Dans le Finder, sélectionnez une archive, choisissez Fichier → Lire les informations, choisissez Paker sous « Ouvrir avec » et cliquez sur « Tout modifier… ».",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "Astuce : vous pouvez aussi ouvrir des archives depuis Fichiers, Mail ou Safari (« Partager » → Paker). Les fichiers extraits et reçus se trouvent dans Fichiers : Sur mon iPhone → Paker.",
+  "ZIP z hasłem (AES-256)": "ZIP avec mot de passe (AES-256)",
+  "📁  Pokaż pliki Pakera": "📁  Afficher les fichiers de Paker",
+  "📁  Pokaż w Plikach": "📁  Afficher dans Fichiers"
 }

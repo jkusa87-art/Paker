@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  Odeslat soubor do počítače",
   "🗜️  Spakuj": "🗜️  Zabalit",
   "Jak przesyłać pliki między komputerem a telefonem": "Jak přenášet soubory mezi počítačem a telefonem",
-  "Nie można utworzyć folderu docelowego:": "Cílovou složku nelze vytvořit:"
+  "Nie można utworzyć folderu docelowego:": "Cílovou složku nelze vytvořit:",
+  "Dalej": "Další",
+  "Hasła nie są takie same.": "Hesla se neshodují.",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "Pokud počítač iPhone v seznamu nevidí, zadejte tuto adresu do pole „nebo adresa zařízení“.",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "Soubor je v aplikaci Soubory: Na mém iPhonu → Paker.",
+  "Pliki: Na moim iPhonie → Paker → {0}": "Soubory: Na mém iPhonu → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "Ve Finderu vyberte archiv, zvolte Soubor → Informace, v části „Otevřít v aplikaci“ vyberte Paker a klikněte na „Změnit vše…“.",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "Tip: archivy otevřete také přímo z aplikace Soubory, Mailu nebo Safari („Sdílet“ → Paker). Rozbalené a přijaté soubory najdete v Souborech: Na mém iPhonu → Paker.",
+  "ZIP z hasłem (AES-256)": "ZIP s heslem (AES-256)",
+  "📁  Pokaż pliki Pakera": "📁  Zobrazit soubory Pakeru",
+  "📁  Pokaż w Plikach": "📁  Zobrazit v Souborech"
 }

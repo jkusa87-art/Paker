@@ -2,6 +2,7 @@ using Avalonia;
 using Paker.Core;
 
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("linux")]
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("macos")]
 
 namespace Paker.Linux;
 
@@ -38,6 +39,7 @@ internal static class Program
             .UsePlatformDetect()
             .WithInterFont()
             .With(new X11PlatformOptions { WmClass = "paker" })
+            .With(new MacOSPlatformOptions { ShowInDock = true })
             .LogToTrace();
 }
 

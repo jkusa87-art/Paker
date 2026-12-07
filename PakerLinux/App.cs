@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
@@ -56,7 +57,25 @@ internal sealed class App : Application
             if (cmd.Action == null)
             {
                 desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
-                desktop.MainWindow = new MainWindow(cmd.Files.FirstOrDefault());
+                var main = new MainWindow(cmd.Files.FirstOrDefault());
+                desktop.MainWindow = main;
+                // macOS: Finder przekazuje pliki (podwójne kliknięcie, „Otwórz za pomocą”, upuszczenie na ikonę w Docku)
+                // zdarzeniem systemowym, a nie w argumentach programu.
+                if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+                {
+                    activatable.Activated += (_, e) =>
+                    {
+                        if (e is not FileActivatedEventArgs fa) return;
+                        var paths = fa.Files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+                        if (paths.Count == 0) return;
+                        Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+                        {
+                            main.Activate();
+                            if (paths.Count == 1 && File.Exists(paths[0]) && ArchiveService.LooksLikeArchive(paths[0])) await main.OpenArchive(paths[0]);
+                            else await main.Pack(paths);
+                        });
+                    };
+                }
             }
             else
             {

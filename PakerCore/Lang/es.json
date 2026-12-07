@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  Enviar archivo al ordenador",
   "🗜️  Spakuj": "🗜️  Comprimir",
   "Jak przesyłać pliki między komputerem a telefonem": "Cómo transferir archivos entre el ordenador y el teléfono",
-  "Nie można utworzyć folderu docelowego:": "No se puede crear la carpeta de destino:"
+  "Nie można utworzyć folderu docelowego:": "No se puede crear la carpeta de destino:",
+  "Dalej": "Siguiente",
+  "Hasła nie są takie same.": "Las contraseñas no coinciden.",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "Si el ordenador no ve el iPhone en la lista, escribe esta dirección en el campo «o dirección del dispositivo».",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "El archivo está en la app Archivos: En mi iPhone → Paker.",
+  "Pliki: Na moim iPhonie → Paker → {0}": "Archivos: En mi iPhone → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "En el Finder, selecciona un archivo comprimido, elige Archivo → Obtener información, selecciona Paker en «Abrir con» y pulsa «Cambiar todo…».",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "Consejo: también puedes abrir archivos comprimidos desde Archivos, Mail o Safari («Compartir» → Paker). Los archivos extraídos y recibidos están en Archivos: En mi iPhone → Paker.",
+  "ZIP z hasłem (AES-256)": "ZIP con contraseña (AES-256)",
+  "📁  Pokaż pliki Pakera": "📁  Mostrar archivos de Paker",
+  "📁  Pokaż w Plikach": "📁  Mostrar en Archivos"
 }
