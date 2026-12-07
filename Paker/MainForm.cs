@@ -703,12 +703,13 @@ internal sealed class MainForm : Form
     {
         var sel = SelectedItems();
         if (sel.Count == 0 || _archive == null) return;
-        var files = ExtractTemp(sel.Select(s => s.Path).ToList());
-        if (files == null || files.Count == 0) return;
-        var data = new DataObject();
-        var sc = new StringCollection();
-        sc.AddRange(files.ToArray());
-        data.SetFileDropList(sc);
+        var paths = sel.Select(s => s.Path).ToList();
+        // Rozpakowanie dopiero po upuszczeniu (gdy pulpit/Eksplorator poprosi o pliki), a nie przy starcie przeciągania.
+        var data = new LazyFileDrag(() =>
+        {
+            if (!InvokeRequired) return ExtractTemp(paths)?.ToArray();
+            return (string[]?)Invoke(() => ExtractTemp(paths)?.ToArray());
+        });
         _draggingOut = true;
         try { _list.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Move); }
         finally { _draggingOut = false; }
