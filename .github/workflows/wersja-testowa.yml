@@ -138,3 +138,57 @@ jobs:
           name: Paker-Android-test-${{ env.VERSION }}
           path: Paker-test-*.apk
           retention-days: 14
+
+  # macOS (Apple Silicon i Intel): Paker.app w .dmg i .zip, podpis ad-hoc (bez konta Apple Developer).
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Numer wersji
+        shell: bash
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#test-}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Paker.app (.dmg, .zip)
+        run: bash packaging/macos/build-mac.sh "$VERSION" "${{ github.repository }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paker-macOS-test-${{ env.VERSION }}
+          path: |
+            dist-mac/*.dmg
+            dist-mac/*.zip
+          retention-days: 14
+
+  # iPhone / iPad: niepodpisany .ipa – do wgrania przez Sideloadly / AltStore (podpisują go własnym Apple ID).
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Numer wersji
+        shell: bash
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#test-}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Budowanie .ipa (bez podpisu)
+        run: bash packaging/ios/build-ios.sh "$VERSION" "${{ github.repository }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paker-iOS-test-${{ env.VERSION }}
+          path: dist-ios/*.ipa
+          retention-days: 14

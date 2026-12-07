@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  Bestand naar computer sturen",
   "🗜️  Spakuj": "🗜️  Inpakken",
   "Jak przesyłać pliki między komputerem a telefonem": "Bestanden overzetten tussen computer en telefoon",
-  "Nie można utworzyć folderu docelowego:": "Kan de doelmap niet maken:"
+  "Nie można utworzyć folderu docelowego:": "Kan de doelmap niet maken:",
+  "Dalej": "Volgende",
+  "Hasła nie są takie same.": "De wachtwoorden komen niet overeen.",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "Ziet de computer de iPhone niet in de lijst, voer dan dit adres in bij „of adres van apparaat”.",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "Het bestand staat in de app Bestanden: Op mijn iPhone → Paker.",
+  "Pliki: Na moim iPhonie → Paker → {0}": "Bestanden: Op mijn iPhone → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "Selecteer in de Finder een archief, kies Archief → Toon info, kies Paker bij „Open met” en klik op „Wijzig alle…”.",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "Tip: je kunt archieven ook rechtstreeks openen vanuit Bestanden, Mail of Safari („Deel” → Paker). Uitgepakte en ontvangen bestanden staan in Bestanden: Op mijn iPhone → Paker.",
+  "ZIP z hasłem (AES-256)": "ZIP met wachtwoord (AES-256)",
+  "📁  Pokaż pliki Pakera": "📁  Bestanden van Paker tonen",
+  "📁  Pokaż w Plikach": "📁  Tonen in Bestanden"
 }

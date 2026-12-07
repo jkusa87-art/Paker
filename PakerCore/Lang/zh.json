@@ -474,5 +474,15 @@
   "📤  Wyślij plik na komputer": "📤  发送文件到电脑",
   "🗜️  Spakuj": "🗜️  打包",
   "Jak przesyłać pliki między komputerem a telefonem": "如何在电脑和手机之间传输文件",
-  "Nie można utworzyć folderu docelowego:": "无法创建目标文件夹："
+  "Nie można utworzyć folderu docelowego:": "无法创建目标文件夹：",
+  "Dalej": "下一步",
+  "Hasła nie są takie same.": "两次输入的密码不一致。",
+  "Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.": "如果电脑在列表中找不到这部 iPhone，请在“或设备地址”栏中输入此地址。",
+  "Plik jest w aplikacji Pliki: Na moim iPhonie → Paker.": "文件位于“文件”App：我的 iPhone → Paker。",
+  "Pliki: Na moim iPhonie → Paker → {0}": "文件：我的 iPhone → Paker → {0}",
+  "W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”.": "在访达中选择一个压缩包，选择“文件”→“显示简介”，在“打开方式”中选择 Paker，然后点击“全部更改…”。",
+  "Wskazówka: archiwum otworzysz też prosto z aplikacji Pliki, Poczty albo Safari („Udostępnij” → Paker). Wypakowane i odebrane pliki znajdziesz w Plikach: Na moim iPhonie → Paker.": "提示：也可以直接从“文件”、邮件或 Safari 打开压缩包（“分享”→ Paker）。解压和接收的文件位于“文件”：我的 iPhone → Paker。",
+  "ZIP z hasłem (AES-256)": "带密码的 ZIP（AES-256）",
+  "📁  Pokaż pliki Pakera": "📁  显示 Paker 文件",
+  "📁  Pokaż w Plikach": "📁  在“文件”中显示"
 }
