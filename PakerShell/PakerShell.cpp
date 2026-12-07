@@ -16,6 +16,7 @@
 
 #ifdef _MSC_VER
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "gdi32.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "shell32.lib")
@@ -278,11 +279,37 @@ class DragMenu : public IShellExtInit, public IContextMenu
     LONG m_ref = 1;
     std::wstring m_dest;
     std::vector<std::wstring> m_files;
+    HBITMAP m_icon = nullptr;
     static const int kCmds = 3;
+
+    // Ikona Pakera (z Paker.exe) jako bitmapa z kanałem alfa – do pozycji klasycznego menu.
+    HBITMAP MakeIcon()
+    {
+        int sz = GetSystemMetrics(SM_CXSMICON);
+        std::wstring exe = ModuleDir() + L"\\Paker.exe";
+        HICON ico = nullptr;
+        if (ExtractIconExW(exe.c_str(), 0, nullptr, &ico, 1) < 1 || !ico) return nullptr;
+        BITMAPINFO bi = {};
+        bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        bi.bmiHeader.biWidth = sz; bi.bmiHeader.biHeight = -sz;
+        bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32; bi.bmiHeader.biCompression = BI_RGB;
+        void* bits = nullptr;
+        HDC dc = CreateCompatibleDC(nullptr);
+        HBITMAP bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+        if (bmp)
+        {
+            HGDIOBJ old = SelectObject(dc, bmp);
+            DrawIconEx(dc, 0, 0, ico, sz, sz, 0, nullptr, DI_NORMAL);
+            SelectObject(dc, old);
+        }
+        DeleteDC(dc);
+        DestroyIcon(ico);
+        return bmp;
+    }
     static int CmdAt(UINT i) { return i == 0 ? C_ZIP : (i == 1 ? C_7Z : C_ADD); }
 public:
     DragMenu() { InterlockedIncrement(&g_refs); }
-    virtual ~DragMenu() { InterlockedDecrement(&g_refs); }
+    virtual ~DragMenu() { if (m_icon) DeleteObject(m_icon); InterlockedDecrement(&g_refs); }
 
     IFACEMETHODIMP QueryInterface(REFIID riid, void** ppv) override
     {
@@ -334,6 +361,14 @@ public:
             std::wstring text = L"Paker \x2013 "; // „Paker – …”
             text += lang.t[CmdAt(i)];
             InsertMenuW(menu, index + i, MF_BYPOSITION | MF_STRING, idFirst + i, text.c_str());
+            if (!m_icon) m_icon = MakeIcon();
+            if (m_icon)
+            {
+                MENUITEMINFOW mi = { sizeof(mi) };
+                mi.fMask = MIIM_BITMAP;
+                mi.hbmpItem = m_icon;
+                SetMenuItemInfoW(menu, index + i, TRUE, &mi);
+            }
         }
         return MAKE_HRESULT(SEVERITY_SUCCESS, FACILITY_NULL, kCmds);
     }
