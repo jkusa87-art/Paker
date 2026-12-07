@@ -380,5 +380,6 @@
   "Opis jest za długi (maksymalnie około 65 000 bajtów).": "说明过长（最多约 65,000 字节）。",
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "找不到 ZIP 压缩包的结尾——文件可能已损坏。",
   "Nie udało się zapisać opisu: {0}": "无法保存说明：{0}",
-  "Opis archiwum (opcjonalnie, tylko ZIP):": "压缩包说明（可选，仅限 ZIP）："
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "压缩包说明（可选，仅限 ZIP）：",
+  "Dodaj opis…": "添加说明…"
 }

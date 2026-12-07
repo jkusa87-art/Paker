@@ -164,10 +164,11 @@ internal sealed class MainForm : Form
         statusStrip.Items.AddRange(new ToolStripItem[] { _status, _format });
 
         _noteStrip = new NoteStrip();
-        _noteStrip.ExpandClicked += () => { _noteExpanded = true; UpdateNote(); };
+        _noteStrip.ExpandClicked += () => ExpandNote();
         _notePane = new NotePane { Width = LogicalToDeviceUnits(320) };
         _notePane.CollapseClicked += () => { _noteExpanded = false; UpdateNote(); };
-        _notePane.EditClicked += () => EditComment();
+        _notePane.CancelClicked += () => { _noteExpanded = false; UpdateNote(); };
+        _notePane.SaveClicked += text => SaveComment(text);
 
         Controls.Add(_list);
         Controls.Add(_welcome);
@@ -412,6 +413,8 @@ internal sealed class MainForm : Form
     {
         _archive = null;
         _comment = null;
+        _noteExpanded = false;
+        _notePane.SetSaved("");
         UpdateNote();
         _password = null;
         _children.Clear();
@@ -821,29 +824,44 @@ internal sealed class MainForm : Form
     private void UpdateNote()
     {
         LayoutNote();
-        bool has = _archive != null && !string.IsNullOrWhiteSpace(_comment);
-        if (has) { _noteStrip.Note = _comment!.Trim(); _notePane.Note = _comment!.Trim(); }
-        _notePane.Visible = has && _noteExpanded;
-        _noteStrip.Visible = has && !_noteExpanded && _noteStrip.Width >= LogicalToDeviceUnits(120);
+        // karteczka jest zawsze widoczna przy otwartym ZIP-ie (także bez opisu – wtedy zachęca: „Dodaj opis…”)
+        bool can = _archive != null && ArchiveService.SupportsComment(_archive.FilePath);
+        _noteStrip.Note = string.IsNullOrWhiteSpace(_comment) ? "" : _comment!.Trim();
+        _notePane.Visible = can && _noteExpanded;
+        _noteStrip.Visible = can && !_noteExpanded && _noteStrip.Width >= LogicalToDeviceUnits(120);
     }
 
-    /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na pasku stanu.</summary>
+    private void ExpandNote()
+    {
+        _noteExpanded = true;
+        UpdateNote();
+        _notePane.BeginEdit();
+    }
+
+    /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na karteczce.</summary>
     private void LoadComment()
     {
         _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
+        _notePane.SetSaved(_comment ?? "");
         UpdateNote();
     }
 
+    /// <summary>Ctrl+D i menu: otwiera karteczkę do edycji.</summary>
     private void EditComment()
     {
         if (_archive == null) return;
         if (!ArchiveService.SupportsComment(_archive.FilePath))
         { Ui.Info(this, L.T("Opis archiwum można dodać tylko do plików ZIP.")); return; }
-        using var f = new CommentForm(Path.GetFileName(_archive.FilePath), _comment);
-        if (f.ShowDialog(this) != DialogResult.OK) return;
+        ExpandNote();
+    }
+
+    private void SaveComment(string text)
+    {
+        if (_archive == null) return;
         try
         {
-            ArchiveService.SetComment(_archive.FilePath, f.CommentText);
+            ArchiveService.SetComment(_archive.FilePath, text);
+            _noteExpanded = false;
             LoadComment();
         }
         catch (Exception ex) { Ui.Error(this, ex.Message); }

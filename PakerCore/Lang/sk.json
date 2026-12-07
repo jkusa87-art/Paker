@@ -380,5 +380,6 @@
   "Opis jest za długi (maksymalnie około 65 000 bajtów).": "Popis je príliš dlhý (najviac približne 65 000 bajtov).",
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Nepodarilo sa nájsť koniec archívu ZIP – súbor môže byť poškodený.",
   "Nie udało się zapisać opisu: {0}": "Popis sa nepodarilo uložiť: {0}",
-  "Opis archiwum (opcjonalnie, tylko ZIP):": "Popis archívu (voliteľný, iba ZIP):"
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Popis archívu (voliteľný, iba ZIP):",
+  "Dodaj opis…": "Pridať popis…"
 }

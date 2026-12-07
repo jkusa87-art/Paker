@@ -380,5 +380,6 @@
   "Opis jest za długi (maksymalnie około 65 000 bajtów).": "La descripción es demasiado larga (unos 65 000 bytes como máximo).",
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "No se encontró el final del archivo ZIP: puede que esté dañado.",
   "Nie udało się zapisać opisu: {0}": "No se pudo guardar la descripción: {0}",
-  "Opis archiwum (opcjonalnie, tylko ZIP):": "Descripción del archivo (opcional, solo ZIP):"
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Descripción del archivo (opcional, solo ZIP):",
+  "Dodaj opis…": "Añadir descripción…"
 }
