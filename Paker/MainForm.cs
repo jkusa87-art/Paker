@@ -703,15 +703,35 @@ internal sealed class MainForm : Form
     {
         var sel = SelectedItems();
         if (sel.Count == 0 || _archive == null) return;
-        var paths = sel.Select(s => s.Path).ToList();
-        // Rozpakowanie dopiero po upuszczeniu (gdy pulpit/Eksplorator poprosi o pliki), a nie przy starcie przeciągania.
-        var data = new LazyFileDrag(() =>
+        var arc = _archive.FilePath;
+        var strip = _folder.Length > 0 ? _folder.TrimEnd('/') + "/" : "";
+        string RelName(string path) => (strip.Length > 0 && path.StartsWith(strip, StringComparison.OrdinalIgnoreCase) ? path[strip.Length..] : path).Replace('/', '\\');
+
+        // Foldery rozwijamy do zawartości, żeby Eksplorator utworzył je razem z plikami.
+        var entries = new List<DragEntry>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var it in sel)
         {
-            if (!InvokeRequired) return ExtractTemp(paths)?.ToArray();
-            return (string[]?)Invoke(() => ExtractTemp(paths)?.ToArray());
-        });
+            if (!it.IsDirectory)
+            {
+                if (seen.Add(it.Path)) entries.Add(new DragEntry(it.Path, RelName(it.Path), false, it.Size, it.Modified));
+                continue;
+            }
+            var prefix = it.Path.TrimEnd('/') + "/";
+            if (seen.Add(it.Path)) entries.Add(new DragEntry(it.Path, RelName(it.Path), true, 0, it.Modified));
+            foreach (var c in _archive.Items)
+                if (c.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && seen.Add(c.Path))
+                    entries.Add(new DragEntry(c.Path, RelName(c.Path), c.IsDirectory, c.IsDirectory ? 0 : c.Size, c.Modified));
+        }
+        if (entries.Count == 0) return;
+
+        string? pw = _password;
+        var folder = _folder.Length > 0 ? _folder : null;
+        // Rozpakowanie dopiero po upuszczeniu (gdy cel zacznie czytać pliki); bez okien, bo działa wewnątrz wywołania COM.
+        var data = new VirtualFileDrag(entries, files =>
+            files.Count == 0 ? new Dictionary<string, string>() : ArchiveService.ExtractToTempMap(arc, pw, files, folder));
         _draggingOut = true;
-        try { _list.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Move); }
+        try { _list.DoDragDrop(data, DragDropEffects.Copy); }
         finally { _draggingOut = false; }
     }
 
