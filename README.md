@@ -41,9 +41,11 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 | 💻 **A Windows PC or laptop** (most people) | **`Paker-Setup-…exe`** | installer – run it and click “Next” |
 | 💻 Windows, no installation (e.g. USB stick) | `Paker-…-przenosny.zip` | portable version – unzip and run `Paker.exe` |
 | 📱 **An Android phone or tablet** | **`Paker-….apk`** | Android app (8.0 or newer) |
-| ⚙️ – | `Paker-…-Store.msix` | for the Microsoft Store only – **ignore** |
+| 🐧 **A Linux PC** | `Paker-Linux.AppImage` (or `.deb` / `.rpm` / `.tar.gz`) | Linux version – any distro |
+| 🎮 **A Steam Deck** (desktop mode) | `Paker-SteamOS.flatpak` | SteamOS version |
+| ⚙️ – | `Paker-…-Store.msix` | package uploaded to the Microsoft Store – not for manual installation, **you can ignore it** |
 
-> **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker is new and not expensively code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
+> **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker's installer is not yet digitally code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
 
 | | Paker | WinRAR | WinZip | 7-Zip |
 |---|:-:|:-:|:-:|:-:|
@@ -85,14 +87,16 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 
 ## 📥 Pobierz
 
-**Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) są cztery pliki – wybierz jeden:
+**Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) jest kilka plików – wybierz jeden:
 
 | Mam… | Kliknij ten plik | Co to jest |
 |---|---|---|
 | 💻 **Komputer lub laptop z Windows** (większość osób) | **`Paker-Setup-…exe`** | instalator – uruchom i klikaj „Dalej” |
 | 💻 Windows, ale bez instalowania (np. na pendrive) | `Paker-…-przenosny.zip` | wersja przenośna – rozpakuj i uruchom `Paker.exe` |
 | 📱 **Telefon lub tablet z Androidem** | **`Paker-….apk`** | aplikacja na Androida (8.0 lub nowszy) |
-| ⚙️ – | `Paker-…-Store.msix` | tylko dla Sklepu Microsoft – **pomiń** |
+| 🐧 **Komputer z Linuxem** | `Paker-Linux.AppImage` (albo `.deb` / `.rpm` / `.tar.gz`) | wersja na Linuxa – dowolna dystrybucja |
+| 🎮 **Steam Deck** (tryb pulpitu) | `Paker-SteamOS.flatpak` | wersja na SteamOS |
+| ⚙️ – | `Paker-…-Store.msix` | pakiet wgrywany do Sklepu Microsoft – nie do ręcznej instalacji, **możesz go pominąć** |
 
 Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
 
@@ -207,20 +211,14 @@ sprawdza sumę kontrolną i instaluje go po cichu z zachowaniem ustawień). Ręc
 
 ## Podpisywanie kodu / Code signing
 
-Instalator i wersja przenośna Pakera są podpisywane cyfrowo w ramach bezpłatnego programu dla projektów open
-source. Dzięki temu znika „Nieznany wydawca", a ostrzeżenia Windows SmartScreen z czasem zanikają.
+Instalator i wersja przenośna Pakera **nie są jeszcze podpisane cyfrowo**, dlatego Windows może przy pierwszym
+uruchomieniu pokazać ostrzeżenie SmartScreen albo „Nieznany wydawca”. Kod programu jest w całości w tym
+repozytorium, a pliki wydań budują się automatycznie w GitHub Actions z tego kodu. Jak przejść dalej, opisano wyżej
+(„Więcej informacji” → „Uruchom mimo to”). Wersja w Sklepie Microsoft jest podpisywana przez Microsoft.
 
-- Darmowy podpis kodu zapewnia **[SignPath.io](https://signpath.io)**, certyfikat wystawia **[SignPath Foundation](https://signpath.org)**.
-- Widocznym wydawcą podpisanych plików jest „SignPath Foundation"; nazwa projektu („Paker") znajduje się w metadanych pliku.
-- SmartScreen może jeszcze ostrzegać przy pierwszych pobraniach nowej wersji — reputacja buduje się wraz z liczbą
-  pobrań. Jak przejść dalej, opisano wyżej w sekcji **Instalacja** („Więcej informacji" → „Uruchom mimo to").
-
-**Privacy policy (required by SignPath):** This program will not transfer any information to other networked
-systems unless specifically requested by the user or the person installing or operating it. Build and release
-metadata (such as the committer name and email from the public Git history) may be shared with SignPath.io
-solely to perform code signing.
-
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+The Paker installer and portable version are **not yet digitally code-signed**, so Windows may show a SmartScreen
+warning or “Unknown publisher” on first launch. All source code is in this repository and the release files are
+built automatically by GitHub Actions from it. The Microsoft Store version is signed by Microsoft.
 
 ## Wydawanie nowej wersji
 
