@@ -119,8 +119,6 @@ internal sealed class MainForm : Form
         _list.Columns.Add(L.T("Spakowany"), LogicalToDeviceUnits(100), HorizontalAlignment.Right);
         _list.Columns.Add(L.T("Typ"), LogicalToDeviceUnits(150));
         _list.Columns.Add(L.T("Zmodyfikowano"), LogicalToDeviceUnits(140));
-        _list.Columns.Add(L.T("Metoda"), LogicalToDeviceUnits(110));
-        _list.Columns.Add("CRC32", LogicalToDeviceUnits(80));
         _list.ItemActivate += (_, _) => ActivateSelected();
         _list.ColumnClick += (_, e) => { _sortDesc = e.Column == _sortColumn && !_sortDesc; _sortColumn = e.Column; ShowFolder(_folder); };
         _list.ItemDrag += (_, _) => DragOut();
@@ -165,17 +163,32 @@ internal sealed class MainForm : Form
         _format = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleRight };
         statusStrip.Items.AddRange(new ToolStripItem[] { _status, _format });
 
-        _noteBar = new NoteBar();
-        _noteBar.EditClicked += () => EditComment();
-        _noteBar.HideClicked += () => { _noteHidden = true; UpdateNote(); };
+        _noteStrip = new NoteStrip();
+        _noteStrip.ExpandClicked += () => { _noteExpanded = true; UpdateNote(); };
+        _notePane = new NotePane { Width = LogicalToDeviceUnits(320) };
+        _notePane.CollapseClicked += () => { _noteExpanded = false; UpdateNote(); };
+        _notePane.EditClicked += () => EditComment();
 
         Controls.Add(_list);
         Controls.Add(_welcome);
-        Controls.Add(_noteBar);
+        Controls.Add(_notePane);
         Controls.Add(addrPanel);
         Controls.Add(tools);
         Controls.Add(menu);
         Controls.Add(statusStrip);
+        Controls.Add(_noteStrip);
+        _noteStrip.BringToFront();
+        void PlaceStrip()
+        {
+            var last = tools.Items.Count > 0 ? tools.Items[tools.Items.Count - 1] : null;
+            int left = (last?.Bounds.Right ?? 0) + LogicalToDeviceUnits(16);
+            int top = tools.Top + LogicalToDeviceUnits(6);
+            _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, tools.Height - LogicalToDeviceUnits(12)));
+            if (_noteStrip.Width < LogicalToDeviceUnits(120)) _noteStrip.Visible = false; else UpdateNote();
+        }
+        tools.SizeChanged += (_, _) => PlaceStrip();
+        Resize += (_, _) => PlaceStrip();
+        Shown += (_, _) => PlaceStrip();
         MainMenuStrip = menu;
 
         foreach (Control c in new Control[] { this, _list, _welcome })
@@ -460,8 +473,6 @@ internal sealed class MainForm : Form
             }
             it.SubItems.Add(Ui.TypeName(i.Name, i.IsDirectory));
             it.SubItems.Add(i.Modified?.ToString("yyyy-MM-dd HH:mm") ?? "");
-            it.SubItems.Add(i.IsDirectory ? "" : i.Method);
-            it.SubItems.Add(i.IsDirectory || i.Crc == 0 ? "" : i.Crc.ToString("X8"));
             if (i.IsEncrypted) it.ForeColor = Color.FromArgb(160, 70, 0);
             _list.Items.Add(it);
         }
@@ -797,21 +808,22 @@ internal sealed class MainForm : Form
     }
 
     private string? _comment;
-    private bool _noteHidden;
-    private readonly NoteBar _noteBar;
+    private bool _noteExpanded;
+    private readonly NoteStrip _noteStrip;
+    private readonly NotePane _notePane;
 
     private void UpdateNote()
     {
-        bool show = _archive != null && !_noteHidden && !string.IsNullOrWhiteSpace(_comment);
-        if (show) _noteBar.Note = _comment!.Trim();
-        _noteBar.Visible = show;
+        bool has = _archive != null && !string.IsNullOrWhiteSpace(_comment);
+        if (has) { _noteStrip.Note = _comment!.Trim(); _notePane.Note = _comment!.Trim(); }
+        _notePane.Visible = has && _noteExpanded;
+        _noteStrip.Visible = has && !_noteExpanded && _noteStrip.Width >= LogicalToDeviceUnits(120);
     }
 
     /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na pasku stanu.</summary>
     private void LoadComment()
     {
         _comment = _archive == null ? null : ArchiveService.ReadComment(_archive.FilePath);
-        _noteHidden = false;
         UpdateNote();
     }
 
