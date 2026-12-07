@@ -679,14 +679,22 @@ public static class ArchiveService
     /// <summary>Wypakowuje pojedyncze pliki do folderu tymczasowego (podgląd, przeciąganie do Eksploratora).</summary>
     public static List<string> ExtractToTemp(string archivePath, string? password, IReadOnlyCollection<string> paths, string? stripPrefix,
         IProgress<ProgressInfo>? progress = null, CancellationToken ct = default)
+        => ExtractToTempMap(archivePath, password, paths, stripPrefix, progress, ct).Values.ToList();
+
+    /// <summary>Jak <see cref="ExtractToTemp"/>, ale zwraca słownik: ścieżka wpisu w archiwum → plik tymczasowy.</summary>
+    public static Dictionary<string, string> ExtractToTempMap(string archivePath, string? password, IReadOnlyCollection<string> paths, string? stripPrefix,
+        IProgress<ProgressInfo>? progress = null, CancellationToken ct = default)
     {
         var dir = Path.Combine(Path.GetTempPath(), "Paker", Guid.NewGuid().ToString("N")[..8]);
         Extract(archivePath, dir, new ExtractOptions { Password = password, OnlyPaths = paths, StripPrefix = stripPrefix }, progress, ct);
-        return paths.Select(p =>
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in paths)
         {
             var rel = string.IsNullOrEmpty(stripPrefix) ? p : p[(stripPrefix.TrimEnd('/').Length + 1)..];
-            return Path.Combine(dir, rel.Replace('/', Path.DirectorySeparatorChar));
-        }).Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
+            var full = Path.Combine(dir, rel.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(full) || Directory.Exists(full)) map[p] = full;
+        }
+        return map;
     }
 }
 

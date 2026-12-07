@@ -106,6 +106,9 @@ internal sealed class CreateArchiveForm : Form
         Theme.Hook(this);
     }
 
+    /// <summary>Folder, w którym ma powstać archiwum (np. folder, nad którym puszczono pliki prawym przyciskiem); null = obok plików.</summary>
+    public static string? DestinationFolder { get; set; }
+
     public static string SuggestName(IReadOnlyList<string> sources, OutputFormat format)
     {
         var first = Path.GetFullPath(sources[0]).TrimEnd('\\', '/');
@@ -116,7 +119,7 @@ internal sealed class CreateArchiveForm : Form
         else
             baseName = Path.GetFileName(dir) is { Length: > 0 } d ? d : L.T("Archiwum");
         if (format == OutputFormat.GZip && sources.Count == 1 && File.Exists(first)) baseName = Path.GetFileName(first);
-        return Path.Combine(dir, baseName + OutputFormats.Extension(format));
+        return Path.Combine(DestinationFolder ?? dir, baseName + OutputFormats.Extension(format));
     }
 
     private static string StripKnownExt(string path)
