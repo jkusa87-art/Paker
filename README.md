@@ -28,6 +28,7 @@
 | Platform / Platforma | One-click download / Szybkie pobieranie |
 |---|---|
 | 💻 **Windows** 10 / 11 | **[⬇ Paker-Windows.exe](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows.exe)** |
+| 🛍️ **Microsoft Store** (Windows 10 / 11) | **[⬇ Get it from Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** |
 | 📱 **Android** 8+ | **[⬇ Paker-Android.apk](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk)** |
 | 🐧 **Linux** (any distro, AppImage) | **[⬇ Paker-Linux.AppImage](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage)** |
 | 🎮 **SteamOS / Steam Deck** (Flatpak, desktop mode) | **[⬇ Paker-SteamOS.flatpak](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-SteamOS.flatpak)** |
@@ -86,6 +87,8 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 **Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja MIT).
 
 ## 📥 Pobierz
+
+**Wolisz Sklep?** Paker jest też w **[Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** – instalacja i aktualizacje jednym kliknięciem.
 
 **Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) jest kilka plików – wybierz jeden:
 
