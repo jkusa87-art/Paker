@@ -473,7 +473,7 @@ internal sealed class MainForm : Form
         int files = items.Count(i => !i.IsDirectory), dirs = items.Count(i => i.IsDirectory);
         var total = _archive.Items.Where(i => !i.IsDirectory).ToList();
         _status.Text = L.F("Tutaj: {0} folderów, {1} plików   |   Razem w archiwum: {2} plików, {3}", dirs, files, total.Count, Ui.Size(total.Sum(i => i.Size))) +
-                       (_archive.TotalPacked > 0 && _archive.TotalSize > 0 ? $" (spakowane do {Ui.Size(_archive.TotalPacked)}, {100.0 * _archive.TotalPacked / _archive.TotalSize:0}%)" : "") + CommentSuffix();
+                       (_archive.TotalPacked > 0 && _archive.TotalSize > 0 ? $" (spakowane do {Ui.Size(_archive.TotalPacked)}, {100.0 * _archive.TotalPacked / _archive.TotalSize:0}%)" : "");
         UpdateActions();
     }
 
@@ -834,14 +834,6 @@ internal sealed class MainForm : Form
         UpdateNote();
     }
 
-    private string CommentSuffix()
-    {
-        if (string.IsNullOrWhiteSpace(_comment)) return "";
-        var line = _comment.Replace("\r", "").Split('\n')[0].Trim();
-        if (line.Length > 60) line = line[..60] + "…";
-        return "   |   " + L.T("Opis") + ": " + line;
-    }
-
     private void EditComment()
     {
         if (_archive == null) return;
@@ -853,7 +845,6 @@ internal sealed class MainForm : Form
         {
             ArchiveService.SetComment(_archive.FilePath, f.CommentText);
             LoadComment();
-            _status.Text = (_status.Text.Contains("   |   " + L.T("Opis") + ": ") ? _status.Text[.._status.Text.IndexOf("   |   " + L.T("Opis") + ": ", StringComparison.Ordinal)] : _status.Text) + CommentSuffix();
         }
         catch (Exception ex) { Ui.Error(this, ex.Message); }
     }
