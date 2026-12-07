@@ -381,5 +381,6 @@
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Impossible de trouver la fin de l’archive ZIP – le fichier est peut-être endommagé.",
   "Nie udało się zapisać opisu: {0}": "Impossible d’enregistrer la description : {0}",
   "Opis archiwum (opcjonalnie, tylko ZIP):": "Description de l’archive (facultative, ZIP uniquement) :",
-  "Dodaj opis…": "Ajouter une description…"
+  "Dodaj opis…": "Ajouter une description…",
+  "Edytuj": "Modifier"
 }

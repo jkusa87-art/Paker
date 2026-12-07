@@ -381,5 +381,6 @@
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "ZIP arşivinin sonu bulunamadı – dosya hasarlı olabilir.",
   "Nie udało się zapisać opisu: {0}": "Açıklama kaydedilemedi: {0}",
   "Opis archiwum (opcjonalnie, tylko ZIP):": "Arşiv açıklaması (isteğe bağlı, yalnızca ZIP):",
-  "Dodaj opis…": "Açıklama ekle…"
+  "Dodaj opis…": "Açıklama ekle…",
+  "Edytuj": "Düzenle"
 }

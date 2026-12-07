@@ -73,7 +73,8 @@ internal sealed class NotePane : Control
     public event Action? CollapseClicked, CancelClicked;
     public event Action<string>? SaveClicked;
     private readonly TextBox _box;
-    private readonly Button _save, _cancel;
+    private readonly Button _save, _cancel, _edit;
+    private bool _editing;
     private string _saved = "";
     private Rectangle _collapse;
     private float S => DeviceDpi / 96f;
@@ -88,23 +89,41 @@ internal sealed class NotePane : Control
         _box = new TextBox { Multiline = true, WordWrap = true, ScrollBars = ScrollBars.Vertical, AcceptsReturn = true, MaxLength = 60000 };
         _save = new Button { Text = L.T("Zapisz"), Enabled = false };
         _cancel = new Button { Text = L.T("Anuluj") };
-        Controls.AddRange(new Control[] { _box, _save, _cancel });
+        _edit = new Button { Text = L.T("Edytuj") };
+        Controls.AddRange(new Control[] { _box, _save, _cancel, _edit });
+        _box.ReadOnly = true;
+        ApplyMode();
         _box.TextChanged += (_, _) => _save.Enabled = _box.Text != _saved;
         _box.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter && e.Control && _save.Enabled) { e.SuppressKeyPress = true; DoSave(); }
-            else if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; CollapseClicked?.Invoke(); }
+            else if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; if (_editing) CancelEdit(); else CollapseClicked?.Invoke(); }
         };
         _save.Click += (_, _) => DoSave();
-        _cancel.Click += (_, _) => { _box.Text = _saved; CancelClicked?.Invoke(); };
+        _cancel.Click += (_, _) => CancelEdit();
+        _edit.Click += (_, _) => BeginEdit();
     }
 
     private void DoSave() => SaveClicked?.Invoke(_box.Text.Trim());
 
     /// <summary>Ustawia zapisany w archiwum opis (i odrzuca niezapisany szkic).</summary>
-    public void SetSaved(string text) { _saved = text ?? ""; _box.Text = _saved; _save.Enabled = false; }
+    public void SetSaved(string text) { _saved = text ?? ""; _editing = false; _box.Text = _saved; _save.Enabled = false; ApplyMode(); }
 
-    public void BeginEdit() { _box.Focus(); _box.SelectionStart = _box.TextLength; }
+    /// <summary>Przechodzi do edycji opisu (przycisk „Edytuj” / „Dodaj opis…”, Ctrl+D).</summary>
+    public void BeginEdit() { _editing = true; ApplyMode(); _box.Focus(); _box.SelectionStart = _box.TextLength; }
+
+    private void CancelEdit() { _box.Text = _saved; _editing = false; ApplyMode(); CancelClicked?.Invoke(); }
+
+    /// <summary>Podgląd: sam opis + przycisk „Edytuj”. Edycja: pole tekstowe + „Zapisz” / „Anuluj”.</summary>
+    private void ApplyMode()
+    {
+        _box.ReadOnly = !_editing;
+        _edit.Text = _saved.Length == 0 ? L.T("Dodaj opis…") : L.T("Edytuj");
+        _edit.Visible = !_editing;
+        _save.Visible = _cancel.Visible = _editing;
+        _box.TabStop = _editing;
+        PerformLayout();
+    }
 
     /// <summary>Szerokość widoczna na ekranie: przy zmaksymalizowanym oknie krawędź okna bywa poza ekranem, więc przycinamy do obszaru roboczego.</summary>
     private int VisibleWidth
@@ -136,6 +155,7 @@ internal sealed class NotePane : Control
         int th = TextRenderer.MeasureText(L.T("Opis archiwum"), bold, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Height;
         int bh = (int)(28 * S), bw = (int)(84 * S);
         int by = r.Bottom - (int)(10 * S) - bh;
+        _edit.SetBounds(r.Right - pad - bw - (int)(30 * S), by, bw + (int)(30 * S), bh);
         _cancel.SetBounds(r.Right - pad - bw, by, bw, bh);
         _save.SetBounds(r.Right - pad - 2 * bw - (int)(8 * S), by, bw, bh);
         int top = r.Y + (int)(5 * S) + th + (int)(6 * S);

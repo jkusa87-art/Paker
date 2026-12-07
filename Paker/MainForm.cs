@@ -167,7 +167,6 @@ internal sealed class MainForm : Form
         _noteStrip.ExpandClicked += () => ExpandNote();
         _notePane = new NotePane { Width = LogicalToDeviceUnits(320) };
         _notePane.CollapseClicked += () => { _noteExpanded = false; UpdateNote(); };
-        _notePane.CancelClicked += () => { _noteExpanded = false; UpdateNote(); };
         _notePane.SaveClicked += text => SaveComment(text);
 
         Controls.Add(_list);
@@ -817,10 +816,7 @@ internal sealed class MainForm : Form
         int left = _tools.Padding.Left + LogicalToDeviceUnits(16);
         foreach (ToolStripItem i in _tools.Items) left += i.Width + i.Margin.Horizontal;
         int top = _tools.Top + LogicalToDeviceUnits(6);
-        int desired = ClientSize.Width - left;
-        int maxW = (int)(ClientSize.Width * 0.6);
-        int minW = Math.Min(LogicalToDeviceUnits(240), (int)(ClientSize.Width * 0.7));
-        int w = Math.Max(minW, Math.Min(desired, maxW));
+        int w = Math.Max(LogicalToDeviceUnits(160), ClientSize.Width - left); // dokładnie tyle co zwinięta karteczka
         if (_notePane.Width != w) _notePane.Width = w;
         _noteStrip.SetBounds(left, top, Math.Max(0, ClientSize.Width - left - LogicalToDeviceUnits(10)), Math.Max(0, _tools.Height - LogicalToDeviceUnits(12)));
     }
@@ -839,7 +835,6 @@ internal sealed class MainForm : Form
     {
         _noteExpanded = true;
         UpdateNote();
-        _notePane.BeginEdit();
     }
 
     /// <summary>Wczytuje opis archiwum (ZIP) i pokazuje go na karteczce.</summary>
@@ -857,6 +852,7 @@ internal sealed class MainForm : Form
         if (!ArchiveService.SupportsComment(_archive.FilePath))
         { Ui.Info(this, L.T("Opis archiwum można dodać tylko do plików ZIP.")); return; }
         ExpandNote();
+        _notePane.BeginEdit();
     }
 
     private void SaveComment(string text)
@@ -865,7 +861,6 @@ internal sealed class MainForm : Form
         try
         {
             ArchiveService.SetComment(_archive.FilePath, text);
-            _noteExpanded = false;
             LoadComment();
         }
         catch (Exception ex) { Ui.Error(this, ex.Message); }

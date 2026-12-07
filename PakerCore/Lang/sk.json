@@ -381,5 +381,6 @@
   "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "Nepodarilo sa nájsť koniec archívu ZIP – súbor môže byť poškodený.",
   "Nie udało się zapisać opisu: {0}": "Popis sa nepodarilo uložiť: {0}",
   "Opis archiwum (opcjonalnie, tylko ZIP):": "Popis archívu (voliteľný, iba ZIP):",
-  "Dodaj opis…": "Pridať popis…"
+  "Dodaj opis…": "Pridať popis…",
+  "Edytuj": "Upraviť"
 }
