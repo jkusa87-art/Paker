@@ -98,6 +98,8 @@ public sealed class CreateOptions
     public bool ContentsOnly { get; set; }
     /// <summary>Hasło (tylko ZIP – szyfrowanie AES-256).</summary>
     public string? Password { get; set; }
+    /// <summary>Opis archiwum (tylko ZIP).</summary>
+    public string? Comment { get; set; }
 }
 
 public class PakerException(string message, Exception? inner = null) : Exception(message, inner)

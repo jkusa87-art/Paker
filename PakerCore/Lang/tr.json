@@ -370,5 +370,15 @@
   "Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.": "Paker komutları sağ tık menüsüne eklendi (Nautilus: Betikler → Paker, Dolphin ve Nemo: Paker). Dosya yöneticisini yeniden başlatmanız gerekebilir.",
   "Polecenia Pakera zostały usunięte z menu menedżera plików.": "Paker komutları dosya yöneticisi menüsünden kaldırıldı.",
   "Zaktualizuj Pakera w Centrum oprogramowania (Discover / GNOME Software) albo poleceniem: flatpak update": "Paker’i yazılım merkezinden (Discover / GNOME Yazılımlar) ya da şu komutla güncelleyin: flatpak update",
-  "spakowane do": "paketlenmiş boyut"
+  "spakowane do": "paketlenmiş boyut",
+  "Opis archiwum": "Arşiv açıklaması",
+  "Tekst zapisany w pliku ZIP – zobaczą go też inne programy, np. 7-Zip i WinRAR. Zostaw puste, aby usunąć opis.": "ZIP dosyasında saklanan metin – 7-Zip ve WinRAR gibi diğer programlar da bunu gösterir. Açıklamayı kaldırmak için boş bırakın.",
+  "Opis archiwum…": "Arşiv açıklaması…",
+  "Opis": "Açıklama",
+  "Opis archiwum:": "Arşiv açıklaması:",
+  "Opis archiwum można dodać tylko do plików ZIP.": "Arşiv açıklaması yalnızca ZIP dosyalarına eklenebilir.",
+  "Opis jest za długi (maksymalnie około 65 000 bajtów).": "Açıklama çok uzun (en fazla yaklaşık 65.000 bayt).",
+  "Nie znaleziono końca archiwum ZIP – plik może być uszkodzony.": "ZIP arşivinin sonu bulunamadı – dosya hasarlı olabilir.",
+  "Nie udało się zapisać opisu: {0}": "Açıklama kaydedilemedi: {0}",
+  "Opis archiwum (opcjonalnie, tylko ZIP):": "Arşiv açıklaması (isteğe bağlı, yalnızca ZIP):"
 }
