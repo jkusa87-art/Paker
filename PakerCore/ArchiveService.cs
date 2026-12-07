@@ -598,7 +598,6 @@ public static class ArchiveService
     {
         try
         {
-            if (!SupportsComment(path)) return null;
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             if (!FindEndRecord(fs, out var pos, out var len) || len == 0) return null;
             var b = new byte[len];
