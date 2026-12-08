@@ -24,14 +24,14 @@ public partial class MainActivity
 
         while (true)
         {
-            var (ok, peers) = await Run(L.T("Szukam komputerów w sieci…"), (_, busy, ct) =>
+            var (ok, peers) = await Run(L.T("Szukam urządzeń w sieci…"), (_, busy, ct) =>
                 LanReceiver.DiscoverAsync(TimeSpan.FromSeconds(2.5), ct).GetAwaiter().GetResult(), usePassword: false, indeterminate: true);
             if (!ok || peers == null) return;
 
             var options = peers.Select(p => $"💻  {p.Name}  ({p.EndPoint.Address})").ToList();
-            options.Add(L.T("⌨  Wpisz adres komputera…"));
+            options.Add(L.T("⌨  Wpisz adres urządzenia…"));
             options.Add(L.T("🔄  Szukaj ponownie"));
-            var title = peers.Count > 0 ? L.T("Wybierz komputer") : L.T("Nie znaleziono komputera z otwartym oknem „Wyślij przez Paker”");
+            var title = peers.Count > 0 ? L.T("Wybierz urządzenie") : L.T("Nie znaleziono urządzenia z otwartym oknem „Wyślij przez Paker”");
             var c = await Dialogs.Choose(this, title, options.ToArray());
             if (c < 0) return;
             if (c == options.Count - 1) continue; // szukaj ponownie
@@ -44,8 +44,8 @@ public partial class MainActivity
 
             // ręczny adres (gdy wyszukiwanie jest blokowane przez router lub zaporę)
             var prefs = GetSharedPreferences("paker", FileCreationMode.Private)!;
-            var text = await Dialogs.Text(this, L.T("Adres komputera"),
-                L.T("Wpisz adres pokazany w oknie „Wyślij przez Paker” na komputerze, np. 192.168.1.10"),
+            var text = await Dialogs.Text(this, L.T("Adres urządzenia"),
+                L.T("Wpisz adres pokazany w oknie „Wyślij przez Paker” na drugim urządzeniu, np. 192.168.1.10"),
                 prefs.GetString(PrefLastAddress, "") ?? "", "192.168.1.10");
             if (text == null) continue;
             if (!LanProtocol.TryParseEndPoint(text, out var ep))
@@ -78,7 +78,7 @@ public partial class MainActivity
             Directory.CreateDirectory(dir);
             string? path = null;
             long total = 0;
-            var (ok, res) = await Run(L.T("Pobieranie z komputera"), (_, busy, ct) =>
+            var (ok, res) = await Run(L.T("Pobieranie z drugiego urządzenia"), (_, busy, ct) =>
                 LanReceiver.ReceiveAsync(ep, code, (name, size) =>
                     {
                         path = System.IO.Path.Combine(dir, name);
@@ -99,7 +99,7 @@ public partial class MainActivity
                 case LanReceiveStatus.Gone:
                     await Dialogs.Info(this, L.T("Plik niedostępny"),
                         L.T("Ten plik nie jest już udostępniany: kod wygasł, plik został już pobrany albo trzy razy wpisano zły kod.\n\n") +
-                        L.T("Na komputerze kliknij „Nowy kod” albo wyślij plik jeszcze raz."));
+                        L.T("Na drugim urządzeniu kliknij „Nowy kod” albo wyślij plik jeszcze raz."));
                     return;
                 case LanReceiveStatus.Busy:
                     await Dialogs.Info(this, L.T("Plik jest pobierany"), L.T("Ktoś właśnie pobiera ten plik. Spróbuj ponownie za chwilę."));

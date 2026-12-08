@@ -115,8 +115,8 @@ public partial class MainActivity : Activity
         var bOpen = BigButton(L.T("📂  Otwórz archiwum"), true);
         var bPackFiles = BigButton(L.T("🗜️  Spakuj pliki"), false);
         var bPackFolder = BigButton(L.T("📁  Spakuj folder"), false);
-        var bReceive = BigButton(L.T("📥  Pobierz plik z komputera"), false);
-        var bSend = BigButton(L.T("📤  Wyślij plik na komputer"), false);
+        var bReceive = BigButton(L.T("📥  Odbierz z innego urządzenia"), false);
+        var bSend = BigButton(L.T("📤  Wyślij na inne urządzenie"), false);
         bOpen.Click += async (_, _) => await PickArchive();
         bPackFiles.Click += async (_, _) => await PickFilesToPack();
         bPackFolder.Click += async (_, _) => await PickFolderToPack();
@@ -213,17 +213,17 @@ public partial class MainActivity : Activity
             menu.Add(0, 1, 0, L.T("Wypakuj wszystko"));
             menu.Add(0, 2, 0, L.T("Testuj archiwum"));
             menu.Add(0, 3, 0, L.T("Informacje"));
-            menu.Add(0, 10, 0, L.T("Wyślij na komputer"));
+            menu.Add(0, 10, 0, L.T("Wyślij na inne urządzenie"));
             menu.Add(0, 4, 0, L.T("Zamknij archiwum"));
         }
         else
         {
             menu.Add(0, 5, 0, L.T("Otwórz archiwum"));
-            menu.Add(0, 9, 0, L.T("Pobierz plik z komputera"));
-            menu.Add(0, 11, 0, L.T("Wyślij plik na komputer"));
+            menu.Add(0, 9, 0, L.T("Odbierz z innego urządzenia"));
+            menu.Add(0, 11, 0, L.T("Wyślij na inne urządzenie"));
         }
         menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
-        menu.Add(0, 12, 0, L.T("Jak przesyłać pliki między komputerem a telefonem"));
+        menu.Add(0, 12, 0, L.T("Jak przesyłać pliki między urządzeniami"));
         menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
         menu.Add(0, 7, 0, L.T("O programie"));
         return true;
@@ -326,7 +326,7 @@ public partial class MainActivity : Activity
     private async Task PackOrSend(List<AUri> uris)
     {
         var c = await Dialogs.Choose(this, uris.Count == 1 ? Storage.DisplayName(this, uris[0]) : L.F("{0} elementów", uris.Count),
-            new[] { L.T("🗜️  Spakuj"), L.T("💻  Wyślij na komputer") });
+            new[] { L.T("🗜️  Spakuj"), L.T("💻  Wyślij na inne urządzenie") });
         if (c == 0) await PackUris(uris);
         else if (c == 1) await SendUris(uris);
     }
@@ -632,7 +632,7 @@ public partial class MainActivity : Activity
             if (!ok) return;
             var size = new FileInfo(dest).Length;
             var choice = await Dialogs.Choose(this, L.F("Gotowe: {0} ({1})", System.IO.Path.GetFileName(dest), Ui.Size(size)),
-                new[] { L.T("📤  Udostępnij (wyślij)"), L.T("📦  Otwórz w Pakerze"), L.T("💻  Wyślij na komputer"), L.T("✔  OK – zapisano w Pobrane / Paker") });
+                new[] { L.T("📤  Udostępnij (wyślij)"), L.T("📦  Otwórz w Pakerze"), L.T("💻  Wyślij na inne urządzenie"), L.T("✔  OK – zapisano w Pobrane / Paker") });
             if (choice == 0)
             {
                 var s = new Intent(Intent.ActionSend);

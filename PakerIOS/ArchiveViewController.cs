@@ -106,7 +106,7 @@ internal sealed class ArchiveViewController : UITableViewController
         {
             UIAction.Create(L.T("Wypakuj wszystko"), UIImage.GetSystemImage("square.and.arrow.down"), null, async _ => await ExtractAll()),
             UIAction.Create(L.T("Udostępnij"), UIImage.GetSystemImage("square.and.arrow.up"), null, _ => Ui.Share(this, _s.Path)),
-            UIAction.Create(L.T("Wyślij na komputer"), UIImage.GetSystemImage("laptopcomputer"), null, async _ => await Transfer.ShareOnNetwork(this, _s.Path, _s.Name)),
+            UIAction.Create(L.T("Wyślij na inne urządzenie"), UIImage.GetSystemImage("laptopcomputer"), null, async _ => await Transfer.ShareOnNetwork(this, _s.Path, _s.Name)),
             UIAction.Create(L.T("Testuj archiwum"), UIImage.GetSystemImage("checkmark.seal"), null, async _ => await TestArchive()),
             UIAction.Create(L.T("Informacje"), UIImage.GetSystemImage("info.circle"), null, async _ => await ShowInfo()),
         });
@@ -176,7 +176,7 @@ internal sealed class ArchiveViewController : UITableViewController
                 var f = await ExtractOne(item);
                 if (f != null) Ui.Share(this, f, tableView.CellAt(indexPath));
             }),
-            UIAction.Create(L.T("Wyślij na komputer"), UIImage.GetSystemImage("laptopcomputer"), null, async _ =>
+            UIAction.Create(L.T("Wyślij na inne urządzenie"), UIImage.GetSystemImage("laptopcomputer"), null, async _ =>
             {
                 var f = await ExtractOne(item);
                 if (f != null) await Transfer.ShareOnNetwork(this, f, item.Name);

@@ -46,7 +46,7 @@ internal static class Packing
     public static async Task AfterCreated(UIViewController vc, string dest)
     {
         var c = await Ui.Choose(vc, L.F("Gotowe: {0} ({1})", Path.GetFileName(dest), Ui.Size(new FileInfo(dest).Length)), null,
-            new[] { L.T("📤  Udostępnij (wyślij)"), L.T("💻  Wyślij na komputer"), L.T("📁  Pokaż pliki Pakera") });
+            new[] { L.T("📤  Udostępnij (wyślij)"), L.T("💻  Wyślij na inne urządzenie"), L.T("📁  Pokaż pliki Pakera") });
         if (c == 0) Ui.Share(vc, dest);
         else if (c == 1) await Transfer.ShareOnNetwork(vc, dest, Path.GetFileName(dest));
         else if (c == 2) Ui.ShowInFiles(Ui.Documents);
