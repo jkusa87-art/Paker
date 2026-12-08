@@ -21,7 +21,7 @@
     <p data-i18n="tagline">archiwizator ZIP, RAR, 7z – w przeglądarce</p>
   </div>
   <div class="top-actions">
-    <button id="installBtn" class="ghost" hidden data-i18n="install">Zainstaluj</button>
+    <button id="favBtn" class="ghost fav-btn"><span aria-hidden="true">⭐</span> <span data-i18n="favBtn">Dodaj skrót</span></button>
     <button id="langBtn" class="ghost" aria-label="Language">EN</button>
   </div>
 </header>
@@ -153,6 +153,32 @@
     <input type="password" id="pwInput" autocomplete="off" autofocus>
     <menu><button value="cancel" class="ghost" data-i18n="cancel">Anuluj</button>
       <button value="ok" class="primary" data-i18n="ok">OK</button></menu>
+  </form>
+</dialog>
+
+<!-- Okno: ulubione / skrót -->
+<dialog id="favDialog" class="fav-dialog">
+  <form method="dialog">
+    <h3 data-i18n="favTitle">Zapisz Pakera, żeby mieć go zawsze pod ręką</h3>
+    <div id="favInstall" class="fav-opt" hidden>
+      <div class="fav-head">📌 <b data-i18n="favInstallTitle">Skrót na pulpicie / ekranie głównym</b></div>
+      <p class="muted" data-i18n="favInstallDesc">Paker otworzy się jak zwykły program – we własnym oknie, także bez internetu.</p>
+      <button type="button" id="favInstallBtn" class="primary" data-i18n="favInstallGo">Utwórz skrót</button>
+    </div>
+    <div class="fav-opt">
+      <div class="fav-head">⭐ <b data-i18n="favBookmarkTitle">Dodaj do ulubionych (zakładek)</b></div>
+      <p id="favBookmarkHow"></p>
+    </div>
+    <div class="fav-opt" id="favManual">
+      <div class="fav-head">📱 <b id="favManualTitle"></b></div>
+      <p id="favManualHow"></p>
+    </div>
+    <div class="fav-opt">
+      <div class="fav-head">🔗 <b data-i18n="favLinkTitle">Link do Pakera</b></div>
+      <div class="fav-link"><input id="favUrl" readonly><button type="button" id="favCopy" data-i18n="copy">Kopiuj</button>
+        <button type="button" id="favShare" hidden data-i18n="share">Udostępnij</button></div>
+    </div>
+    <menu><button value="close" class="ghost" data-i18n="close" autofocus>Zamknij</button></menu>
   </form>
 </dialog>
 
