@@ -37,6 +37,12 @@ internal static class Desktop
 
     public static bool IsFlatpak => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID"));
 
+    /// <summary>macOS – ten sam program (Avalonia), ale bez integracji z pulpitem Linuksa (xdg, menu menedżerów plików).</summary>
+    public static bool IsMac => OperatingSystem.IsMacOS();
+
+    /// <summary>Czy dostępne są polecenia w menu menedżera plików i ustawianie programu domyślnego (tylko Linux poza Flatpakiem).</summary>
+    public static bool HasDesktopIntegration => !IsFlatpak && !IsMac;
+
     private static string Quote(string s) => s.Contains(' ') ? "\"" + s + "\"" : s;
 
     private static string DataHome
@@ -53,6 +59,7 @@ internal static class Desktop
     {
         try
         {
+            if (IsMac) { Process.Start(new ProcessStartInfo("open") { ArgumentList = { path }, UseShellExecute = false }); return; }
             if (IsFlatpak) Run("xdg-open", path);
             else Process.Start(new ProcessStartInfo("xdg-open") { ArgumentList = { path }, UseShellExecute = false });
         }
@@ -62,6 +69,11 @@ internal static class Desktop
     /// <summary>Pokazuje plik w menedżerze plików (zaznaczony, jeśli się da).</summary>
     public static void Reveal(string path)
     {
+        if (IsMac)
+        {
+            try { Process.Start(new ProcessStartInfo("open") { ArgumentList = { "-R", path }, UseShellExecute = false }); } catch { }
+            return;
+        }
         try
         {
             var uri = new Uri(path).AbsoluteUri;
@@ -96,6 +108,7 @@ internal static class Desktop
     /// <summary>Ustawia Pakera jako program domyślny dla archiwów. Zwraca true, gdy się udało.</summary>
     public static bool SetAsDefault()
     {
+        if (IsMac) return false; // macOS: Finder → Informacje → „Otwórz za pomocą” → „Zmień wszystkie…”
         EnsureDesktopEntry();
         var args = new List<string> { "default", AppId + ".desktop" };
         args.AddRange(MimeTypes);
@@ -167,6 +180,7 @@ internal static class Desktop
     /// <summary>Dodaje polecenia Pakera do menu Nautilus, Nemo, Caja i Dolphin (pod prawym przyciskiem myszy).</summary>
     public static void InstallFileManagerMenu()
     {
+        if (IsMac) return;
         EnsureDesktopEntry();
         var cmd = LaunchCommand;
         var archiveMimes = string.Join(";", MimeTypes);

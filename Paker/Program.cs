@@ -7,7 +7,7 @@ internal static class Program
 {
     /// <summary>Polecenia, które Eksplorator wywołuje osobno dla każdego zaznaczonego pliku – zbieramy je w jedno.</summary>
     private static readonly HashSet<string> MultiCommands = new(StringComparer.OrdinalIgnoreCase)
-        { "/add", "/zip", "/7z", "/extract-here", "/extract-folder" };
+        { "/add", "/zip", "/7z", "/extract-here", "/extract-folder", "/send" };
 
     [STAThread]
     private static void Main(string[] args)
@@ -74,6 +74,13 @@ internal static class Program
                 case "/test":
                     foreach (var f in files) TestOnly(f);
                     break;
+                case "/send": // „Wyślij przez Paker” – na telefon w tej samej sieci
+                    SendForm.Run(null, files);
+                    break;
+                case "/receive": // „Odbierz plik” – z telefonu (kod pokazuje telefon); opcjonalnie folder docelowy
+                    // "%V" dla katalogu głównego dysku ("C:\") dociera jako C:" – naprawiamy
+                    ReceiveForm.Run(null, files.Select(a => a.Trim('"')).Select(a => a.Length == 2 && a[1] == ':' ? a + "\\" : a).FirstOrDefault(Directory.Exists));
+                    break;
                 case "/setup": // wywoływane przez instalator
                     ShellIntegration.ApplyFromArgs(files);
                     break;
@@ -98,6 +105,8 @@ internal static class Program
                         L.T("Paker.exe [archiwum]\n") +
                         L.T("Paker.exe /add | /zip | /7z  pliki…\n") +
                         L.T("Paker.exe /extract-here | /extract-folder | /extract-to | /test  archiwum…\n") +
+                        L.T("Paker.exe /send  pliki…  (wyślij na telefon)\n") +
+                        L.T("Paker.exe /receive [folder]  (odbierz z telefonu)\n") +
                         "Paker.exe /settings | /register | /unregister");
                     break;
             }

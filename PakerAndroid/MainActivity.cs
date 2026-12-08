@@ -26,7 +26,7 @@ namespace Paker.Droid;
 // „Udostępnij” → Spakuj w Pakerze
 [IntentFilter(new[] { Intent.ActionSend, Intent.ActionSendMultiple }, Categories = new[] { Intent.CategoryDefault },
     DataMimeType = "*/*", Label = "@string/pack_with_paker")]
-public class MainActivity : Activity
+public partial class MainActivity : Activity
 {
     private static readonly Color Orange = Color.ParseColor("#E8711C");
 
@@ -115,9 +115,13 @@ public class MainActivity : Activity
         var bOpen = BigButton(L.T("📂  Otwórz archiwum"), true);
         var bPackFiles = BigButton(L.T("🗜️  Spakuj pliki"), false);
         var bPackFolder = BigButton(L.T("📁  Spakuj folder"), false);
+        var bReceive = BigButton(L.T("📥  Pobierz plik z komputera"), false);
+        var bSend = BigButton(L.T("📤  Wyślij plik na komputer"), false);
         bOpen.Click += async (_, _) => await PickArchive();
         bPackFiles.Click += async (_, _) => await PickFilesToPack();
         bPackFolder.Click += async (_, _) => await PickFolderToPack();
+        bReceive.Click += async (_, _) => await ReceiveFromComputer();
+        bSend.Click += async (_, _) => await PickFilesToSend();
         var hint = new TextView(this)
         {
             Text = L.T("Wskazówka: archiwum możesz też otworzyć prosto z menedżera plików albo z załącznika, ") +
@@ -126,7 +130,7 @@ public class MainActivity : Activity
         };
         hint.SetTextColor(Color.Gray);
         hint.SetPadding(0, Dp(22), 0, 0);
-        foreach (var v in new View[] { logo, title, sub, bOpen, bPackFiles, bPackFolder, hint }) homeBox.AddView(v);
+        foreach (var v in new View[] { logo, title, sub, bOpen, bPackFiles, bPackFolder, bReceive, bSend, hint }) homeBox.AddView(v);
         var homeScroll = new ScrollView(this) { FillViewport = true };
         homeScroll.AddView(homeBox);
         _home = homeScroll;
@@ -209,13 +213,17 @@ public class MainActivity : Activity
             menu.Add(0, 1, 0, L.T("Wypakuj wszystko"));
             menu.Add(0, 2, 0, L.T("Testuj archiwum"));
             menu.Add(0, 3, 0, L.T("Informacje"));
+            menu.Add(0, 10, 0, L.T("Wyślij na komputer"));
             menu.Add(0, 4, 0, L.T("Zamknij archiwum"));
         }
         else
         {
             menu.Add(0, 5, 0, L.T("Otwórz archiwum"));
+            menu.Add(0, 9, 0, L.T("Pobierz plik z komputera"));
+            menu.Add(0, 11, 0, L.T("Wyślij plik na komputer"));
         }
         menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
+        menu.Add(0, 12, 0, L.T("Jak przesyłać pliki między komputerem a telefonem"));
         menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
         menu.Add(0, 7, 0, L.T("O programie"));
         return true;
@@ -232,6 +240,12 @@ public class MainActivity : Activity
             case 5: _ = PickArchive(); break;
             case 6: AndroidUpdater.CheckManually(this); break;
             case 8: _ = ChooseLanguage(); break;
+            case 9: _ = ReceiveFromComputer(); break;
+            case 10: if (_arcPath != null) _ = ShareOnNetwork(_arcPath, _arcName); break;
+            case 11: _ = PickFilesToSend(); break;
+            case 12:
+                try { StartActivity(new Intent(Intent.ActionView, AUri.Parse(LanProtocol.HelpUrl(AndroidUpdater.Repo)))); } catch { }
+                break;
             case 7:
                 _ = Dialogs.Info(this, L.T("O programie"),
                     L.F("Paker {0}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{1}\n\n", AndroidUpdater.Current, AndroidUpdater.Repo) +
@@ -291,7 +305,7 @@ public class MainActivity : Activity
             else if (intent.Action == Intent.ActionSend)
             {
 #pragma warning disable CA1422, CS0618
-                if (intent.GetParcelableExtra(Intent.ExtraStream) is AUri u) await PackUris(new List<AUri> { u });
+                if (intent.GetParcelableExtra(Intent.ExtraStream) is AUri u) await PackOrSend(new List<AUri> { u });
 #pragma warning restore CA1422, CS0618
             }
             else if (intent.Action == Intent.ActionSendMultiple)
@@ -299,13 +313,22 @@ public class MainActivity : Activity
 #pragma warning disable CA1422, CS0618
                 var list = intent.GetParcelableArrayListExtra(Intent.ExtraStream)?.Cast<object>().OfType<AUri>().ToList();
 #pragma warning restore CA1422, CS0618
-                if (list is { Count: > 0 }) await PackUris(list);
+                if (list is { Count: > 0 }) await PackOrSend(list);
             }
         }
         finally
         {
             Intent = new Intent(this, typeof(MainActivity)); // nie powtarzaj akcji po powrocie
         }
+    }
+
+    /// <summary>„Udostępnij → Paker”: spakować czy wysłać na komputer?</summary>
+    private async Task PackOrSend(List<AUri> uris)
+    {
+        var c = await Dialogs.Choose(this, uris.Count == 1 ? Storage.DisplayName(this, uris[0]) : L.F("{0} elementów", uris.Count),
+            new[] { L.T("🗜️  Spakuj"), L.T("💻  Wyślij na komputer") });
+        if (c == 0) await PackUris(uris);
+        else if (c == 1) await SendUris(uris);
     }
 
     // ───────────────────────── zadania w tle ─────────────────────────
@@ -609,7 +632,7 @@ public class MainActivity : Activity
             if (!ok) return;
             var size = new FileInfo(dest).Length;
             var choice = await Dialogs.Choose(this, L.F("Gotowe: {0} ({1})", System.IO.Path.GetFileName(dest), Ui.Size(size)),
-                new[] { L.T("📤  Udostępnij (wyślij)"), L.T("📦  Otwórz w Pakerze"), L.T("✔  OK – zapisano w Pobrane / Paker") });
+                new[] { L.T("📤  Udostępnij (wyślij)"), L.T("📦  Otwórz w Pakerze"), L.T("💻  Wyślij na komputer"), L.T("✔  OK – zapisano w Pobrane / Paker") });
             if (choice == 0)
             {
                 var s = new Intent(Intent.ActionSend);
@@ -627,6 +650,8 @@ public class MainActivity : Activity
                 File.Copy(dest, copy, true);
                 await OpenArchiveFile(copy, System.IO.Path.GetFileName(dest));
             }
+            else if (choice == 2)
+                await ShareOnNetwork(dest, System.IO.Path.GetFileName(dest));
         }
         finally { Storage.TryDelete(tempDir); }
     }

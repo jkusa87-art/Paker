@@ -234,7 +234,7 @@ internal sealed class MainWindow : Window
         tools.Items.Add(lang);
         tools.Items.Add(look);
         tools.Items.Add(new Separator());
-        var fm = new MenuItem { Header = L.T("Polecenia Pakera w menu menedżera plików"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = Desktop.FileManagerMenuInstalled, IsVisible = !Desktop.IsFlatpak };
+        var fm = new MenuItem { Header = L.T("Polecenia Pakera w menu menedżera plików"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = Desktop.FileManagerMenuInstalled, IsVisible = Desktop.HasDesktopIntegration };
         fm.Click += async (_, _) =>
         {
             if (Desktop.FileManagerMenuInstalled)
@@ -250,11 +250,17 @@ internal sealed class MainWindow : Window
             fm.IsChecked = Desktop.FileManagerMenuInstalled;
         };
         tools.Items.Add(fm);
-        tools.Items.Add(Item("Ustaw Pakera jako domyślny (ZIP, RAR, 7z)…", async () =>
+        var setDefault = Item("Ustaw Pakera jako domyślny (ZIP, RAR, 7z)…", async () =>
         {
+            if (Desktop.IsMac)
+            {
+                await Ui.Info(this, L.T("W Finderze zaznacz archiwum, wybierz Plik → Pokaż informacje, w sekcji „Otwórz za pomocą” wybierz Paker i kliknij „Zmień wszystkie…”."));
+                return;
+            }
             if (Desktop.SetAsDefault()) await Ui.Info(this, L.F("Paker jest teraz programem domyślnym dla: {0}.", "ZIP, RAR, 7z, TAR, GZ, BZ2, XZ, ZST"));
             else await Ui.Error(this, L.T("Nie udało się ustawić programu domyślnego. Ustaw Pakera ręcznie: prawy przycisk na archiwum → Właściwości → Otwórz za pomocą."));
-        }));
+        });
+        tools.Items.Add(setDefault);
 
         var help = new MenuItem { Header = "_" + Clean(L.T("Pomo&c")) };
         help.Items.Add(Item("Sprawdź aktualizacje…", () => Updater.CheckInteractive(this)));

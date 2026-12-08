@@ -421,6 +421,7 @@ internal static class ShellIntegration
         new("add", L.T("Dodaj do archiwum…"), "/add"),
         new("zip", L.T("Spakuj do ZIP"), "/zip"),
         new("7z", L.T("Spakuj do 7z"), "/7z"),
+        new("send", L.T("Wyślij przez Paker"), "/send"),
     };
 
     private static readonly Verb[] ArchiveVerbs =
@@ -430,10 +431,11 @@ internal static class ShellIntegration
         new("xhere", L.T("Wypakuj tutaj"), "/extract-here"),
         new("xfolder", L.T("Wypakuj do osobnego folderu"), "/extract-folder"),
         new("test", L.T("Testuj archiwum"), "/test"),
+        new("send", L.T("Wyślij przez Paker"), "/send"),
     };
 
     private static IEnumerable<string> MenuRoots() =>
-        new[] { @"*\shell", @"Directory\shell" }.Concat(Formats.Select(f => $@"SystemFileAssociations\{f.Ext}\shell"));
+        new[] { @"*\shell", @"Directory\shell", @"Directory\Background\shell" }.Concat(Formats.Select(f => $@"SystemFileAssociations\{f.Ext}\shell"));
 
     // Menu po przeciągnięciu prawym przyciskiem myszy: klasyczny handler COM z PakerShell.dll (leży obok Paker.exe).
     private const string DragClsid = "{172DD2B2-D04F-4BCA-9099-2E39B656C956}";
@@ -496,6 +498,15 @@ internal static class ShellIntegration
             }
             AddGroup(classes, $@"SystemFileAssociations\{f.Ext}\shell", "PakerExtract", L.T("Paker – rozpakuj"), verbs, exe, icon, flat);
         }
+        // „Odbierz tu przez Paker” – plik z telefonu trafia do klikniętego folderu (także w tle otwartego folderu)
+        foreach (var (root, arg) in new[] { (@"Directory\shell", "%1"), (@"Directory\Background\shell", "%V") })
+        {
+            using var k = classes.CreateSubKey($@"{root}\PakerReceive");
+            k.SetValue("MUIVerb", L.T("Odbierz tu przez Paker"));
+            k.SetValue("Icon", icon);
+            using var c = k.CreateSubKey("command");
+            c.SetValue("", Cmd(exe, $"/receive \"{arg}\""));
+        }
     }
 
     private static bool IsPakerDefaultFor(string ext)
@@ -554,7 +565,7 @@ internal static class ShellIntegration
             using var r = classes.OpenSubKey(root, true);
             if (r == null) continue;
             foreach (var name in r.GetSubKeyNames())
-                if (name.StartsWith("PakerPack") || name.StartsWith("PakerExtract") || name is "Paker" or "PakerArchive")
+                if (name.StartsWith("PakerPack") || name.StartsWith("PakerExtract") || name.StartsWith("PakerReceive") || name is "Paker" or "PakerArchive")
                     r.DeleteSubKeyTree(name, false);
         }
     }

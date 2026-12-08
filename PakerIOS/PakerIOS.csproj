@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Paker dla iPhone'a i iPada (UIKit), rdzeń wspólny z Windows / Android / Linux (PakerCore). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <RootNamespace>Paker.iOS</RootNamespace>
+    <AssemblyName>Paker</AssemblyName>
+    <ApplicationId>io.github.jkusa87art.paker</ApplicationId>
+    <ApplicationTitle>Paker</ApplicationTitle>
+    <!-- wersja: w GitHub Actions ustawiana z nazwy gałęzi / tagu -->
+    <ApplicationDisplayVersion>1.8.0</ApplicationDisplayVersion>
+    <ApplicationVersion>10800</ApplicationVersion>
+    <UpdateRepo Condition="'$(UpdateRepo)' == ''">jkusa87-art/Paker</UpdateRepo>
+    <!-- nie przycinamy własnego kodu ani SharpCompress (refleksja) -->
+    <MtouchLink>SdkOnly</MtouchLink>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+    <ProjectReference Include="..\PakerCore\PakerCore.csproj" />
+    <BundleResource Include="Resources\mascot.png" LogicalName="mascot.png" />
+  </ItemGroup>
+</Project>
