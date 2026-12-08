@@ -48,8 +48,8 @@ public class HomeViewController : UIViewController
             var files = await Ui.PickFiles(this, true);
             if (files.Count > 0) await Packing.Pack(this, files);
         });
-        var bReceive = Btn(L.T("📥  Pobierz plik z komputera"), false, async _ => await Transfer.Receive(this));
-        var bSend = Btn(L.T("📤  Wyślij plik na komputer"), false, async _ =>
+        var bReceive = Btn(L.T("📥  Odbierz z innego urządzenia"), false, async _ => await Transfer.Receive(this));
+        var bSend = Btn(L.T("📤  Wyślij na inne urządzenie"), false, async _ =>
         {
             var files = await Ui.PickFiles(this, true);
             if (files.Count > 0) await Transfer.Send(this, files);
@@ -94,7 +94,7 @@ public class HomeViewController : UIViewController
 
     private UIMenu BuildMenu()
     {
-        var help = UIAction.Create(L.T("Jak przesyłać pliki między komputerem a telefonem"), UIImage.GetSystemImage("questionmark.circle"), null,
+        var help = UIAction.Create(L.T("Jak przesyłać pliki między urządzeniami"), UIImage.GetSystemImage("questionmark.circle"), null,
             _ => UIApplication.SharedApplication.OpenUrl(new NSUrl(LanProtocol.HelpUrl(Repo)), new UIApplicationOpenUrlOptions(), null));
         var lang = UIAction.Create("🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"), null, null, async _ => await ChooseLanguage());
         var site = UIAction.Create(L.T("Strona programu (GitHub)"), UIImage.GetSystemImage("link"), null,
@@ -138,7 +138,7 @@ public class HomeViewController : UIViewController
         try { path = Ui.CopyIncoming(url, Ui.TempDir("in")); }
         catch (Exception e) { await Ui.Alert(this, L.T("Błąd"), e.Message); return; }
         if (ArchiveService.LooksLikeArchive(path)) { await OpenArchive(path); return; }
-        var c = await Ui.Choose(this, Path.GetFileName(path), null, new[] { L.T("🗜️  Spakuj"), L.T("💻  Wyślij na komputer") });
+        var c = await Ui.Choose(this, Path.GetFileName(path), null, new[] { L.T("🗜️  Spakuj"), L.T("💻  Wyślij na inne urządzenie") });
         if (c == 0) await Packing.Pack(this, new List<string> { path });
         else if (c == 1) await Transfer.Send(this, new List<string> { path });
     }

@@ -20,7 +20,7 @@ internal static class Transfer
     {
         while (true)
         {
-            var (ok, peers) = await Ui.Run(vc, L.T("Szukam komputerów w sieci…"), (_, ct) =>
+            var (ok, peers) = await Ui.Run(vc, L.T("Szukam urządzeń w sieci…"), (_, ct) =>
             {
                 try { return LanReceiver.DiscoverAsync(TimeSpan.FromSeconds(2.5), ct).GetAwaiter().GetResult(); }
                 catch (OperationCanceledException) { throw; }
@@ -29,16 +29,16 @@ internal static class Transfer
             if (!ok || peers == null) return;
 
             var options = peers.Select(p => $"💻  {p.Name}  ({p.EndPoint.Address})").ToList();
-            options.Add(L.T("⌨  Wpisz adres komputera…"));
+            options.Add(L.T("⌨  Wpisz adres urządzenia…"));
             options.Add(L.T("🔄  Szukaj ponownie"));
-            var c = await Ui.Choose(vc, peers.Count > 0 ? L.T("Wybierz komputer") : L.T("Nie znaleziono komputera z otwartym oknem „Wyślij przez Paker”"),
-                peers.Count > 0 ? null : L.T("Wpisz adres pokazany w oknie „Wyślij przez Paker” na komputerze, np. 192.168.1.10"), options.ToArray());
+            var c = await Ui.Choose(vc, peers.Count > 0 ? L.T("Wybierz urządzenie") : L.T("Nie znaleziono urządzenia z otwartym oknem „Wyślij przez Paker”"),
+                peers.Count > 0 ? null : L.T("Wpisz adres pokazany w oknie „Wyślij przez Paker” na drugim urządzeniu, np. 192.168.1.10"), options.ToArray());
             if (c < 0) return;
             if (c == options.Count - 1) continue;
             if (c < peers.Count) { await Download(vc, peers[c].EndPoint, peers[c].Name); return; }
 
-            var text = await Ui.Prompt(vc, L.T("Adres komputera"),
-                L.T("Wpisz adres pokazany w oknie „Wyślij przez Paker” na komputerze, np. 192.168.1.10"),
+            var text = await Ui.Prompt(vc, L.T("Adres urządzenia"),
+                L.T("Wpisz adres pokazany w oknie „Wyślij przez Paker” na drugim urządzeniu, np. 192.168.1.10"),
                 NSUserDefaults.StandardUserDefaults.StringForKey(LastAddressKey) ?? "", "192.168.1.10", UIKeyboardType.DecimalPad);
             if (text == null) continue;
             if (!LanProtocol.TryParseEndPoint(text, out var ep))
@@ -57,7 +57,7 @@ internal static class Transfer
         string? error = null;
         while (true)
         {
-            var code = await Ui.Prompt(vc, error ?? L.T("Kod z komputera"), L.F("Wpisz 3-cyfrowy kod widoczny na komputerze „{0}”.", pcName),
+            var code = await Ui.Prompt(vc, error ?? L.T("Kod z drugiego urządzenia"), L.F("Wpisz 3-cyfrowy kod widoczny na urządzeniu „{0}”.", pcName),
                 "", "000", UIKeyboardType.NumberPad, ok: L.T("Pobierz"));
             if (code == null) return;
             code = code.Trim();
@@ -65,7 +65,7 @@ internal static class Transfer
 
             string? part = null, final = null;
             long total = 0;
-            var (ok, res, e) = await Ui.RunCore(vc, L.T("Pobieranie z komputera"), (busy, ct) =>
+            var (ok, res, e) = await Ui.RunCore(vc, L.T("Pobieranie z drugiego urządzenia"), (busy, ct) =>
                 LanReceiver.ReceiveAsync(ep, code, (name, size) =>
                     {
                         total = size;
@@ -92,7 +92,7 @@ internal static class Transfer
                 case LanReceiveStatus.Gone:
                     await Ui.Alert(vc, L.T("Plik niedostępny"),
                         L.T("Ten plik nie jest już udostępniany: kod wygasł, plik został już pobrany albo trzy razy wpisano zły kod.\n\n") +
-                        L.T("Na komputerze kliknij „Nowy kod” albo wyślij plik jeszcze raz."));
+                        L.T("Na drugim urządzeniu kliknij „Nowy kod” albo wyślij plik jeszcze raz."));
                     return;
             }
 
@@ -180,13 +180,13 @@ internal sealed class SendViewController : UIViewController
     public override void ViewDidLoad()
     {
         base.ViewDidLoad();
-        Title = L.T("Wyślij na komputer");
+        Title = L.T("Wyślij na inne urządzenie");
         View!.BackgroundColor = UIColor.SystemBackground;
         NavigationItem.RightBarButtonItem = new UIBarButtonItem(UIBarButtonSystemItem.Done, (_, _) => DismissViewController(true, null));
 
         var howTo = new UILabel
         {
-            Text = L.T("Na komputerze otwórz Pakera, wybierz Plik → „Odbierz plik z innego urządzenia…”, wskaż ten telefon i wpisz kod:"),
+            Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"),
             Lines = 0, TextAlignment = UITextAlignment.Center, Font = UIFont.SystemFontOfSize(15), TextColor = UIColor.SecondaryLabel,
         };
         _code.Font = UIFont.MonospacedDigitSystemFontOfSize(64, UIFontWeight.Bold);
@@ -264,9 +264,9 @@ internal sealed class SendViewController : UIViewController
         _info.Text = $"{_sender.FileName}  •  {Ui.Size(_sender.FileSize)}";
         var ips = LanProtocol.LocalAddresses();
         var port = _sender.Port == LanProtocol.TcpPort ? "" : ":" + _sender.Port;
-        _addr.Text = L.F("Telefon: {0}", _sender.DeviceName) + "\n" +
+        _addr.Text = L.F("To urządzenie: {0}", _sender.DeviceName) + "\n" +
                      (ips.Count == 0 ? L.T("Brak połączenia z siecią lokalną.") : L.F("Adres do ręcznego wpisania: {0}", string.Join(", ", ips.Take(2).Select(i => i + port)))) + "\n\n" +
-                     L.T("Jeśli komputer nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.");
+                     L.T("Jeśli drugie urządzenie nie widzi iPhone'a na liście, wpisz ten adres w polu „albo adres urządzenia”.");
         Tick();
     }
 
@@ -287,14 +287,14 @@ internal sealed class SendViewController : UIViewController
             case LanSendState.Waiting:
                 var left = s.ExpiresUtc - DateTime.UtcNow;
                 if (left < TimeSpan.Zero) left = TimeSpan.Zero;
-                _status.Text = L.F("Czekam na komputer… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
+                _status.Text = L.F("Czekam na drugie urządzenie… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
                                (s.AttemptsLeft < LanProtocol.MaxAttempts ? L.F("Błędny kod! Pozostałe próby: {0}", s.AttemptsLeft) : L.F("Pozostałe próby: {0}", s.AttemptsLeft));
                 break;
             case LanSendState.Sending:
                 _bar.SetProgress(s.FileSize == 0 ? 1f : (float)s.BytesSent / s.FileSize, false);
                 _status.Text = L.F("Wysyłanie do {0}… {1} z {2}", s.Receiver ?? "", Ui.Size(s.BytesSent), Ui.Size(s.FileSize));
                 break;
-            case LanSendState.Done: _status.Text = L.T("Gotowe! Komputer odebrał plik."); break;
+            case LanSendState.Done: _status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik."); break;
             case LanSendState.Expired: _status.Text = L.T("Kod wygasł – plik nie jest już udostępniany."); break;
             case LanSendState.Locked: _status.Text = L.T("Trzy razy wpisano zły kod – plik przestał być udostępniany."); break;
             case LanSendState.Stopped: _status.Text = L.T("Udostępnianie zatrzymane."); break;
