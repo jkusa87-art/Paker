@@ -11,7 +11,7 @@ using AUri = Android.Net.Uri;
 namespace Paker.Droid;
 
 // „Wyślij plik na komputer” – telefon udostępnia plik w sieci Wi-Fi i pokazuje kod,
-// który wpisuje się na komputerze (Paker → „Odbierz plik z telefonu…”).
+// który wpisuje się na komputerze (Paker → „Odbierz plik z innego urządzenia…”).
 public partial class MainActivity
 {
     /// <summary>Wybór plików z telefonu i wysłanie ich.</summary>
@@ -102,7 +102,7 @@ public partial class MainActivity
 
         var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
         box.SetPadding(Dp(22), Dp(8), Dp(22), Dp(4));
-        var howTo = new TextView(this) { Text = L.T("Na komputerze otwórz Pakera, wybierz Plik → „Odbierz plik z telefonu…”, wskaż ten telefon i wpisz kod:"), TextSize = 14 };
+        var howTo = new TextView(this) { Text = L.T("Na komputerze otwórz Pakera, wybierz Plik → „Odbierz plik z innego urządzenia…”, wskaż ten telefon i wpisz kod:"), TextSize = 14 };
         var code = new TextView(this) { TextSize = 54, Gravity = GravityFlags.Center };
         code.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
         code.SetTextColor(Orange);

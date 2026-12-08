@@ -18,7 +18,7 @@ no cable, no internet, no account and nothing uploaded to the cloud. It works in
 
 **1. On the computer**, right-click a file and choose **“Send via Paker”**.
 You can select several files or a folder – Paker packs them into one ZIP file first.
-(The same option is in Paker: **File → Send file to phone…**)
+(The same option is in Paker: **File → Send file to another device…**)
 
 <img src="img/win-menu-wyslij.png" width="420" alt="Explorer menu with “Send via Paker”">
 
@@ -56,7 +56,7 @@ Several files are packed into one ZIP.
 
 **3. On the computer**, open the receive window in one of two ways:
 
-- in Paker: **File → Receive file from phone…** (Ctrl+Shift+R) – the file goes to **Downloads\Paker**,
+- in Paker: **File → Receive file from another device…** (Ctrl+Shift+R) – the file goes to **Downloads\Paker**,
 - or right-click **a folder** (or an empty area of the desktop or of an open folder) and choose
   **“Receive here via Paker”** – the file goes **to that folder**.
 

@@ -18,7 +18,7 @@ bez kabla, bez internetu, bez konta i bez wysyłania czegokolwiek do chmury. Dzi
 
 **1. Na komputerze** kliknij plik prawym przyciskiem myszy i wybierz **„Wyślij przez Paker”**.
 Możesz zaznaczyć kilka plików albo folder – Paker najpierw spakuje je do jednego pliku ZIP.
-(Ta sama opcja jest w Pakerze: **Plik → Wyślij plik na telefon…**)
+(Ta sama opcja jest w Pakerze: **Plik → Wyślij plik na inne urządzenie…**)
 
 <img src="img/win-menu-wyslij.png" width="420" alt="Menu Eksploratora z pozycją „Wyślij przez Paker”">
 
@@ -56,7 +56,7 @@ Kilka plików Paker spakuje do jednego ZIP-a.
 
 **3. Na komputerze** otwórz okno odbierania – na jeden z dwóch sposobów:
 
-- w Pakerze: **Plik → Odbierz plik z telefonu…** (Ctrl+Shift+R) – plik trafi do folderu **Pobrane\Paker**,
+- w Pakerze: **Plik → Odbierz plik z innego urządzenia…** (Ctrl+Shift+R) – plik trafi do folderu **Pobrane\Paker**,
 - albo kliknij prawym przyciskiem **w folderze** (albo w pustym miejscu pulpitu czy otwartego folderu) i wybierz
   **„Odbierz tu przez Paker”** – plik trafi właśnie **do tego folderu**.
 
