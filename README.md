@@ -20,6 +20,8 @@
 
 ## 📥 Pobierz
 
+**Bez instalowania?** Otwórz **[Paker w przeglądarce](https://jkusa87-art.github.io/Paker/)** – rozpakujesz ZIP, RAR, 7z, TAR i spakujesz do ZIP, 7z lub TAR na dowolnym komputerze i telefonie. Pliki nie opuszczają urządzenia.
+
 **Wolisz Sklep?** Paker jest też w **[Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** – instalacja i aktualizacje jednym kliknięciem.
 
 **Który plik kliknąć?** Na stronie pobierania (sekcja **Assets** na dole) jest kilka plików – wybierz jeden:
