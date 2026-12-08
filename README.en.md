@@ -31,6 +31,9 @@
 | 📱 **Android** 8+ | **[⬇ Paker-Android.apk](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk)** |
 | 🐧 **Linux** (any distro, AppImage) | **[⬇ Paker-Linux.AppImage](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage)** |
 | 🎮 **SteamOS / Steam Deck** (Flatpak, desktop mode) | **[⬇ Paker-SteamOS.flatpak](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-SteamOS.flatpak)** |
+| 🍏 **macOS** 12+ – Apple Silicon (M1…) *(test)* | **[⬇ Paker-macOS-AppleSilicon.dmg](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-AppleSilicon.dmg)** · [how to install / jak zainstalować](docs/macos-ios.en.md) |
+| 🍏 **macOS** 12+ – Intel *(test)* | **[⬇ Paker-macOS-Intel.dmg](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-Intel.dmg)** · [how to install / jak zainstalować](docs/macos-ios.en.md) |
+| 📱 **iPhone / iPad** 15+ *(test, Sideloadly)* | **[⬇ Paker-iOS.ipa](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-iOS.ipa)** · [how to install / jak zainstalować](docs/macos-ios.en.md#-iphone-and-ipad-ios--ipados-15-or-newer) |
 
 Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.com/jkusa87-art/Paker/releases/latest).
 
@@ -43,6 +46,9 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 | 📱 **An Android phone or tablet** | **`Paker-….apk`** | Android app (8.0 or newer) |
 | 🐧 **A Linux PC** | `Paker-Linux.AppImage` (or `.deb` / `.rpm` / `.tar.gz`) | Linux version – any distro |
 | 🎮 **A Steam Deck** (desktop mode) | `Paker-SteamOS.flatpak` | SteamOS version |
+| 🍏 **A Mac with an Apple chip** (M1, M2, M3, M4…) | `Paker-macOS-AppleSilicon.dmg` | Mac test version – **[how to install](docs/macos-ios.en.md)** |
+| 🍏 **A Mac with an Intel processor** | `Paker-macOS-Intel.dmg` | Mac test version – **[how to install](docs/macos-ios.en.md)** |
+| 📱 **An iPhone or iPad** | `Paker-iOS.ipa` | test version, installed with Sideloadly – **[how to install](docs/macos-ios.en.md#-iphone-and-ipad-ios--ipados-15-or-newer)** |
 | ⚙️ – | `Paker-…-Store.msix` | package uploaded to the Microsoft Store – not for manual installation, **you can ignore it** |
 
 > **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker's installer is not yet digitally code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
