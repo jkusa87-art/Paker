@@ -91,9 +91,9 @@ internal static class Dialogs
         edit.SetTypeface(Typeface.Monospace, TypefaceStyle.Bold);
         edit.LetterSpacing = 0.4f;
         box.AddView(edit);
-        var msg = L.F("Wpisz 3-cyfrowy kod widoczny na komputerze „{0}”.", pcName);
+        var msg = L.F("Wpisz 3-cyfrowy kod widoczny na urządzeniu „{0}”.", pcName);
         var dlg = new AlertDialog.Builder(a)
-            .SetTitle(error ?? L.T("Kod z komputera"))!
+            .SetTitle(error ?? L.T("Kod z drugiego urządzenia"))!
             .SetMessage(msg)!
             .SetView(box)!
             .SetPositiveButton(L.T("Pobierz"), (_, _) => tcs.TrySetResult(edit.Text ?? ""))!
