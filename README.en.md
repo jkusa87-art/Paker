@@ -53,6 +53,8 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 | ⚙️ – | `Paker-…-Store.msix` | package uploaded to the Microsoft Store – not for manual installation, **you can ignore it** |
 
 > **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker's installer is not yet digitally code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
+>
+> 📜 **[Code signing policy](CODE_SIGNING_POLICY.md)** – Paker is preparing an application for free code signing by the [SignPath Foundation](https://signpath.org).
 
 | | Paker | WinRAR | WinZip | 7-Zip |
 |---|:-:|:-:|:-:|:-:|
@@ -84,7 +86,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 - **No admin rights needed** – installs per user; a portable `.zip` is available too.
 - **Silent install:** `Paker-Setup-….exe /S` (standard NSIS switch).
-- **No telemetry, no ads.** The only network connection is an optional update check on GitHub; turn it off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
+- **No telemetry, no ads.** The only internet connection is an optional update check on GitHub (file transfer to another device works only on the local network, and only when you start it); turn the update check off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
 - **Open source** – the whole code is here to review; third-party libraries are listed in `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 languages** including Polish and English.
 
@@ -92,7 +94,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 - **Bez uprawnień administratora** – instalacja per użytkownik; jest też wersja przenośna `.zip`.
 - **Cicha instalacja:** `Paker-Setup-….exe /S` (standardowy przełącznik NSIS).
-- **Bez telemetrii i reklam.** Jedyne połączenie z siecią to opcjonalne sprawdzanie aktualizacji na GitHubie; wyłączysz je w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
+- **Bez telemetrii i reklam.** Jedyne połączenie z internetem to opcjonalne sprawdzanie aktualizacji na GitHubie (przesyłanie plików na inne urządzenie działa tylko w sieci lokalnej i tylko gdy je uruchomisz); sprawdzanie aktualizacji wyłączysz w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
 - **Otwarty kod** – można go w całości sprawdzić; biblioteki zewnętrzne są wymienione w `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 języków**, w tym polski.
 
