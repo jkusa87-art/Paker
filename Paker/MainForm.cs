@@ -265,10 +265,19 @@ internal sealed class MainForm : Form
     private ToolStripMenuItem BuildThemeMenu()
     {
         var m = new ToolStripMenuItem(L.T("Wygląd"));
+        // tylko pozycje motywu – w tym menu są też separatory i inne opcje (Prosty widok, Powiadomienia),
+        // których nie wolno odznaczać przy zmianie motywu
+        var themeItems = new List<ToolStripMenuItem>();
         void Add(string name, Theme.Mode mode)
         {
             var it = new ToolStripMenuItem(name) { Checked = Theme.Current == mode };
-            it.Click += (_, _) => { Theme.Current = mode; foreach (ToolStripMenuItem x in m.DropDownItems) x.Checked = false; it.Checked = true; Theme.Apply(this); };
+            it.Click += (_, _) =>
+            {
+                Theme.Current = mode;
+                foreach (var x in themeItems) x.Checked = x == it;
+                Theme.Switch(this);
+            };
+            themeItems.Add(it);
             m.DropDownItems.Add(it);
         }
         Add(L.T("Jasny"), Theme.Mode.Light);
