@@ -67,8 +67,8 @@ RAR można tylko rozpakowywać – tworzenie RAR jest zastrzeżone przez autora 
 ## 📲 Przesyłanie plików komputer ⇄ telefon
 
 Paker przesyła pliki między komputerem z Windows a telefonem z Androidem w tej samej sieci Wi-Fi – bez kabla, internetu i konta.
-Prawy przycisk na pliku → **„Wyślij przez Paker”**, na telefonie **„Pobierz plik z komputera”** i wpisujesz 3-cyfrowy kod.
-W drugą stronę: na telefonie **„Wyślij plik na komputer”**, na komputerze **„Odbierz plik z telefonu…”**.
+Prawy przycisk na pliku → **„Wyślij przez Paker”**, na telefonie **„Odbierz z innego urządzenia”** i wpisujesz 3-cyfrowy kod.
+W drugą stronę: na telefonie **„Wyślij na inne urządzenie”**, na komputerze **„Odbierz plik z innego urządzenia…”**.
 Kod zawsze pokazuje urządzenie, które wysyła. 👉 **[Instrukcja krok po kroku ze zrzutami](docs/wysylanie.md)**
 
 ## 🍏 macOS, iPhone i iPad (wersje testowe)

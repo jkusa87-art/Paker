@@ -114,13 +114,13 @@ Aktualizacja do nowej wersji Pakera wygląda tak samo – wgrywasz nowszy plik `
   (albo w Pakerze: **📂 Otwórz archiwum**).
 - **Wypakowane i odebrane pliki** są w aplikacji **Pliki → Na moim iPhonie → Paker** (przycisk **📁 Pokaż pliki Pakera**).
 - **Pakowanie:** **🗜️ Spakuj pliki** – ZIP (także z hasłem AES-256), 7z albo TAR.GZ.
-- **Przesyłanie z komputerem:** **📥 Pobierz plik z komputera** i **📤 Wyślij plik na komputer** –
+- **Przesyłanie z komputerem:** **📥 Odbierz z innego urządzenia** i **📤 Wyślij na inne urządzenie** –
   zobacz [instrukcję „Wyślij przez Paker”](wysylanie.md).
 
 > **Ważne przy przesyłaniu:** przy pierwszym połączeniu iOS zapyta, czy Paker może korzystać z **sieci lokalnej** – stuknij **Zezwól**.
 > Apple nie pozwala zwykłym aplikacjom wyszukiwać urządzeń w sieci, więc iPhone i komputer **mogą nie widzieć się na liście**.
 > Wtedy wpisz ręcznie adres IP pokazany na drugim urządzeniu:
-> na iPhonie **⌨ Wpisz adres komputera…**, a na komputerze pole **„albo adres urządzenia”** w oknie **Odbierz plik z telefonu…**.
+> na iPhonie **⌨ Wpisz adres komputera…**, a na komputerze pole **„albo adres urządzenia”** w oknie **Odbierz plik z innego urządzenia…**.
 
 ---
 

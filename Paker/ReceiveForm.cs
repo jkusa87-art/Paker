@@ -48,7 +48,7 @@ internal sealed class ReceiveForm : Form
         int y = 14;
         Controls.Add(new Label
         {
-            Text = L.T("Na telefonie otwórz Pakera i wybierz „Wyślij plik na komputer”. Telefon pokaże kod – wybierz telefon z listy poniżej i wpisz tutaj ten kod."),
+            Text = L.T("Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod."),
             Location = new Point(16, y), Size = new Size(488, 40),
         });
         y += 46;

@@ -43,9 +43,9 @@ internal sealed class MainForm : Form
         mFile.DropDownItems.Add(Item(L.T("Spakuj pliki…"), Keys.Control | Keys.N, (_, _) => PackFilesDialog()));
         mFile.DropDownItems.Add(Item(L.T("Spakuj folder…"), Keys.Control | Keys.Shift | Keys.N, (_, _) => PackFolderDialog()));
         mFile.DropDownItems.Add(new ToolStripSeparator());
-        mFile.DropDownItems.Add(Item(L.T("Wyślij plik na telefon…"), Keys.Control | Keys.Shift | Keys.S, (_, _) => SendFilesDialog()));
-        mFile.DropDownItems.Add(Item(L.T("Odbierz plik z telefonu…"), Keys.Control | Keys.Shift | Keys.R, (_, _) => ReceiveForm.Run(this, null)));
-        mFile.DropDownItems.Add(Reg("sendArc", Item(L.T("Wyślij to archiwum na telefon"), Keys.None, (_, _) => { if (_archive != null) SendForm.Run(this, new[] { _archive.FilePath }); })));
+        mFile.DropDownItems.Add(Item(L.T("Wyślij plik na inne urządzenie…"), Keys.Control | Keys.Shift | Keys.S, (_, _) => SendFilesDialog()));
+        mFile.DropDownItems.Add(Item(L.T("Odbierz plik z innego urządzenia…"), Keys.Control | Keys.Shift | Keys.R, (_, _) => ReceiveForm.Run(this, null)));
+        mFile.DropDownItems.Add(Reg("sendArc", Item(L.T("Wyślij to archiwum na inne urządzenie"), Keys.None, (_, _) => { if (_archive != null) SendForm.Run(this, new[] { _archive.FilePath }); })));
         mFile.DropDownItems.Add(new ToolStripSeparator());
         mFile.DropDownItems.Add(Reg("close", Item(L.T("Zamknij archiwum"), Keys.Control | Keys.W, (_, _) => CloseArchive())));
         mFile.DropDownItems.Add(Reg("props", Item(L.T("Właściwości archiwum"), Keys.Alt | Keys.Enter, (_, _) => ShowProperties())));
@@ -148,17 +148,48 @@ internal sealed class MainForm : Form
         };
         var bOpen = new Button { Text = L.T("Otwórz archiwum…"), Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
         var bPack = new Button { Text = L.T("Spakuj pliki…"), Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
+        var bSend = new Button { Text = L.T("Wyślij na inne urządzenie") };
+        var bRecv = new Button { Text = L.T("Odbierz z innego urządzenia") };
+        // ikony na przyciskach (Segoe Fluent Icons): otwórz, spakuj, wyślij, odbierz
+        int bi = LogicalToDeviceUnits(20);
+        foreach (var (b, g) in new[] { (bOpen, '\uE8E5'), (bPack, '\uE7B8'), (bSend, '\uE724'), (bRecv, '\uE896') })
+        {
+            b.Image = Ui.Glyph(g, bi, Ui.Accent);
+            b.ImageAlign = ContentAlignment.MiddleLeft;
+            b.TextAlign = ContentAlignment.MiddleCenter;
+            b.TextImageRelation = TextImageRelation.ImageBeforeText;
+            b.Padding = new Padding(LogicalToDeviceUnits(8), 0, LogicalToDeviceUnits(4), 0);
+        }
+        foreach (var b in new[] { bSend, bRecv })
+            b.Size = new Size(Math.Max(LogicalToDeviceUnits(160), TextRenderer.MeasureText(b.Text, b.Font).Width + LogicalToDeviceUnits(64)), LogicalToDeviceUnits(34));
         bOpen.Click += (_, _) => OpenDialog();
         bPack.Click += (_, _) => PackFilesDialog();
-        _welcome.Controls.AddRange(new Control[] { logo, hello, formats, bOpen, bPack });
+        bSend.Click += (_, _) => SendFilesDialog();
+        bRecv.Click += (_, _) => ReceiveForm.Run(this, null);
+        _welcome.Controls.AddRange(new Control[] { logo, hello, formats, bOpen, bPack, bSend, bRecv });
         _welcome.Resize += (_, _) =>
         {
             int cx = _welcome.Width / 2, top = Math.Max(10, _welcome.Height / 2 - LogicalToDeviceUnits(150));
             logo.Location = new Point(cx - logo.Width / 2, top);
             hello.Location = new Point(cx - hello.Width / 2, logo.Bottom + 12);
             formats.Location = new Point(cx - formats.Width / 2, hello.Bottom + 6);
-            bOpen.Location = new Point(cx - bOpen.Width - 6, formats.Bottom + 18);
-            bPack.Location = new Point(cx + 6, formats.Bottom + 18);
+            // Otwórz, Spakuj, Wyślij, Odbierz – w jednym rzędzie; gdy okno za wąskie, Wyślij/Odbierz idą rząd niżej
+            int gap = 8, y = formats.Bottom + 18;
+            var row = new[] { bOpen, bPack, bSend, bRecv };
+            int total = row.Sum(b => b.Width) + gap * (row.Length - 1);
+            if (total <= _welcome.Width - 16)
+            {
+                int x = cx - total / 2;
+                foreach (var b in row) { b.Location = new Point(x, y); x += b.Width + gap; }
+            }
+            else
+            {
+                bOpen.Location = new Point(cx - bOpen.Width - gap / 2, y);
+                bPack.Location = new Point(cx + gap / 2, y);
+                int w2 = bSend.Width + bRecv.Width + gap, x = cx - w2 / 2, y2 = y + bOpen.Height + gap;
+                bSend.Location = new Point(x, y2);
+                bRecv.Location = new Point(x + bSend.Width + gap, y2);
+            }
         };
         _welcome.AllowDrop = true;
 
@@ -688,7 +719,7 @@ internal sealed class MainForm : Form
 
     private void SendFilesDialog()
     {
-        using var d = new OpenFileDialog { Title = L.T("Wybierz pliki do wysłania na telefon"), Multiselect = true };
+        using var d = new OpenFileDialog { Title = L.T("Wybierz pliki do wysłania na inne urządzenie"), Multiselect = true };
         if (d.ShowDialog(this) == DialogResult.OK) SendForm.Run(this, d.FileNames);
     }
 
