@@ -124,9 +124,16 @@ jobs:
             echo "| 📱 **Android** 8+ | [Paker-Android.apk]($B/Paker-Android.apk) |"
             echo "| 🐧 **Linux** (AppImage) | [Paker-Linux.AppImage]($B/Paker-Linux.AppImage) |"
             echo "| 🎮 **SteamOS** (Steam Deck, tryb pulpitu) | [Paker-SteamOS.flatpak]($B/Paker-SteamOS.flatpak) |"
+            echo "| 🍏 **macOS** 12+ – Apple Silicon (M1…) *(test)* | [Paker-macOS-AppleSilicon.dmg]($B/Paker-macOS-AppleSilicon.dmg) |"
+            echo "| 🍏 **macOS** 12+ – Intel *(test)* | [Paker-macOS-Intel.dmg]($B/Paker-macOS-Intel.dmg) |"
+            echo "| 📱 **iPhone / iPad** 15+ *(test, Sideloadly)* | [Paker-iOS.ipa]($B/Paker-iOS.ipa) |"
             echo
             echo "Pozostałe pliki (wersja przenośna, .deb, .rpm, tar.gz) są niżej w sekcji Assets."
             echo
+            echo "🍏📱 **Mac i iPhone – jak zainstalować (krok po kroku):** [po polsku](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.md) · [in English](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.en.md)"
+            echo
+            # „Co nowego” – opcjonalny plik .github/release-notes/<wersja>.md
+            if [ -f ".github/release-notes/${VERSION}.md" ]; then cat ".github/release-notes/${VERSION}.md"; echo; fi
           } > release-body.md
 
       - name: Publikacja wydania
@@ -233,3 +240,51 @@ jobs:
             dist-linux/Paker-*-x86_64.flatpak
             dist-linux/paker_*_amd64.deb
             dist-linux/paker-*.x86_64.rpm
+
+  # macOS (Apple Silicon i Intel) – podpis ad-hoc, bez konta Apple Developer
+  macos:
+    needs: wydanie
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Paker.app (.dmg, .zip)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          bash packaging/macos/build-mac.sh "$V" "${{ github.repository }}"
+          cp "dist-mac/Paker-$V-macOS-AppleSilicon.dmg" dist-mac/Paker-macOS-AppleSilicon.dmg
+          cp "dist-mac/Paker-$V-macOS-Intel.dmg" dist-mac/Paker-macOS-Intel.dmg
+
+      - name: Dodanie wersji macOS do wydania
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-mac/Paker-macOS-AppleSilicon.dmg
+            dist-mac/Paker-macOS-Intel.dmg
+            dist-mac/Paker-*-macOS-*.zip
+
+  # iPhone / iPad – niepodpisany .ipa (Sideloadly / AltStore)
+  ios:
+    needs: wydanie
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Budowanie .ipa
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          bash packaging/ios/build-ios.sh "$V" "${{ github.repository }}"
+          cp "dist-ios/Paker-$V-iOS.ipa" dist-ios/Paker-iOS.ipa
+
+      - name: Dodanie wersji iOS do wydania
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-ios/Paker-iOS.ipa
