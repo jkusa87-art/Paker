@@ -43,15 +43,15 @@ internal sealed class ReceiveForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(520, 500);
+        ClientSize = new Size(520, 520);
 
         int y = 14;
         Controls.Add(new Label
         {
             Text = L.T("Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod."),
-            Location = new Point(16, y), Size = new Size(488, 40),
+            Location = new Point(16, y), Size = new Size(488, 58),
         });
-        y += 46;
+        y += 64;
 
         Controls.Add(new Label { Text = L.T("Urządzenia, które teraz wysyłają plik:"), Location = new Point(16, y), AutoSize = true });
         y += 22;
@@ -87,8 +87,8 @@ internal sealed class ReceiveForm : Form
         y += 46;
         _bar = new ProgressBar { Location = new Point(16, y), Size = new Size(488, 14), Maximum = 1000, Visible = false };
 
-        _show = new Button { Text = L.T("Pokaż w folderze"), Location = new Point(16, 452), Size = new Size(160, 32), Visible = false };
-        _close = new Button { Text = L.T("Zamknij"), DialogResult = DialogResult.Cancel, Location = new Point(394, 452), Size = new Size(110, 32) };
+        _show = new Button { Text = L.T("Pokaż w folderze"), Location = new Point(16, 472), Size = new Size(160, 32), Visible = false };
+        _close = new Button { Text = L.T("Zamknij"), DialogResult = DialogResult.Cancel, Location = new Point(394, 472), Size = new Size(110, 32) };
         Controls.AddRange(new Control[] { _peers, _manual, _code, _get, _dest, _change, _status, _bar, _show, _close });
         AcceptButton = _get;
         CancelButton = _close;

@@ -90,35 +90,41 @@ internal sealed class SendForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
         ClientSize = new Size(500, 400);
-
-        int y = 14;
-        Controls.Add(new Label
+        // układ „płynny”: wiersze rosną razem z tekstem i skalą ekranu, więc nic nie jest ucinane
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        const int W = 468;
+        Label Lbl(Size? max = null, ContentAlignment al = ContentAlignment.TopCenter) => new Label
         {
-            Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"),
-            Location = new Point(16, y), Size = new Size(468, 40),
-        });
-        y += 44;
-        _code = new Label
-        {
-            Location = new Point(16, y), Size = new Size(468, 84), TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 44f, FontStyle.Bold), ForeColor = Ui.Accent, UseMnemonic = false,
+            AutoSize = true, MaximumSize = max ?? new Size(W, 0), TextAlign = al, UseMnemonic = false,
+            Anchor = AnchorStyles.None, Margin = new Padding(0, 2, 0, 2),
         };
-        y += 88;
-        _info = new Label { Location = new Point(16, y), Size = new Size(468, 20), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false };
-        y += 26;
-        _status = new Label { Location = new Point(16, y), Size = new Size(468, 40), TextAlign = ContentAlignment.TopCenter, UseMnemonic = false };
-        y += 42;
-        _bar = new ProgressBar { Location = new Point(16, y), Size = new Size(468, 14), Maximum = 1000, Visible = false };
-        y += 24;
-        _addr = new Label { Location = new Point(16, y), Size = new Size(468, 50), ForeColor = Color.DimGray, TextAlign = ContentAlignment.TopCenter, UseMnemonic = false };
-        y += 52;
-        _help = new LinkLabel { Text = L.T("Drugie urządzenie nie widzi komputera?"), Location = new Point(16, y), Size = new Size(468, 20), TextAlign = ContentAlignment.MiddleCenter };
+
+        var hint = Lbl();
+        hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:");
+        _code = Lbl(); _code.Font = new Font("Segoe UI", 44f, FontStyle.Bold); _code.ForeColor = Ui.Accent; _code.Margin = new Padding(0, 6, 0, 6);
+        _info = Lbl();
+        _status = Lbl();
+        _bar = new ProgressBar { Height = 14, Maximum = 1000, Visible = false, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
+        _addr = Lbl(); _addr.ForeColor = Color.DimGray;
+        _help = new LinkLabel { Text = L.T("Drugie urządzenie nie widzi komputera?"), AutoSize = true, MaximumSize = new Size(W, 0), Anchor = AnchorStyles.None, Margin = new Padding(0, 6, 0, 6), TextAlign = ContentAlignment.MiddleCenter };
         _help.LinkClicked += (_, _) => ShowHelp();
 
-        _again = new Button { Text = L.T("Nowy kod"), Location = new Point(16, 352), Size = new Size(130, 32), Visible = false };
+        _again = new Button { Text = L.T("Nowy kod"), AutoSize = true, MinimumSize = new Size(110, 32), Visible = false, Margin = new Padding(0, 0, 8, 0) };
         _again.Click += (_, _) => StartSharing();
-        _close = new Button { Text = L.T("Zakończ"), DialogResult = DialogResult.Cancel, Location = new Point(374, 352), Size = new Size(110, 32) };
-        Controls.AddRange(new Control[] { _code, _info, _status, _bar, _addr, _help, _again, _close });
+        _close = new Button { Text = L.T("Zakończ"), DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(0) };
+        var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, Margin = new Padding(0, 10, 0, 0) };
+        buttons.Controls.Add(_close);
+        buttons.Controls.Add(_again);
+
+        var table = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, Padding = new Padding(16, 14, 16, 16), Dock = DockStyle.Fill };
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, W));
+        foreach (var c in new Control[] { hint, _code, _info, _status, _bar, _addr, _help, buttons })
+        {
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.Controls.Add(c);
+        }
+        Controls.Add(table);
         CancelButton = _close;
         Theme.Hook(this);
 
