@@ -113,7 +113,7 @@ Updating to a new Paker version works the same way – install the newer `.ipa`.
   (or in Paker: **📂 Open archive**).
 - **Extracted and received files** are in **Files → On My iPhone → Paker** (button **📁 Show Paker files**).
 - **Packing:** **🗜️ Pack files** – ZIP (also password-protected, AES-256), 7z or TAR.GZ.
-- **Transfers with a computer:** **📥 Get file from computer** and **📤 Send file to computer** –
+- **Transfers with a computer:** **📥 Receive from another device** and **📤 Send to another device** –
   see the [“Send via Paker” guide](sending.en.md).
 
 > **Important for transfers:** on the first connection iOS asks whether Paker may use the **local network** – tap **Allow**.
