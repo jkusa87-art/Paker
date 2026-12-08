@@ -119,7 +119,7 @@ Updating to a new Paker version works the same way – install the newer `.ipa`.
 > **Important for transfers:** on the first connection iOS asks whether Paker may use the **local network** – tap **Allow**.
 > Apple does not let ordinary apps discover devices on the network, so the iPhone and the computer **may not see each other in the list**.
 > Then type the IP address shown on the other device:
-> on the iPhone **⌨ Enter computer address…**, on the computer the **“or device address”** field in **Receive file from phone…**.
+> on the iPhone **⌨ Enter computer address…**, on the computer the **“or device address”** field in **Receive file from another device…**.
 
 ---
 

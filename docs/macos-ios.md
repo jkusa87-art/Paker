@@ -120,7 +120,7 @@ Aktualizacja do nowej wersji Pakera wygląda tak samo – wgrywasz nowszy plik `
 > **Ważne przy przesyłaniu:** przy pierwszym połączeniu iOS zapyta, czy Paker może korzystać z **sieci lokalnej** – stuknij **Zezwól**.
 > Apple nie pozwala zwykłym aplikacjom wyszukiwać urządzeń w sieci, więc iPhone i komputer **mogą nie widzieć się na liście**.
 > Wtedy wpisz ręcznie adres IP pokazany na drugim urządzeniu:
-> na iPhonie **⌨ Wpisz adres komputera…**, a na komputerze pole **„albo adres urządzenia”** w oknie **Odbierz plik z telefonu…**.
+> na iPhonie **⌨ Wpisz adres komputera…**, a na komputerze pole **„albo adres urządzenia”** w oknie **Odbierz plik z innego urządzenia…**.
 
 ---
 
