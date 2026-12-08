@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "选择要发送到其他设备的文件",
   "Wyślij na inne urządzenie": "发送到其他设备",
   "Odbierz z innego urządzenia": "从其他设备接收",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "在另一台设备上打开 Paker，选择接收文件，选中这台电脑并输入代码：",
   "Drugie urządzenie nie widzi komputera?": "另一台设备看不到这台电脑？",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "正在等待另一台设备… 代码还有 {0} 有效。",
   "Gotowe! Drugie urządzenie odebrało plik.": "完成！另一台设备已收到文件。",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "如果列表中没有这台电脑，请在另一台设备上输入此窗口中显示的地址。\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Windows 防火墙可能会阻止来自其他设备的连接。要添加允许 Paker 接受连接的规则吗？（Windows 会请求管理员同意。）",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "已添加 Windows 防火墙规则。现在请在另一台设备上重新搜索这台电脑。",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "在另一台设备上打开 Paker 并选择发送文件。该设备会显示代码——请在下方列表中选择它，并在此输入代码。"
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "在另一台设备上打开 Paker 并选择发送文件。该设备会显示代码——请在下方列表中选择它，并在此输入代码。",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "在另一台设备上打开 Paker，选择“接收文件”并输入代码："
 }

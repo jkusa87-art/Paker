@@ -94,7 +94,7 @@ internal sealed class SendForm : Form
         int y = 14;
         Controls.Add(new Label
         {
-            Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:"),
+            Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"),
             Location = new Point(16, y), Size = new Size(468, 40),
         });
         y += 44;

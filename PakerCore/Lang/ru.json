@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Выберите файлы для отправки на другое устройство",
   "Wyślij na inne urządzenie": "Отправить на другое устройство",
   "Odbierz z innego urządzenia": "Получить с другого устройства",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "На другом устройстве откройте Paker, выберите получение файла, выберите этот компьютер и введите код:",
   "Drugie urządzenie nie widzi komputera?": "Другое устройство не видит компьютер?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Ожидаю другое устройство… Код действителен ещё {0}.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Готово! Другое устройство получило файл.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Если компьютера нет в списке, введите на другом устройстве адрес, показанный в этом окне.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Брандмауэр Windows может блокировать подключения с других устройств. Добавить правило, разрешающее Paker принимать подключения? (Windows запросит согласие администратора.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "Правило брандмауэра Windows добавлено. Теперь попробуйте снова найти компьютер на другом устройстве.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "На другом устройстве откройте Paker и выберите отправку файла. Устройство покажет код – выберите его в списке ниже и введите здесь код."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "На другом устройстве откройте Paker и выберите отправку файла. Устройство покажет код – выберите его в списке ниже и введите здесь код.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "На другом устройстве откройте Paker, выберите «Получить файл» и введите код:"
 }

@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Виберіть файли для надсилання на інший пристрій",
   "Wyślij na inne urządzenie": "Надіслати на інший пристрій",
   "Odbierz z innego urządzenia": "Отримати з іншого пристрою",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "На іншому пристрої відкрийте Paker, виберіть отримання файлу, виберіть цей комп’ютер і введіть код:",
   "Drugie urządzenie nie widzi komputera?": "Інший пристрій не бачить комп’ютера?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Чекаю на інший пристрій… Код дійсний ще {0}.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Готово! Інший пристрій отримав файл.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Якщо комп’ютера немає в списку, введіть на іншому пристрої адресу, показану в цьому вікні.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Брандмауер Windows може блокувати з’єднання з інших пристроїв. Додати правило, що дозволяє Paker приймати з’єднання? (Windows запитає згоду адміністратора.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "Правило брандмауера Windows додано. Тепер спробуйте знову знайти комп’ютер на іншому пристрої.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "На іншому пристрої відкрийте Paker і виберіть надсилання файлу. Пристрій покаже код – виберіть його зі списку нижче та введіть тут код."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "На іншому пристрої відкрийте Paker і виберіть надсилання файлу. Пристрій покаже код – виберіть його зі списку нижче та введіть тут код.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "На іншому пристрої відкрийте Paker, виберіть «Отримати файл» і введіть код:"
 }

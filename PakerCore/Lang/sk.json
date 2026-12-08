@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Vyberte súbory na odoslanie do iného zariadenia",
   "Wyślij na inne urządzenie": "Odoslať do iného zariadenia",
   "Odbierz z innego urządzenia": "Prijať z iného zariadenia",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "Na druhom zariadení otvorte Paker, zvoľte prijatie súboru, vyberte tento počítač a zadajte kód:",
   "Drugie urządzenie nie widzi komputera?": "Druhé zariadenie nevidí počítač?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Čakám na druhé zariadenie… Kód platí ešte {0}.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Hotovo! Druhé zariadenie súbor prijalo.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Ak počítač nie je v zozname, zadajte na druhom zariadení adresu zobrazenú v tomto okne.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Brána Windows Firewall môže blokovať pripojenia z iných zariadení. Pridať pravidlo, ktoré Pakeru povolí prijímať pripojenia? (Windows požiada o súhlas správcu.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "Pravidlo brány Windows Firewall bolo pridané. Skúste teraz počítač na druhom zariadení vyhľadať znova.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Na druhom zariadení otvorte Paker a zvoľte odoslanie súboru. Zariadenie zobrazí kód – vyberte ho v zozname nižšie a zadajte tu kód."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Na druhom zariadení otvorte Paker a zvoľte odoslanie súboru. Zariadenie zobrazí kód – vyberte ho v zozname nižšie a zadajte tu kód.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "Na druhom zariadení otvorte Paker, zvoľte „Prijať súbor“ a zadajte kód:"
 }
