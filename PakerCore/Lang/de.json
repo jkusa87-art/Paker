@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Dateien zum Senden an ein anderes Gerät auswählen",
   "Wyślij na inne urządzenie": "An anderes Gerät senden",
   "Odbierz z innego urządzenia": "Von anderem Gerät empfangen",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "Öffne auf dem anderen Gerät Paker, wähle das Empfangen einer Datei, wähle diesen Computer und gib den Code ein:",
   "Drugie urządzenie nie widzi komputera?": "Das andere Gerät sieht den Computer nicht?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Warte auf das andere Gerät… Der Code ist noch {0} gültig.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Fertig! Das andere Gerät hat die Datei empfangen.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Wenn der Computer nicht in der Liste steht, gib auf dem anderen Gerät die in diesem Fenster angezeigte Adresse ein.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Die Windows-Firewall blockiert eventuell Verbindungen von anderen Geräten. Eine Regel hinzufügen, die Paker eingehende Verbindungen erlaubt? (Windows fragt nach der Zustimmung des Administrators.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "Die Windows-Firewall-Regel wurde hinzugefügt. Suche jetzt auf dem anderen Gerät erneut nach dem Computer.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Öffne auf dem anderen Gerät Paker und wähle das Senden einer Datei. Das Gerät zeigt einen Code – wähle es unten aus der Liste und gib hier den Code ein."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Öffne auf dem anderen Gerät Paker und wähle das Senden einer Datei. Das Gerät zeigt einen Code – wähle es unten aus der Liste und gib hier den Code ein.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "Öffne auf dem anderen Gerät Paker, wähle „Datei empfangen“ und gib den Code ein:"
 }

@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Elige los archivos que enviar a otro dispositivo",
   "Wyślij na inne urządzenie": "Enviar a otro dispositivo",
   "Odbierz z innego urządzenia": "Recibir de otro dispositivo",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "En el otro dispositivo abre Paker, elige recibir un archivo, selecciona este ordenador e introduce el código:",
   "Drugie urządzenie nie widzi komputera?": "¿El otro dispositivo no ve el ordenador?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Esperando al otro dispositivo… El código es válido durante {0} más.",
   "Gotowe! Drugie urządzenie odebrało plik.": "¡Listo! El otro dispositivo ha recibido el archivo.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Si el ordenador no aparece en la lista, introduce en el otro dispositivo la dirección que se muestra en esta ventana.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "El Firewall de Windows puede bloquear las conexiones de otros dispositivos. ¿Añadir una regla que permita a Paker aceptar conexiones? (Windows pedirá permiso de administrador.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "Se añadió la regla del Firewall de Windows. Ahora vuelve a buscar el ordenador en el otro dispositivo.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "En el otro dispositivo abre Paker y elige enviar un archivo. Ese dispositivo mostrará un código: selecciónalo en la lista de abajo e introduce aquí el código."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "En el otro dispositivo abre Paker y elige enviar un archivo. Ese dispositivo mostrará un código: selecciónalo en la lista de abajo e introduce aquí el código.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "En el otro dispositivo abre Paker, elige «Recibir archivo» e introduce el código:"
 }

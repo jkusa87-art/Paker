@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Choose files to send to another device",
   "Wyślij na inne urządzenie": "Send to another device",
   "Odbierz z innego urządzenia": "Receive from another device",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "On the other device, open Paker, choose to receive a file, pick this computer and enter the code:",
   "Drugie urządzenie nie widzi komputera?": "The other device can’t see the computer?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Waiting for the other device… The code is valid for another {0}.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Done! The other device has received the file.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "If the computer is not on the list, enter the address shown in this window on the other device.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Windows Firewall may block connections from other devices. Add a rule that allows Paker to accept connections? (Windows will ask for administrator consent.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "The Windows Firewall rule was added. Now try searching for the computer on the other device.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "On the other device, open Paker and choose to send a file. That device will show a code – pick it from the list below and enter the code here."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "On the other device, open Paker and choose to send a file. That device will show a code – pick it from the list below and enter the code here.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "On the other device, open Paker, choose “Receive file” and enter the code:"
 }

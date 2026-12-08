@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Choisir les fichiers à envoyer vers un autre appareil",
   "Wyślij na inne urządzenie": "Envoyer vers un autre appareil",
   "Odbierz z innego urządzenia": "Recevoir d’un autre appareil",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "Sur l’autre appareil, ouvrez Paker, choisissez de recevoir un fichier, sélectionnez cet ordinateur et saisissez le code :",
   "Drugie urządzenie nie widzi komputera?": "L’autre appareil ne voit pas l’ordinateur ?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "En attente de l’autre appareil… Le code est valable encore {0}.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Terminé ! L’autre appareil a reçu le fichier.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Si l’ordinateur n’est pas dans la liste, saisissez sur l’autre appareil l’adresse affichée dans cette fenêtre.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Le pare-feu Windows peut bloquer les connexions d’autres appareils. Ajouter une règle autorisant Paker à accepter les connexions ? (Windows demandera l’accord de l’administrateur.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "La règle du pare-feu Windows a été ajoutée. Relancez maintenant la recherche de l’ordinateur sur l’autre appareil.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Sur l’autre appareil, ouvrez Paker et choisissez d’envoyer un fichier. Cet appareil affichera un code – sélectionnez-le dans la liste ci-dessous et saisissez le code ici."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Sur l’autre appareil, ouvrez Paker et choisissez d’envoyer un fichier. Cet appareil affichera un code – sélectionnez-le dans la liste ci-dessous et saisissez le code ici.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "Sur l’autre appareil, ouvrez Paker, choisissez « Recevoir un fichier » et saisissez le code :"
 }

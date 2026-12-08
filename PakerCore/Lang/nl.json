@@ -478,7 +478,6 @@
   "Wybierz pliki do wysłania na inne urządzenie": "Kies bestanden om naar een ander apparaat te sturen",
   "Wyślij na inne urządzenie": "Naar ander apparaat sturen",
   "Odbierz z innego urządzenia": "Van ander apparaat ontvangen",
-  "Na drugim urządzeniu otwórz Pakera, wybierz odbieranie pliku, wskaż ten komputer i wpisz kod:": "Open Paker op het andere apparaat, kies bestand ontvangen, selecteer deze computer en voer de code in:",
   "Drugie urządzenie nie widzi komputera?": "Ziet het andere apparaat de computer niet?",
   "Czekam na drugie urządzenie… Kod ważny jeszcze {0}.": "Wachten op het andere apparaat… De code is nog {0} geldig.",
   "Gotowe! Drugie urządzenie odebrało plik.": "Klaar! Het andere apparaat heeft het bestand ontvangen.",
@@ -486,5 +485,6 @@
   "Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n": "Staat de computer niet in de lijst, voer dan op het andere apparaat het adres in dat in dit venster staat.\n\n",
   "Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)": "Windows Firewall kan verbindingen van andere apparaten blokkeren. Een regel toevoegen waarmee Paker verbindingen mag accepteren? (Windows vraagt om toestemming van een beheerder.)",
   "Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu.": "De regel voor Windows Firewall is toegevoegd. Zoek nu opnieuw naar de computer op het andere apparaat.",
-  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Open Paker op het andere apparaat en kies bestand versturen. Dat apparaat toont een code – kies het hieronder in de lijst en voer hier de code in."
+  "Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod.": "Open Paker op het andere apparaat en kies bestand versturen. Dat apparaat toont een code – kies het hieronder in de lijst en voer hier de code in.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:": "Open Paker op het andere apparaat, kies „Bestand ontvangen” en voer de code in:"
 }
