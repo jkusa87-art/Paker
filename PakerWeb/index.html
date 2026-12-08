@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paker – archiwizator ZIP, RAR, 7z w przeglądarce</title>
+<meta name="description" content="Darmowy archiwizator w przeglądarce: rozpakuj ZIP, RAR, 7z, TAR, GZ i spakuj do ZIP, 7z, TAR. Pliki nie opuszczają Twojego urządzenia. Bez reklam, bez instalacji.">
+<meta name="theme-color" content="#E8711C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/paker.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="app.js">
+</head>
+<body>
+<header class="top">
+  <img src="icons/paker-badge.svg" alt="" class="logo" width="56" height="56">
+  <div class="brand">
+    <h1>Paker</h1>
+    <p data-i18n="tagline">archiwizator ZIP, RAR, 7z – w przeglądarce</p>
+  </div>
+  <div class="top-actions">
+    <button id="installBtn" class="ghost" hidden data-i18n="install">Zainstaluj</button>
+    <button id="langBtn" class="ghost" aria-label="Language">EN</button>
+  </div>
+</header>
+
+<div id="updateBar" class="bar" hidden>
+  <span data-i18n="updateReady">Dostępna nowa wersja Pakera.</span>
+  <button id="updateBtn" data-i18n="updateNow">Odśwież</button>
+</div>
+
+<main>
+  <!-- EKRAN STARTOWY -->
+  <section id="home" class="view">
+    <div id="drop" class="drop" tabindex="0">
+      <div class="drop-icon">⇩</div>
+      <p class="drop-title" data-i18n="dropTitle">Upuść tutaj archiwum albo pliki</p>
+      <p class="muted" data-i18n="dropHint">Archiwum otworzę, zwykłe pliki spakuję</p>
+      <div class="big-actions">
+        <label class="big primary">
+          <input type="file" id="openInput" hidden>
+          <span class="big-ico">📂</span>
+          <span data-i18n="openArchive">Otwórz archiwum</span>
+          <small class="muted">ZIP · RAR · 7z · TAR · GZ · ISO…</small>
+        </label>
+        <label class="big">
+          <input type="file" id="packInput" multiple hidden>
+          <span class="big-ico">📦</span>
+          <span data-i18n="packFiles">Spakuj pliki</span>
+          <small class="muted">ZIP · 7z · TAR · TAR.GZ</small>
+        </label>
+      </div>
+    </div>
+    <p class="privacy">🔒 <span data-i18n="privacy">Wszystko dzieje się na Twoim urządzeniu – pliki nie są nigdzie wysyłane. Działa też bez internetu.</span></p>
+  </section>
+
+  <!-- PODGLĄD ARCHIWUM -->
+  <section id="archive" class="view" hidden>
+    <div class="toolbar">
+      <button class="ghost" data-back>← <span data-i18n="back">Wróć</span></button>
+      <div class="title-block">
+        <h2 id="arcName"></h2>
+        <p id="arcInfo" class="muted"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="extractAllBtn" class="primary" data-i18n="extractAll">Rozpakuj wszystko</button>
+      <button id="extractSelBtn" disabled data-i18n="extractSel">Rozpakuj zaznaczone</button>
+      <button id="convertBtn" data-i18n="convertZip">Zapisz jako ZIP</button>
+      <button id="testBtn" class="ghost" data-i18n="test">Sprawdź archiwum</button>
+    </div>
+    <div class="filter"><input type="search" id="filterInput" data-i18n-ph="filter" placeholder="Szukaj w archiwum…"></div>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr>
+          <th class="c-chk"><input type="checkbox" id="checkAll" aria-label="Zaznacz wszystko"></th>
+          <th data-i18n="colName">Nazwa</th>
+          <th class="c-num" data-i18n="colSize">Rozmiar</th>
+          <th class="c-date" data-i18n="colDate">Zmodyfikowano</th>
+          <th class="c-act"></th>
+        </tr></thead>
+        <tbody id="entries"></tbody>
+      </table>
+    </div>
+    <p id="arcComment" class="comment" hidden></p>
+  </section>
+
+  <!-- PAKOWANIE -->
+  <section id="pack" class="view" hidden>
+    <div class="toolbar">
+      <button class="ghost" data-back>← <span data-i18n="back">Wróć</span></button>
+      <div class="title-block"><h2 data-i18n="packTitle">Nowe archiwum</h2>
+        <p id="packInfo" class="muted"></p></div>
+    </div>
+    <div class="pack-grid">
+      <div>
+        <div class="actions">
+          <label class="btn"><input type="file" id="addFiles" multiple hidden><span data-i18n="addFiles">+ Dodaj pliki</span></label>
+          <label class="btn" id="addFolderLbl"><input type="file" id="addFolder" webkitdirectory hidden><span data-i18n="addFolder">+ Dodaj folder</span></label>
+          <button id="clearBtn" class="ghost" data-i18n="clear">Wyczyść</button>
+        </div>
+        <div class="table-wrap small">
+          <table class="list"><tbody id="packList"></tbody></table>
+        </div>
+      </div>
+      <form id="packForm" class="card">
+        <label class="field"><span data-i18n="archName">Nazwa archiwum</span>
+          <input id="packName" required></label>
+        <fieldset class="field"><legend data-i18n="format">Format</legend>
+          <div class="seg" id="fmtSeg">
+            <label><input type="radio" name="fmt" value="zip" checked><span>ZIP</span></label>
+            <label><input type="radio" name="fmt" value="7z"><span>7z</span></label>
+            <label><input type="radio" name="fmt" value="tar"><span>TAR</span></label>
+            <label><input type="radio" name="fmt" value="tgz"><span>TAR.GZ</span></label>
+          </div>
+          <small class="muted" id="fmtHint"></small>
+        </fieldset>
+        <fieldset class="field" id="levelField"><legend data-i18n="level">Kompresja</legend>
+          <div class="seg">
+            <label><input type="radio" name="lvl" value="1"><span data-i18n="lvlFast">Szybka</span></label>
+            <label><input type="radio" name="lvl" value="5" checked><span data-i18n="lvlNormal">Normalna</span></label>
+            <label><input type="radio" name="lvl" value="9"><span data-i18n="lvlMax">Maksymalna</span></label>
+          </div>
+        </fieldset>
+        <div class="field" id="pwField">
+          <label><span data-i18n="password">Hasło (opcjonalnie)</span>
+            <input type="password" id="packPw" autocomplete="new-password"></label>
+          <label class="check" id="encNamesLbl"><input type="checkbox" id="encNames" checked> <span data-i18n="encNames">Szyfruj też nazwy plików</span></label>
+          <small class="muted" data-i18n="aesHint">Szyfrowanie AES-256</small>
+        </div>
+        <button class="primary wide" id="packBtn" type="submit" data-i18n="packGo">Spakuj i zapisz</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><span data-i18n="fullApps">Pełne wersje Pakera:</span>
+      <a href="https://github.com/jkusa87-art/Paker/releases/latest" target="_blank" rel="noopener">Windows · Android · Linux</a> ·
+      <a href="https://apps.microsoft.com/detail/9NNGTRHJCNMQ" target="_blank" rel="noopener">Microsoft Store</a></p>
+    <p class="muted"><span data-i18n="free">Darmowy dla wszystkich – także firm, szkół i urzędów.</span>
+      <span data-i18n="engine">Silnik: 7-Zip (Igor Pavlov, LGPL).</span>
+      <span id="ver"></span></p>
+  </footer>
+</main>
+
+<!-- Okno hasła -->
+<dialog id="pwDialog">
+  <form method="dialog">
+    <h3 data-i18n="pwTitle">Archiwum jest zabezpieczone hasłem</h3>
+    <p id="pwMsg" class="muted"></p>
+    <input type="password" id="pwInput" autocomplete="off" autofocus>
+    <menu><button value="cancel" class="ghost" data-i18n="cancel">Anuluj</button>
+      <button value="ok" class="primary" data-i18n="ok">OK</button></menu>
+  </form>
+</dialog>
+
+<div id="busy" class="busy" hidden><div class="spinner"></div><p id="busyMsg"></p></div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

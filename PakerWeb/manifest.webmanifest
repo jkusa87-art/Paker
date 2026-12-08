@@ -1,0 +1,35 @@
+{
+  "name": "Paker – archiwizator ZIP, RAR, 7z",
+  "short_name": "Paker",
+  "description": "Darmowy archiwizator w przeglądarce: ZIP, RAR, 7z, TAR, GZ. Pliki nie opuszczają Twojego urządzenia.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#E8711C",
+  "lang": "pl",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/paker-badge.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/zip": [".zip"],
+        "application/x-7z-compressed": [".7z"],
+        "application/vnd.rar": [".rar"],
+        "application/x-tar": [".tar"],
+        "application/gzip": [".gz", ".tgz"],
+        "application/x-bzip2": [".bz2"],
+        "application/x-xz": [".xz"],
+        "application/x-iso9660-image": [".iso"]
+      },
+      "launch_type": "single-client"
+    }
+  ]
+}
