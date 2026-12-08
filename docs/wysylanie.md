@@ -26,7 +26,7 @@ Możesz zaznaczyć kilka plików albo folder – Paker najpierw spakuje je do je
 
 <img src="img/win-wyslij-kod.png" width="440" alt="Okno „Wyślij przez Paker” z kodem 628">
 
-**3. Na telefonie** otwórz Pakera i stuknij **„📥 Pobierz plik z komputera”**. Wybierz swój komputer z listy.
+**3. Na telefonie** otwórz Pakera i stuknij **„📥 Odbierz z innego urządzenia”**. Wybierz swój komputer z listy.
 
 <img src="img/android-wybierz-komputer.png" width="380" alt="Lista komputerów w Pakerze na telefonie">
 
@@ -44,8 +44,8 @@ a archiwum – otworzyć w Pakerze. Na komputerze pojawi się „Gotowe! Telefon
 
 ## 📱 → 💻 Z telefonu na komputer
 
-**1. Na telefonie** otwórz Pakera i stuknij **„📤 Wyślij plik na komputer”**, a potem wybierz pliki.
-Możesz też w galerii albo menedżerze plików wybrać **Udostępnij → Paker → 💻 Wyślij na komputer**.
+**1. Na telefonie** otwórz Pakera i stuknij **„📤 Wyślij na inne urządzenie”**, a potem wybierz pliki.
+Możesz też w galerii albo menedżerze plików wybrać **Udostępnij → Paker → 💻 Wyślij na inne urządzenie**.
 Kilka plików Paker spakuje do jednego ZIP-a.
 
 <img src="img/android-ekran-glowny.png" width="300" alt="Ekran główny Pakera na Androidzie">

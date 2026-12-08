@@ -68,8 +68,8 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 ## 📲 Computer ⇄ phone file transfer
 
 Paker sends files between a Windows computer and an Android phone on the same Wi-Fi network – no cable, internet or account.
-Right-click a file → **“Send via Paker”**, on the phone **“Get file from computer”** and type the 3-digit code.
-The other way: **“Send file to computer”** on the phone, **“Receive file from another device…”** on the computer.
+Right-click a file → **“Send via Paker”**, on the phone **“Receive from another device”** and type the 3-digit code.
+The other way: **“Send to another device”** on the phone, **“Receive file from another device…”** on the computer.
 The code is always shown by the sending device. 👉 **[Step-by-step guide with screenshots](docs/sending.en.md)**
 
 ## 🍏 macOS, iPhone and iPad (test versions)
