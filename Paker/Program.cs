@@ -105,8 +105,8 @@ internal static class Program
                         L.T("Paker.exe [archiwum]\n") +
                         L.T("Paker.exe /add | /zip | /7z  pliki…\n") +
                         L.T("Paker.exe /extract-here | /extract-folder | /extract-to | /test  archiwum…\n") +
-                        L.T("Paker.exe /send  pliki…  (wyślij na telefon)\n") +
-                        L.T("Paker.exe /receive [folder]  (odbierz z telefonu)\n") +
+                        L.T("Paker.exe /send  pliki…  (wyślij na inne urządzenie)\n") +
+                        L.T("Paker.exe /receive [folder]  (odbierz z innego urządzenia)\n") +
                         "Paker.exe /settings | /register | /unregister");
                     break;
             }

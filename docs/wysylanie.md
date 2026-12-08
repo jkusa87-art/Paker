@@ -18,7 +18,7 @@ bez kabla, bez internetu, bez konta i bez wysyłania czegokolwiek do chmury. Dzi
 
 **1. Na komputerze** kliknij plik prawym przyciskiem myszy i wybierz **„Wyślij przez Paker”**.
 Możesz zaznaczyć kilka plików albo folder – Paker najpierw spakuje je do jednego pliku ZIP.
-(Ta sama opcja jest w Pakerze: **Plik → Wyślij plik na telefon…**)
+(Ta sama opcja jest w Pakerze: **Plik → Wyślij plik na inne urządzenie…**)
 
 <img src="img/win-menu-wyslij.png" width="420" alt="Menu Eksploratora z pozycją „Wyślij przez Paker”">
 
@@ -26,7 +26,7 @@ Możesz zaznaczyć kilka plików albo folder – Paker najpierw spakuje je do je
 
 <img src="img/win-wyslij-kod.png" width="440" alt="Okno „Wyślij przez Paker” z kodem 628">
 
-**3. Na telefonie** otwórz Pakera i stuknij **„📥 Pobierz plik z komputera”**. Wybierz swój komputer z listy.
+**3. Na telefonie** otwórz Pakera i stuknij **„📥 Odbierz z innego urządzenia”**. Wybierz swój komputer z listy.
 
 <img src="img/android-wybierz-komputer.png" width="380" alt="Lista komputerów w Pakerze na telefonie">
 
@@ -44,8 +44,8 @@ a archiwum – otworzyć w Pakerze. Na komputerze pojawi się „Gotowe! Telefon
 
 ## 📱 → 💻 Z telefonu na komputer
 
-**1. Na telefonie** otwórz Pakera i stuknij **„📤 Wyślij plik na komputer”**, a potem wybierz pliki.
-Możesz też w galerii albo menedżerze plików wybrać **Udostępnij → Paker → 💻 Wyślij na komputer**.
+**1. Na telefonie** otwórz Pakera i stuknij **„📤 Wyślij na inne urządzenie”**, a potem wybierz pliki.
+Możesz też w galerii albo menedżerze plików wybrać **Udostępnij → Paker → 💻 Wyślij na inne urządzenie**.
 Kilka plików Paker spakuje do jednego ZIP-a.
 
 <img src="img/android-ekran-glowny.png" width="300" alt="Ekran główny Pakera na Androidzie">
@@ -56,7 +56,7 @@ Kilka plików Paker spakuje do jednego ZIP-a.
 
 **3. Na komputerze** otwórz okno odbierania – na jeden z dwóch sposobów:
 
-- w Pakerze: **Plik → Odbierz plik z telefonu…** (Ctrl+Shift+R) – plik trafi do folderu **Pobrane\Paker**,
+- w Pakerze: **Plik → Odbierz plik z innego urządzenia…** (Ctrl+Shift+R) – plik trafi do folderu **Pobrane\Paker**,
 - albo kliknij prawym przyciskiem **w folderze** (albo w pustym miejscu pulpitu czy otwartego folderu) i wybierz
   **„Odbierz tu przez Paker”** – plik trafi właśnie **do tego folderu**.
 
