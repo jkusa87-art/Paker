@@ -94,7 +94,7 @@ internal sealed class SendForm : Form
         int y = 14;
         Controls.Add(new Label
         {
-            Text = L.T("Na telefonie otwórz Pakera, wybierz „Pobierz plik z komputera”, wskaż ten komputer i wpisz kod:"),
+            Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"),
             Location = new Point(16, y), Size = new Size(468, 40),
         });
         y += 44;
@@ -112,7 +112,7 @@ internal sealed class SendForm : Form
         y += 24;
         _addr = new Label { Location = new Point(16, y), Size = new Size(468, 50), ForeColor = Color.DimGray, TextAlign = ContentAlignment.TopCenter, UseMnemonic = false };
         y += 52;
-        _help = new LinkLabel { Text = L.T("Telefon nie widzi komputera?"), Location = new Point(16, y), Size = new Size(468, 20), TextAlign = ContentAlignment.MiddleCenter };
+        _help = new LinkLabel { Text = L.T("Drugie urządzenie nie widzi komputera?"), Location = new Point(16, y), Size = new Size(468, 20), TextAlign = ContentAlignment.MiddleCenter };
         _help.LinkClicked += (_, _) => ShowHelp();
 
         _again = new Button { Text = L.T("Nowy kod"), Location = new Point(16, 352), Size = new Size(130, 32), Visible = false };
@@ -172,7 +172,7 @@ internal sealed class SendForm : Form
             case LanSendState.Waiting:
                 var left = s.ExpiresUtc - DateTime.UtcNow;
                 if (left < TimeSpan.Zero) left = TimeSpan.Zero;
-                _status.Text = L.F("Czekam na telefon… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
+                _status.Text = L.F("Czekam na drugie urządzenie… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
                                (s.AttemptsLeft < LanProtocol.MaxAttempts ? L.F("Błędny kod! Pozostałe próby: {0}", s.AttemptsLeft) : L.F("Pozostałe próby: {0}", s.AttemptsLeft));
                 _status.ForeColor = s.AttemptsLeft < LanProtocol.MaxAttempts ? Color.Firebrick : ForeColorOf(this);
                 break;
@@ -183,7 +183,7 @@ internal sealed class SendForm : Form
                 _bar.Value = (int)Math.Clamp(pct * 1000, 0, 1000);
                 break;
             case LanSendState.Done:
-                _status.Text = L.T("Gotowe! Telefon odebrał plik.");
+                _status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik.");
                 _status.ForeColor = Color.SeaGreen;
                 break;
             case LanSendState.Expired:
@@ -214,8 +214,8 @@ internal sealed class SendForm : Form
 
     private void ShowHelp()
     {
-        var msg = L.T("Sprawdź, czy telefon i komputer są połączone z tą samą siecią (tym samym routerem Wi-Fi). Sieć dla gości zwykle oddziela urządzenia od siebie.\n\n") +
-                  L.T("Jeśli komputera nie ma na liście, wpisz w telefonie jego adres pokazany w tym oknie.\n\n");
+        var msg = L.T("Sprawdź, czy oba urządzenia są połączone z tą samą siecią (tym samym routerem Wi-Fi). Sieć dla gości zwykle oddziela urządzenia od siebie.\n\n") +
+                  L.T("Jeśli komputera nie ma na liście, wpisz na drugim urządzeniu jego adres pokazany w tym oknie.\n\n");
         if (AppEnv.IsPackaged)
         {
             Ui.Info(this, msg + L.T("Gdy Windows zapyta o dostęp do sieci dla Pakera, kliknij „Zezwól”."));
@@ -226,9 +226,9 @@ internal sealed class SendForm : Form
             Ui.Info(this, msg + L.T("Reguła Zapory Windows dla Pakera jest już dodana."));
             return;
         }
-        if (MessageBox.Show(this, msg + L.T("Zapora Windows może blokować połączenia z telefonu. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)"),
+        if (MessageBox.Show(this, msg + L.T("Zapora Windows może blokować połączenia z innych urządzeń. Dodać regułę zezwalającą Pakerowi na odbieranie połączeń? (Windows poprosi o zgodę administratora.)"),
                 Ui.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        if (Firewall.AddRule()) Ui.Info(this, L.T("Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na telefonie."));
+        if (Firewall.AddRule()) Ui.Info(this, L.T("Dodano regułę Zapory Windows. Spróbuj teraz wyszukać komputer na drugim urządzeniu."));
         else Ui.Error(this, L.T("Nie udało się dodać reguły Zapory Windows."));
     }
 }

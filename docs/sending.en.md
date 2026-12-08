@@ -18,7 +18,7 @@ no cable, no internet, no account and nothing uploaded to the cloud. It works in
 
 **1. On the computer**, right-click a file and choose **“Send via Paker”**.
 You can select several files or a folder – Paker packs them into one ZIP file first.
-(The same option is in Paker: **File → Send file to phone…**)
+(The same option is in Paker: **File → Send file to another device…**)
 
 <img src="img/win-menu-wyslij.png" width="420" alt="Explorer menu with “Send via Paker”">
 
@@ -26,7 +26,7 @@ You can select several files or a folder – Paker packs them into one ZIP file 
 
 <img src="img/win-wyslij-kod.png" width="440" alt="“Send via Paker” window with code 628">
 
-**3. On the phone**, open Paker and tap **“📥 Get file from computer”**. Pick your computer from the list.
+**3. On the phone**, open Paker and tap **“📥 Receive from another device”**. Pick your computer from the list.
 
 <img src="img/android-wybierz-komputer.png" width="380" alt="List of computers in Paker on the phone">
 
@@ -44,8 +44,8 @@ or open an archive in Paker. The computer shows “Done! The phone has received 
 
 ## 📱 → 💻 From the phone to the computer
 
-**1. On the phone**, open Paker, tap **“📤 Send file to computer”** and pick the files.
-You can also use **Share → Paker → 💻 Send to computer** in your gallery or file manager.
+**1. On the phone**, open Paker, tap **“📤 Send to another device”** and pick the files.
+You can also use **Share → Paker → 💻 Send to another device** in your gallery or file manager.
 Several files are packed into one ZIP.
 
 <img src="img/android-ekran-glowny.png" width="300" alt="Paker home screen on Android">
@@ -56,7 +56,7 @@ Several files are packed into one ZIP.
 
 **3. On the computer**, open the receive window in one of two ways:
 
-- in Paker: **File → Receive file from phone…** (Ctrl+Shift+R) – the file goes to **Downloads\Paker**,
+- in Paker: **File → Receive file from another device…** (Ctrl+Shift+R) – the file goes to **Downloads\Paker**,
 - or right-click **a folder** (or an empty area of the desktop or of an open folder) and choose
   **“Receive here via Paker”** – the file goes **to that folder**.
 

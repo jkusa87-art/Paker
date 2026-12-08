@@ -11,7 +11,7 @@ using AUri = Android.Net.Uri;
 namespace Paker.Droid;
 
 // „Wyślij plik na komputer” – telefon udostępnia plik w sieci Wi-Fi i pokazuje kod,
-// który wpisuje się na komputerze (Paker → „Odbierz plik z telefonu…”).
+// który wpisuje się na komputerze (Paker → „Odbierz plik z innego urządzenia…”).
 public partial class MainActivity
 {
     /// <summary>Wybór plików z telefonu i wysłanie ich.</summary>
@@ -102,7 +102,7 @@ public partial class MainActivity
 
         var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
         box.SetPadding(Dp(22), Dp(8), Dp(22), Dp(4));
-        var howTo = new TextView(this) { Text = L.T("Na komputerze otwórz Pakera, wybierz Plik → „Odbierz plik z telefonu…”, wskaż ten telefon i wpisz kod:"), TextSize = 14 };
+        var howTo = new TextView(this) { Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"), TextSize = 14 };
         var code = new TextView(this) { TextSize = 54, Gravity = GravityFlags.Center };
         code.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
         code.SetTextColor(Orange);
@@ -121,7 +121,7 @@ public partial class MainActivity
         scroll.AddView(box);
 
         var dlg = new AlertDialog.Builder(this)
-            .SetTitle(L.T("Wyślij na komputer"))!
+            .SetTitle(L.T("Wyślij na inne urządzenie"))!
             .SetView(scroll)!
             .SetCancelable(false)!
             .SetNegativeButton(L.T("Zakończ"), (_, _) => { })!
@@ -150,7 +150,7 @@ public partial class MainActivity
             info.Text = $"{sender.FileName}  •  {Ui.Size(sender.FileSize)}";
             var ips = LanProtocol.LocalAddresses();
             var port = sender.Port == LanProtocol.TcpPort ? "" : ":" + sender.Port;
-            addr.Text = L.F("Telefon: {0}", sender.DeviceName) + "\n" +
+            addr.Text = L.F("To urządzenie: {0}", sender.DeviceName) + "\n" +
                         (ips.Count == 0 ? L.T("Brak połączenia z siecią lokalną.") : L.F("Adres do ręcznego wpisania: {0}", string.Join(", ", ips.Take(2).Select(i => i + port))));
             return true;
         }
@@ -175,7 +175,7 @@ public partial class MainActivity
                     case LanSendState.Waiting:
                         var left = s.ExpiresUtc - DateTime.UtcNow;
                         if (left < TimeSpan.Zero) left = TimeSpan.Zero;
-                        status.Text = L.F("Czekam na komputer… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
+                        status.Text = L.F("Czekam na drugie urządzenie… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
                                       (s.AttemptsLeft < LanProtocol.MaxAttempts ? L.F("Błędny kod! Pozostałe próby: {0}", s.AttemptsLeft) : L.F("Pozostałe próby: {0}", s.AttemptsLeft));
                         break;
                     case LanSendState.Sending:
@@ -183,7 +183,7 @@ public partial class MainActivity
                         status.Text = L.F("Wysyłanie do {0}… {1} z {2}", s.Receiver ?? "", Ui.Size(s.BytesSent), Ui.Size(s.FileSize));
                         break;
                     case LanSendState.Done:
-                        status.Text = L.T("Gotowe! Komputer odebrał plik.");
+                        status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik.");
                         break;
                     case LanSendState.Expired:
                         status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");
