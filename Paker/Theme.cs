@@ -41,11 +41,26 @@ internal static class Theme
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
     [DllImport("uxtheme.dll", EntryPoint = "#135", SetLastError = true)] private static extern int SetPreferredAppMode(int mode);
     [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] private static extern int SetWindowTheme(IntPtr h, string? sub, string? id);
+    [DllImport("uxtheme.dll", EntryPoint = "#136")] private static extern void FlushMenuThemes();
 
     /// <summary>Wołane raz na starcie – pozwala kontrolkom (lista, scrollbary) rysować się w ciemnym motywie.</summary>
     public static void InitProcess()
     {
-        try { SetPreferredAppMode(IsDark ? 2 : 1); } catch { } // 1=AllowDark, 2=ForceDark
+        // 1=AllowDark, 2=ForceDark, 3=ForceLight – w jasnym wymuszamy jasny, żeby systemowe
+        // elementy (paski przewijania, menu) nie zostawały ciemne po przełączeniu z ciemnego
+        try { SetPreferredAppMode(IsDark ? 2 : 3); FlushMenuThemes(); } catch { }
+    }
+
+    /// <summary>Zmiana motywu w trakcie działania: przemalowuje wszystkie otwarte okna, bez restartu.</summary>
+    public static void Switch(Form owner)
+    {
+        InitProcess();
+        var forms = Application.OpenForms.Cast<Form>().ToList();
+        if (!forms.Contains(owner)) forms.Add(owner);
+        foreach (var f in forms)
+        {
+            try { Apply(f); } catch { }
+        }
     }
 
     private static void TitleBar(Form f, bool dark)
@@ -67,6 +82,7 @@ internal static class Theme
         f.BackColor = Bg;
         f.ForeColor = Text;
         foreach (Control c in f.Controls) Style(c, dark);
+        if (f.ContextMenuStrip != null) StyleMenu(f.ContextMenuStrip, dark);
         f.Invalidate(true);
     }
 
@@ -74,15 +90,9 @@ internal static class Theme
     {
         switch (c)
         {
-            case MenuStrip ms:
-                ms.Renderer = dark ? DarkRenderer : new ToolStripProfessionalRenderer();
-                ms.BackColor = Bg; ms.ForeColor = Text; break;
-            case StatusStrip ss:
-                ss.Renderer = dark ? DarkRenderer : new ToolStripProfessionalRenderer();
-                ss.BackColor = Bg; ss.ForeColor = Text; break;
-            case ToolStrip ts:
-                ts.Renderer = dark ? DarkRenderer : new ToolStripSystemRenderer();
-                ts.BackColor = Bg; ts.ForeColor = Text; break;
+            case ToolStrip ts: // MenuStrip, StatusStrip i pasek narzędzi
+                StyleMenu(ts, dark);
+                break;
             case ListView lv:
                 lv.BackColor = Surface; lv.ForeColor = Text;
                 try { SetWindowTheme(lv.Handle, dark ? "DarkMode_Explorer" : "Explorer", null); } catch { }
@@ -102,7 +112,7 @@ internal static class Theme
             case LinkLabel ll: ll.ForeColor = Text; ll.LinkColor = dark ? Color.FromArgb(255, 170, 90) : Ui.Accent; ll.BackColor = Color.Transparent; break;
             case Label lbl:
                 // zachowaj „przygaszone” etykiety jako subtelniejsze
-                bool muted = lbl.ForeColor == Color.DimGray || lbl.ForeColor == Color.Gray || lbl.ForeColor == SubText;
+                bool muted = lbl.ForeColor == Color.DimGray || lbl.ForeColor == Color.Gray || lbl.ForeColor == DarkSubText;
                 lbl.ForeColor = muted ? SubText : Text;
                 lbl.BackColor = Color.Transparent;
                 break;
@@ -114,11 +124,83 @@ internal static class Theme
             default:
                 c.BackColor = Bg; c.ForeColor = Text; break;
         }
+        if (c.ContextMenuStrip != null) StyleMenu(c.ContextMenuStrip, dark);
         if (c.Controls.Count > 0)
             foreach (Control ch in c.Controls) Style(ch, dark);
     }
 
+    private static readonly Color DarkSubText = Color.FromArgb(165, 165, 165);
+
+    /// <summary>Paski i menu – zawsze własny renderer (także w jasnym), bo systemowy rysuje się
+    /// motywem Windows i po przełączeniu potrafi zostawić ciemne separatory/podświetlenia.</summary>
+    private static void StyleMenu(ToolStrip ts, bool dark)
+    {
+        ts.Renderer = dark ? DarkRenderer : LightRenderer;
+        ts.BackColor = Bg;
+        ts.ForeColor = Text;
+        foreach (ToolStripItem item in ts.Items) StyleItem(item, dark);
+    }
+
+    private static void StyleItem(ToolStripItem item, bool dark)
+    {
+        // kolor tekstu pozycje dziedziczą z paska/listy rozwijanej (własnych kolorów nie ruszamy)
+        if (item is ToolStripDropDownItem dd && dd.HasDropDownItems)
+        {
+            dd.DropDown.Renderer = dark ? DarkRenderer : LightRenderer;
+            dd.DropDown.BackColor = dark ? Bg : SystemColors.Window;
+            dd.DropDown.ForeColor = Text;
+            foreach (ToolStripItem ch in dd.DropDownItems) StyleItem(ch, dark);
+        }
+    }
+
     private static readonly ToolStripRenderer DarkRenderer = new DarkMenuRenderer();
+    private static readonly ToolStripRenderer LightRenderer = new ToolStripProfessionalRenderer(new LightColors()) { RoundedEdges = false };
+
+    /// <summary>Jasne paski w stylu Eksploratora Windows (cienkie separatory, jasnoniebieskie podświetlenie).</summary>
+    private sealed class LightColors : ProfessionalColorTable
+    {
+        private static readonly Color Hov = Color.FromArgb(229, 243, 255);
+        private static readonly Color HovBorder = Color.FromArgb(204, 232, 255);
+        private static readonly Color Press = Color.FromArgb(204, 232, 255);
+        private static readonly Color Sep = Color.FromArgb(215, 215, 215);
+        public LightColors() { UseSystemColors = false; }
+        public override Color ToolStripGradientBegin => SystemColors.Control;
+        public override Color ToolStripGradientMiddle => SystemColors.Control;
+        public override Color ToolStripGradientEnd => SystemColors.Control;
+        public override Color ToolStripBorder => SystemColors.Control;
+        public override Color ToolStripDropDownBackground => SystemColors.Window;
+        public override Color ImageMarginGradientBegin => SystemColors.Window;
+        public override Color ImageMarginGradientMiddle => SystemColors.Window;
+        public override Color ImageMarginGradientEnd => SystemColors.Window;
+        public override Color MenuStripGradientBegin => SystemColors.Control;
+        public override Color MenuStripGradientEnd => SystemColors.Control;
+        public override Color MenuItemSelected => Hov;
+        public override Color MenuItemSelectedGradientBegin => Hov;
+        public override Color MenuItemSelectedGradientEnd => Hov;
+        public override Color MenuItemPressedGradientBegin => SystemColors.Window;
+        public override Color MenuItemPressedGradientEnd => SystemColors.Window;
+        public override Color MenuItemBorder => HovBorder;
+        public override Color MenuBorder => Color.FromArgb(204, 204, 204);
+        public override Color ButtonSelectedHighlight => Hov;
+        public override Color ButtonSelectedGradientBegin => Hov;
+        public override Color ButtonSelectedGradientMiddle => Hov;
+        public override Color ButtonSelectedGradientEnd => Hov;
+        public override Color ButtonSelectedBorder => HovBorder;
+        public override Color ButtonPressedGradientBegin => Press;
+        public override Color ButtonPressedGradientMiddle => Press;
+        public override Color ButtonPressedGradientEnd => Press;
+        public override Color ButtonPressedBorder => HovBorder;
+        public override Color ButtonCheckedGradientBegin => Press;
+        public override Color ButtonCheckedGradientMiddle => Press;
+        public override Color ButtonCheckedGradientEnd => Press;
+        public override Color CheckBackground => Press;
+        public override Color CheckSelectedBackground => Press;
+        public override Color CheckPressedBackground => Press;
+        public override Color SeparatorDark => Sep;
+        public override Color SeparatorLight => SystemColors.Control;
+        public override Color StatusStripGradientBegin => SystemColors.Control;
+        public override Color StatusStripGradientEnd => SystemColors.Control;
+    }
 
     /// <summary>Ciemne menu/paski – wymusza też jasny kolor tekstu i strzałek (tabela kolorów tego nie obejmuje).</summary>
     private sealed class DarkMenuRenderer : ToolStripProfessionalRenderer
