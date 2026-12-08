@@ -150,8 +150,18 @@ internal sealed class MainForm : Form
         var bPack = new Button { Text = L.T("Spakuj pliki…"), Size = new Size(LogicalToDeviceUnits(160), LogicalToDeviceUnits(34)) };
         var bSend = new Button { Text = L.T("Wyślij na inne urządzenie") };
         var bRecv = new Button { Text = L.T("Odbierz z innego urządzenia") };
+        // ikony na przyciskach (Segoe Fluent Icons): otwórz, spakuj, wyślij, odbierz
+        int bi = LogicalToDeviceUnits(20);
+        foreach (var (b, g) in new[] { (bOpen, '\uE8E5'), (bPack, '\uE7B8'), (bSend, '\uE724'), (bRecv, '\uE896') })
+        {
+            b.Image = Ui.Glyph(g, bi, Ui.Accent);
+            b.ImageAlign = ContentAlignment.MiddleLeft;
+            b.TextAlign = ContentAlignment.MiddleCenter;
+            b.TextImageRelation = TextImageRelation.ImageBeforeText;
+            b.Padding = new Padding(LogicalToDeviceUnits(8), 0, LogicalToDeviceUnits(4), 0);
+        }
         foreach (var b in new[] { bSend, bRecv })
-            b.Size = new Size(Math.Max(LogicalToDeviceUnits(160), TextRenderer.MeasureText(b.Text, b.Font).Width + LogicalToDeviceUnits(36)), LogicalToDeviceUnits(34));
+            b.Size = new Size(Math.Max(LogicalToDeviceUnits(160), TextRenderer.MeasureText(b.Text, b.Font).Width + LogicalToDeviceUnits(64)), LogicalToDeviceUnits(34));
         bOpen.Click += (_, _) => OpenDialog();
         bPack.Click += (_, _) => PackFilesDialog();
         bSend.Click += (_, _) => SendFilesDialog();
