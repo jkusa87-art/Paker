@@ -31,6 +31,9 @@
 | 📱 **Telefon lub tablet z Androidem** | **`Paker-….apk`** | aplikacja na Androida (8.0 lub nowszy) |
 | 🐧 **Komputer z Linuxem** | `Paker-Linux.AppImage` (albo `.deb` / `.rpm` / `.tar.gz`) | wersja na Linuxa – dowolna dystrybucja |
 | 🎮 **Steam Deck** (tryb pulpitu) | `Paker-SteamOS.flatpak` | wersja na SteamOS |
+| 🍏 **Mac z procesorem Apple** (M1, M2, M3, M4…) | `Paker-macOS-AppleSilicon.dmg` | wersja testowa na Maca – **[jak zainstalować](docs/macos-ios.md)** |
+| 🍏 **Mac z procesorem Intel** | `Paker-macOS-Intel.dmg` | wersja testowa na Maca – **[jak zainstalować](docs/macos-ios.md)** |
+| 📱 **iPhone lub iPad** | `Paker-iOS.ipa` | wersja testowa, wgrywana przez Sideloadly – **[jak zainstalować](docs/macos-ios.md#-iphone-i-ipad-ios--ipados-15-lub-nowszy)** |
 | ⚙️ – | `Paker-…-Store.msix` | pakiet wgrywany do Sklepu Microsoft – nie do ręcznej instalacji, **możesz go pominąć** |
 
 Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
