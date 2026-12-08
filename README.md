@@ -40,6 +40,8 @@
 
 Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
 
+📜 **[Zasady podpisywania kodu / Code signing policy](CODE_SIGNING_POLICY.md)** – Paker przygotowuje wniosek do darmowego podpisu [SignPath Foundation](https://signpath.org).
+
 👉 **Szybkie pobieranie** (zawsze najnowsza wersja) – tabela na samej górze tej strony. Pozostałe pliki: **[wszystkie pobrania](https://github.com/jkusa87-art/Paker/releases/latest)**.
 
 Obie wersje same sprawdzają, czy jest nowa wersja, i proponują aktualizację.
@@ -173,6 +175,10 @@ repozytorium, a pliki wydań budują się automatycznie w GitHub Actions z tego 
 The Paker installer and portable version are **not yet digitally code-signed**, so Windows may show a SmartScreen
 warning or “Unknown publisher” on first launch. All source code is in this repository and the release files are
 built automatically by GitHub Actions from it. The Microsoft Store version is signed by Microsoft.
+
+📜 **Code signing policy / Zasady podpisywania kodu:** [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) –
+Paker przygotowuje wniosek do darmowego podpisu [SignPath Foundation](https://signpath.org) /
+Paker is preparing an application for free code signing by the [SignPath Foundation](https://signpath.org).
 
 ## Wydawanie nowej wersji
 
