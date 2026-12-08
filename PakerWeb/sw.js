@@ -1,6 +1,6 @@
 // Paker Web – service worker: praca offline i aktualizacje.
 // Zmień CACHE przy każdym wydaniu, żeby użytkownicy dostali powiadomienie o nowej wersji.
-const CACHE = 'paker-web-0.1.0';
+const CACHE = 'paker-web-0.1.1';
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'worker.js', 'manifest.webmanifest',
   'lib/7zz.es6.js', 'lib/7zz.wasm',

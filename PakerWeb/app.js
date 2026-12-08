@@ -1,5 +1,5 @@
 // Paker Web – interfejs
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 /* ---------- Tłumaczenia ---------- */
 const T = {
@@ -32,6 +32,21 @@ const T = {
     packed: (n, s) => `Gotowe: ${n} (${s})`, bigWarn: 'Uwaga: duże pliki (ponad 1,5 GB razem) mogą przekroczyć pamięć przeglądarki. Do bardzo dużych archiwów użyj Pakera na komputer.',
     remove: 'Usuń', download: 'Pobierz', dropToAdd: 'Upuść, aby dodać',
     leave: 'Trwa praca Pakera – na pewno zamknąć?', comment: 'Komentarz archiwum',
+    favBtn: 'Dodaj skrót', favTitle: 'Zapisz Pakera, żeby mieć go zawsze pod ręką',
+    favInstallTitle: 'Skrót na pulpicie / ekranie głównym', favInstallDesc: 'Paker otworzy się jak zwykły program – we własnym oknie, także bez internetu.',
+    favInstallGo: 'Utwórz skrót', favBookmarkTitle: 'Dodaj do ulubionych (zakładek)',
+    favBookmarkKeys: k => `Naciśnij ${k} – przeglądarka doda Pakera do ulubionych.`,
+    favBookmarkMobile: 'Otwórz menu przeglądarki i stuknij ☆ (gwiazdkę) albo „Dodaj zakładkę”.',
+    favBookmarkSafari: 'Stuknij „Udostępnij” (kwadrat ze strzałką) → „Dodaj zakładkę”.',
+    favManualAndroid: 'Ikona na ekranie głównym (Android)', favManualIOS: 'Ikona na ekranie początkowym (iPhone, iPad)',
+    favManualDesktop: 'Skrót na pulpicie', favManualMac: 'Ikona w Docku (Mac)',
+    howAndroid: 'W Chrome stuknij menu ⋮ → „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”. W Samsung Internet: menu ☰ → „Dodaj stronę do” → „Ekran startowy”.',
+    howIOS: 'W Safari stuknij „Udostępnij” (kwadrat ze strzałką) → „Do ekranu początkowego” → „Dodaj”.',
+    howMacSafari: 'W Safari wybierz menu Plik → „Dodaj do Docka”.',
+    howDesktopChrome: 'W Chrome lub Edge kliknij ikonę instalacji (monitor ze strzałką) na końcu paska adresu albo menu ⋮ → „Przesyłaj, zapisuj i udostępniaj” → „Zainstaluj stronę jako aplikację”.',
+    howFirefox: 'Firefox nie tworzy skrótów stron – przeciągnij kłódkę spod paska adresu na pulpit albo użyj Chrome lub Edge.',
+    installed: 'Paker jest już zainstalowany na tym urządzeniu ✔',
+    favLinkTitle: 'Link do Pakera', copy: 'Kopiuj', copied: 'Skopiowano link ✔', share: 'Udostępnij', close: 'Zamknij',
   },
   en: {
     tagline: 'ZIP, RAR, 7z archiver – in your browser', install: 'Install',
@@ -62,6 +77,21 @@ const T = {
     packed: (n, s) => `Done: ${n} (${s})`, bigWarn: 'Note: large files (over 1.5 GB in total) may exceed browser memory. For very large archives use the desktop Paker.',
     remove: 'Remove', download: 'Download', dropToAdd: 'Drop to add',
     leave: 'Paker is still working – close anyway?', comment: 'Archive comment',
+    favBtn: 'Add shortcut', favTitle: 'Keep Paker always at hand',
+    favInstallTitle: 'Desktop / home screen shortcut', favInstallDesc: 'Paker will open like a regular app – in its own window, even offline.',
+    favInstallGo: 'Create shortcut', favBookmarkTitle: 'Add to favorites (bookmarks)',
+    favBookmarkKeys: k => `Press ${k} – your browser will bookmark Paker.`,
+    favBookmarkMobile: 'Open the browser menu and tap ☆ (star) or “Add bookmark”.',
+    favBookmarkSafari: 'Tap “Share” (square with an arrow) → “Add Bookmark”.',
+    favManualAndroid: 'Home screen icon (Android)', favManualIOS: 'Home Screen icon (iPhone, iPad)',
+    favManualDesktop: 'Desktop shortcut', favManualMac: 'Dock icon (Mac)',
+    howAndroid: 'In Chrome tap the ⋮ menu → “Add to Home screen” or “Install app”. In Samsung Internet: ☰ menu → “Add page to” → “Home screen”.',
+    howIOS: 'In Safari tap “Share” (square with an arrow) → “Add to Home Screen” → “Add”.',
+    howMacSafari: 'In Safari choose File → “Add to Dock”.',
+    howDesktopChrome: 'In Chrome or Edge click the install icon (monitor with an arrow) at the end of the address bar, or ⋮ menu → “Cast, save and share” → “Install page as app”.',
+    howFirefox: 'Firefox does not create site shortcuts – drag the padlock next to the address onto your desktop, or use Chrome or Edge.',
+    installed: 'Paker is already installed on this device ✔',
+    favLinkTitle: 'Link to Paker', copy: 'Copy', copied: 'Link copied ✔', share: 'Share', close: 'Close',
   },
 };
 function plural(n, one, few, many) {
@@ -490,9 +520,49 @@ if ('launchQueue' in window) {
 
 /* ---------- PWA: instalacja i aktualizacje ---------- */
 let installEvt = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
-$('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').hidden = true; };
-addEventListener('appinstalled', () => { $('#installBtn').hidden = true; });
+const ua = navigator.userAgent;
+const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(ua);
+const isMac = !isIOS && /Macintosh/.test(ua);
+const isFirefox = /Firefox|FxiOS/.test(ua);
+const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function renderFav() {
+  $('#favInstall').hidden = !installEvt;
+  const key = `<kbd>${isMac ? '⌘' : 'Ctrl'}</kbd> + <kbd>D</kbd>`;
+  $('#favBookmarkHow').innerHTML = isIOS ? t('favBookmarkSafari') : isAndroid ? t('favBookmarkMobile') : t('favBookmarkKeys', key);
+  let title, how;
+  if (isStandalone()) { title = t('favManualDesktop'); how = t('installed'); }
+  else if (isIOS) { title = t('favManualIOS'); how = t('howIOS'); }
+  else if (isAndroid) { title = t('favManualAndroid'); how = t('howAndroid'); }
+  else if (isMac && isSafari) { title = t('favManualMac'); how = t('howMacSafari'); }
+  else if (isFirefox) { title = t('favManualDesktop'); how = t('howFirefox'); }
+  else { title = t('favManualDesktop'); how = t('howDesktopChrome'); }
+  // gdy działa przycisk „Utwórz skrót”, ręczna instrukcja jest zbędna
+  $('#favManual').hidden = !!installEvt && !isStandalone();
+  $('#favManualTitle').textContent = title;
+  $('#favManualHow').textContent = how;
+  $('#favUrl').value = location.origin + location.pathname.replace(/index\.html$/, '');
+  $('#favShare').hidden = !navigator.share;
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if ($('#favDialog').open) renderFav(); });
+$('#favBtn').onclick = () => { renderFav(); $('#favDialog').showModal(); };
+$('#favInstallBtn').onclick = async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  const { outcome } = await installEvt.userChoice;
+  installEvt = null;
+  if (outcome === 'accepted') $('#favDialog').close();
+  renderFav();
+};
+$('#favCopy').onclick = async () => {
+  const inp = $('#favUrl');
+  try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand('copy'); }
+  toast(t('copied'));
+};
+$('#favShare').onclick = () => navigator.share({ title: document.title, url: $('#favUrl').value }).catch(() => {});
+addEventListener('appinstalled', () => { installEvt = null; toast(t('installed')); });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
