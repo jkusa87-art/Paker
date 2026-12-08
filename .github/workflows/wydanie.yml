@@ -126,12 +126,14 @@ jobs:
             echo "| 🎮 **SteamOS** (Steam Deck, tryb pulpitu) | [Paker-SteamOS.flatpak]($B/Paker-SteamOS.flatpak) |"
             echo "| 🍏 **macOS** 12+ – Apple Silicon (M1…) *(test)* | [Paker-macOS-AppleSilicon.dmg]($B/Paker-macOS-AppleSilicon.dmg) |"
             echo "| 🍏 **macOS** 12+ – Intel *(test)* | [Paker-macOS-Intel.dmg]($B/Paker-macOS-Intel.dmg) |"
-            echo "| 📱 **iPhone / iPad** 15+ *(test, Sideloadly / AltStore)* | [Paker-iOS.ipa]($B/Paker-iOS.ipa) |"
+            echo "| 📱 **iPhone / iPad** 15+ *(test, Sideloadly)* | [Paker-iOS.ipa]($B/Paker-iOS.ipa) |"
             echo
             echo "Pozostałe pliki (wersja przenośna, .deb, .rpm, tar.gz) są niżej w sekcji Assets."
             echo
-            echo "Mac i iPhone – jak zainstalować wersje bez podpisu Apple: [docs/macos-ios.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.md)"
+            echo "🍏📱 **Mac i iPhone – jak zainstalować (krok po kroku):** [po polsku](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.md) · [in English](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.en.md)"
             echo
+            # „Co nowego” – opcjonalny plik .github/release-notes/<wersja>.md
+            if [ -f ".github/release-notes/${VERSION}.md" ]; then cat ".github/release-notes/${VERSION}.md"; echo; fi
           } > release-body.md
 
       - name: Publikacja wydania
