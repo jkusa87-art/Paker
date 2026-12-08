@@ -132,6 +132,8 @@ jobs:
             echo
             echo "🍏📱 **Mac i iPhone – jak zainstalować (krok po kroku):** [po polsku](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.md) · [in English](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/macos-ios.en.md)"
             echo
+            echo "📜 [Code signing policy / Zasady podpisywania kodu](https://github.com/${GITHUB_REPOSITORY}/blob/main/CODE_SIGNING_POLICY.md) · [Privacy policy / Prywatność](https://github.com/${GITHUB_REPOSITORY}/blob/main/PRIVACY.md)"
+            echo
             # „Co nowego” – opcjonalny plik .github/release-notes/<wersja>.md
             if [ -f ".github/release-notes/${VERSION}.md" ]; then cat ".github/release-notes/${VERSION}.md"; echo; fi
           } > release-body.md
