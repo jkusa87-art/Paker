@@ -31,6 +31,7 @@
 | 📱 **Android** 8+ | **[⬇ Paker-Android.apk](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk)** |
 | 🐧 **Linux** (any distro, AppImage) | **[⬇ Paker-Linux.AppImage](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage)** |
 | 🎮 **SteamOS / Steam Deck** (Flatpak, desktop mode) | **[⬇ Paker-SteamOS.flatpak](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-SteamOS.flatpak)** |
+| 🌐 **Any browser** – no install (PWA) | **[▶ Paker in your browser](https://jkusa87-art.github.io/Paker/)** – files never leave your device |
 | 🍏 **macOS** 12+ – Apple Silicon (M1…) *(test)* | **[⬇ Paker-macOS-AppleSilicon.dmg](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-AppleSilicon.dmg)** · [how to install / jak zainstalować](docs/macos-ios.en.md) |
 | 🍏 **macOS** 12+ – Intel *(test)* | **[⬇ Paker-macOS-Intel.dmg](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-Intel.dmg)** · [how to install / jak zainstalować](docs/macos-ios.en.md) |
 | 📱 **iPhone / iPad** 15+ *(test, Sideloadly)* | **[⬇ Paker-iOS.ipa](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-iOS.ipa)** · [how to install / jak zainstalować](docs/macos-ios.en.md#-iphone-and-ipad-ios--ipados-15-or-newer) |
