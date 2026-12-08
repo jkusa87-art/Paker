@@ -31,6 +31,9 @@
 | 📱 **Telefon lub tablet z Androidem** | **`Paker-….apk`** | aplikacja na Androida (8.0 lub nowszy) |
 | 🐧 **Komputer z Linuxem** | `Paker-Linux.AppImage` (albo `.deb` / `.rpm` / `.tar.gz`) | wersja na Linuxa – dowolna dystrybucja |
 | 🎮 **Steam Deck** (tryb pulpitu) | `Paker-SteamOS.flatpak` | wersja na SteamOS |
+| 🍏 **Mac z procesorem Apple** (M1, M2, M3, M4…) | `Paker-macOS-AppleSilicon.dmg` | wersja testowa na Maca – **[jak zainstalować](docs/macos-ios.md)** |
+| 🍏 **Mac z procesorem Intel** | `Paker-macOS-Intel.dmg` | wersja testowa na Maca – **[jak zainstalować](docs/macos-ios.md)** |
+| 📱 **iPhone lub iPad** | `Paker-iOS.ipa` | wersja testowa, wgrywana przez Sideloadly – **[jak zainstalować](docs/macos-ios.md#-iphone-i-ipad-ios--ipados-15-lub-nowszy)** |
 | ⚙️ – | `Paker-…-Store.msix` | pakiet wgrywany do Sklepu Microsoft – nie do ręcznej instalacji, **możesz go pominąć** |
 
 Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
@@ -60,6 +63,18 @@ Licencja: **MIT** (darmowy także do użytku komercyjnego).
 RAR można tylko rozpakowywać – tworzenie RAR jest zastrzeżone przez autora formatu (tak samo w 7-Zipie i Bandizipie).
 
 ---
+
+## 📲 Przesyłanie plików komputer ⇄ telefon
+
+Paker przesyła pliki między komputerem z Windows a telefonem z Androidem w tej samej sieci Wi-Fi – bez kabla, internetu i konta.
+Prawy przycisk na pliku → **„Wyślij przez Paker”**, na telefonie **„Pobierz plik z komputera”** i wpisujesz 3-cyfrowy kod.
+W drugą stronę: na telefonie **„Wyślij plik na komputer”**, na komputerze **„Odbierz plik z telefonu…”**.
+Kod zawsze pokazuje urządzenie, które wysyła. 👉 **[Instrukcja krok po kroku ze zrzutami](docs/wysylanie.md)**
+
+## 🍏 macOS, iPhone i iPad (wersje testowe)
+
+Paker działa też na Macu (Apple Silicon i Intel) i na iPhonie/iPadzie. Wersje nie są jeszcze podpisane przez Apple,
+więc instalacja ma kilka dodatkowych kroków. 👉 **[Jak zainstalować na Macu i iPhonie](docs/macos-ios.md)**
 
 ## Języki / Languages
 

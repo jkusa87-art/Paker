@@ -146,8 +146,8 @@ internal sealed class FirstRunWindow : Window
         var sys = new RadioButton { Content = L.T("Jak system"), GroupName = "t" };
         (Settings.Current.Theme switch { "light" => light, "dark" => dark, _ => sys }).IsChecked = true;
 
-        var def = new CheckBox { Content = new TextBlock { Text = L.T("Ustaw Paker jako domyślny program dla archiwów (.zip, .rar, .7z)"), TextWrapping = TextWrapping.Wrap, MaxWidth = 440 }, IsChecked = !Desktop.IsFlatpak };
-        var menu = new CheckBox { Content = new TextBlock { Text = L.T("Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)"), TextWrapping = TextWrapping.Wrap, MaxWidth = 440 }, IsChecked = !Desktop.IsFlatpak, IsVisible = !Desktop.IsFlatpak };
+        var def = new CheckBox { Content = new TextBlock { Text = L.T("Ustaw Paker jako domyślny program dla archiwów (.zip, .rar, .7z)"), TextWrapping = TextWrapping.Wrap, MaxWidth = 440 }, IsChecked = Desktop.HasDesktopIntegration, IsVisible = !Desktop.IsMac };
+        var menu = new CheckBox { Content = new TextBlock { Text = L.T("Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)"), TextWrapping = TextWrapping.Wrap, MaxWidth = 440 }, IsChecked = Desktop.HasDesktopIntegration, IsVisible = Desktop.HasDesktopIntegration };
 
         var ok = new Button { Content = L.T("Gotowe"), MinWidth = 110, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center };
         ok.Classes.Add("accent");
@@ -160,7 +160,7 @@ internal sealed class FirstRunWindow : Window
             Settings.Current.Language = newLang;
             Settings.Current.Theme = dark.IsChecked == true ? "dark" : light.IsChecked == true ? "light" : "system";
             App.ApplyTheme();
-            if (def.IsChecked == true) Desktop.SetAsDefault();
+            if (def.IsVisible && def.IsChecked == true) Desktop.SetAsDefault();
             if (menu.IsVisible && menu.IsChecked == true) Desktop.InstallFileManagerMenu();
             Settings.Save();
             if (langChanged) { L.Init(newLang); RestartRequested = true; }
