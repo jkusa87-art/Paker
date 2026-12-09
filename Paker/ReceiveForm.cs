@@ -43,53 +43,66 @@ internal sealed class ReceiveForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(520, 520);
+        ClientSize = new Size(520, 480);
+        // układ „płynny” (jak w oknie wysyłania): wiersze rosną razem z tekstem i skalą ekranu, nic nie jest ucinane
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        const int W = 488;
 
-        int y = 14;
-        Controls.Add(new Label
+        Label Lbl(string text, int maxW = W, Padding? m = null) => new Label
         {
-            Text = L.T("Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod."),
-            Location = new Point(16, y), Size = new Size(488, 58),
-        });
-        y += 64;
+            Text = text, AutoSize = true, MaximumSize = new Size(maxW, 0), UseMnemonic = false,
+            Anchor = AnchorStyles.Left, Margin = m ?? new Padding(0, 2, 8, 2),
+        };
+        FlowLayoutPanel Row(params Control[] items)
+        {
+            var r = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, 4, 0, 4), Anchor = AnchorStyles.Left };
+            r.Controls.AddRange(items);
+            return r;
+        }
 
-        Controls.Add(new Label { Text = L.T("Urządzenia, które teraz wysyłają plik:"), Location = new Point(16, y), AutoSize = true });
-        y += 22;
-        _peers = new ListBox { Location = new Point(16, y), Size = new Size(488, 96), IntegralHeight = false, Font = new Font("Segoe UI", 10f) };
+        _peers = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Segoe UI", 10f) };
         _searching = new Label
         {
-            Text = L.T("Szukam urządzeń w sieci…"), Location = new Point(22, y + 36), Size = new Size(476, 24),
-            TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.DimGray,
+            Text = L.T("Szukam urządzeń w sieci…"), Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.DimGray, UseMnemonic = false,
         };
-        Controls.Add(_searching);
+        var peersBox = new Panel { Size = new Size(W, 96), Margin = new Padding(0, 2, 0, 2) };
+        peersBox.Controls.Add(_peers);
+        peersBox.Controls.Add(_searching);
         _searching.BringToFront();
-        y += 102;
 
-        Controls.Add(new Label { Text = L.T("albo adres urządzenia:"), Location = new Point(16, y + 4), AutoSize = true });
-        _manual = new TextBox { Location = new Point(190, y), Width = 180, PlaceholderText = "192.168.1.20" };
-        y += 40;
-
-        Controls.Add(new Label { Text = L.T("Kod z urządzenia wysyłającego:"), Location = new Point(16, y + 14), AutoSize = true });
+        _manual = new TextBox { Width = 180, PlaceholderText = "192.168.1.20", Anchor = AnchorStyles.Left };
         _code = new TextBox
         {
-            Location = new Point(250, y), Width = 110, MaxLength = 3, TextAlign = HorizontalAlignment.Center,
-            Font = new Font("Segoe UI", 22f, FontStyle.Bold),
+            Width = 110, MaxLength = 3, TextAlign = HorizontalAlignment.Center,
+            Font = new Font("Segoe UI", 22f, FontStyle.Bold), Anchor = AnchorStyles.Left,
         };
-        _get = new Button { Text = L.T("Pobierz"), Location = new Point(372, y + 6), Size = new Size(132, 34) };
-        y += 56;
+        _get = new Button { Text = L.T("Pobierz"), AutoSize = true, MinimumSize = new Size(132, 34), Anchor = AnchorStyles.Left };
+        _dest = new TextBox { Width = 300, ReadOnly = true, Text = InitialFolder(folder), Anchor = AnchorStyles.Left };
+        _change = new Button { Text = L.T("Zmień…"), AutoSize = true, MinimumSize = new Size(96, 28), Anchor = AnchorStyles.Left };
+        _status = new Label { AutoSize = true, MaximumSize = new Size(W, 0), UseMnemonic = false, Margin = new Padding(0, 6, 0, 2), MinimumSize = new Size(W, 24) };
+        _bar = new ProgressBar { Height = 14, Width = W, Maximum = 1000, Visible = false, Margin = new Padding(0, 4, 0, 4) };
+        _show = new Button { Text = L.T("Pokaż w folderze"), AutoSize = true, MinimumSize = new Size(160, 32), Visible = false, Margin = new Padding(0, 0, 8, 0) };
+        _close = new Button { Text = L.T("Zamknij"), DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(110, 32), Margin = new Padding(0) };
+        var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Margin = new Padding(0, 10, 0, 0), Width = W };
+        buttons.Controls.Add(_close);
+        buttons.Controls.Add(_show);
 
-        Controls.Add(new Label { Text = L.T("Zapisz w:"), Location = new Point(16, y + 4), AutoSize = true });
-        _dest = new TextBox { Location = new Point(90, y), Width = 310, ReadOnly = true, Text = InitialFolder(folder) };
-        _change = new Button { Text = L.T("Zmień…"), Location = new Point(408, y - 2), Size = new Size(96, 28) };
-        y += 40;
-
-        _status = new Label { Location = new Point(16, y), Size = new Size(488, 44), UseMnemonic = false };
-        y += 46;
-        _bar = new ProgressBar { Location = new Point(16, y), Size = new Size(488, 14), Maximum = 1000, Visible = false };
-
-        _show = new Button { Text = L.T("Pokaż w folderze"), Location = new Point(16, 472), Size = new Size(160, 32), Visible = false };
-        _close = new Button { Text = L.T("Zamknij"), DialogResult = DialogResult.Cancel, Location = new Point(394, 472), Size = new Size(110, 32) };
-        Controls.AddRange(new Control[] { _peers, _manual, _code, _get, _dest, _change, _status, _bar, _show, _close });
+        var table = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, Padding = new Padding(16, 14, 16, 16), Dock = DockStyle.Fill };
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        void AddRow(Control c) { table.RowStyles.Add(new RowStyle(SizeType.AutoSize)); table.Controls.Add(c, 0, table.RowCount++); }
+        table.RowCount = 0;
+        AddRow(Lbl(L.T("Na drugim urządzeniu otwórz Pakera i wybierz wysyłanie pliku. Urządzenie pokaże kod – wybierz je z listy poniżej i wpisz tutaj ten kod."), W, new Padding(0, 0, 0, 8)));
+        AddRow(Lbl(L.T("Urządzenia, które teraz wysyłają plik:")));
+        AddRow(peersBox);
+        AddRow(Row(Lbl(L.T("albo adres urządzenia:")), _manual));
+        AddRow(Row(Lbl(L.T("Kod z urządzenia wysyłającego:")), _code, _get));
+        AddRow(Row(Lbl(L.T("Zapisz w:")), _dest, _change));
+        AddRow(_status);
+        AddRow(_bar);
+        AddRow(buttons);
+        Controls.Add(table);
         AcceptButton = _get;
         CancelButton = _close;
         Theme.Hook(this);
