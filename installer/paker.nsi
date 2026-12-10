@@ -131,7 +131,7 @@ SectionEnd
 Section "$(S_W11)" SecW11
 SectionEnd
 
-Section /o "$(S_DESK)" SecDesk
+Section "$(S_DESK)" SecDesk
   CreateShortCut "$DESKTOP\Paker.lnk" "$INSTDIR\Paker.exe" "" "$INSTDIR\Paker.exe" 0
 SectionEnd
 
@@ -212,6 +212,9 @@ Function .onInit
   ${GetOptions} $R0 "/UPDATE" $R1
   ${If} ${Errors}
     !insertmacro MUI_LANGDLL_DISPLAY
+  ${Else}
+    ; aktualizacja z programu: nie odtwarzamy skrótu na pulpicie, jeśli ktoś go usunął
+    SectionSetFlags ${SecDesk} 0
   ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "$(M_X64)"
