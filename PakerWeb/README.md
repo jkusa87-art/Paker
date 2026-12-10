@@ -29,4 +29,4 @@ Test lokalny: `python -m http.server` w tym folderze albo na Windows `Uruchom te
 Publikacja: workflow `.github/workflows/strona.yml` wysyła ten folder na GitHub Pages → https://jkusa87-art.github.io/Paker/
 
 ## Licencje
-Paker Web – MIT. 7-Zip – GNU LGPL + ograniczenie unRAR (`lib/License.txt`, `lib/unRarLicense.txt`).
+Paker Web – GNU GPL v3 z dodatkowym zezwoleniem na użycie 7-Zip/unRAR (patrz `NOTICE.md` w głównym katalogu). 7-Zip – GNU LGPL + ograniczenie unRAR (`lib/License.txt`, `lib/unRarLicense.txt`).

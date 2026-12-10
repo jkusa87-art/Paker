@@ -248,7 +248,7 @@ public partial class MainActivity : Activity
                 break;
             case 7:
                 _ = Dialogs.Info(this, L.T("O programie"),
-                    L.F("Paker {0}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{1}\n\n", AndroidUpdater.Current, AndroidUpdater.Repo) +
+                    L.F("Paker {0}\nDarmowy archiwizator – licencja GPL v3.\nhttps://github.com/{1}\n\n", AndroidUpdater.Current, AndroidUpdater.Repo) +
                     L.T("Rozpakowuje: ZIP, RAR (także RAR5 i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST.\n") +
                     L.T("Pakuje: ZIP (z hasłem AES-256), 7z, TAR.GZ.\n\nKorzysta z biblioteki SharpCompress (MIT)."));
                 break;

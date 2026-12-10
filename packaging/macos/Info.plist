@@ -16,7 +16,7 @@
   <key>LSApplicationCategoryType</key>    <string>public.app-category.utilities</string>
   <key>NSPrincipalClass</key>             <string>NSApplication</string>
   <key>NSHighResolutionCapable</key>      <true/>
-  <key>NSHumanReadableCopyright</key>     <string>Licencja MIT</string>
+  <key>NSHumanReadableCopyright</key>     <string>Copyright © 2026 jkusa87-art – licencja GPL v3</string>
   <!-- „Wyślij przez Paker”: połączenia z telefonem w sieci lokalnej -->
   <key>NSLocalNetworkUsageDescription</key>
   <string>Paker przesyła pliki między tym komputerem a telefonem w Twojej sieci Wi-Fi.</string>

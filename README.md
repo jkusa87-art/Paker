@@ -10,13 +10,13 @@
 <p align="center">
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
   <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3 license"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
 </p>
 
 ## 🇵🇱 Po polsku
 
-**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja MIT).
+**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja GPL v3).
 
 ## 📥 Pobierz
 
@@ -46,7 +46,7 @@ Wymagania Windows: Windows 10 / 11, 64-bit. Wszystko za darmo, w 14 językach.
 
 Obie wersje same sprawdzają, czy jest nowa wersja, i proponują aktualizację.
 
-Licencja: **MIT** (darmowy także do użytku komercyjnego).
+Licencja: **GNU GPL v3** (darmowy także do użytku komercyjnego). Nazwa i logo Pakera nie są objęte licencją – szczegóły w [NOTICE.md](NOTICE.md).
 
 ## Co potrafi
 

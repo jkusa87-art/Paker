@@ -939,7 +939,7 @@ internal sealed class MainForm : Form
     private void About() =>
         Ui.Info(this,
             $"{Ui.AppName} {Application.ProductVersion.Split('+')[0]}\n" +
-            L.T("Darmowy archiwizator dla Windows – licencja MIT.\n") + $"https://github.com/{Updater.Repo}\n\n" +
+            L.T("Darmowy archiwizator dla Windows – licencja GPL v3.\n") + $"https://github.com/{Updater.Repo}\n\n" +
             L.T("Rozpakowuje: ZIP, ZIPX, RAR 1.5–5 (również wieloczęściowe i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, Z, ARJ.\n") +
             L.T("Tworzy: ZIP (opcjonalnie z hasłem AES-256), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ.\n\n") +
             L.T("Wykorzystuje bibliotekę SharpCompress (licencja MIT).\n") +

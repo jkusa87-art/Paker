@@ -38,14 +38,14 @@ make_root() {   # $1 = katalog docelowy (np. AppDir albo korzeń paczki), $2 = p
     install -Dm644 "$PKG/icons/paker-$n.png" "$R$P/share/icons/hicolor/${n}x${n}/apps/$APPID.png"
   done
   install -Dm644 "$PKG/icons/paker.svg" "$R$P/share/icons/hicolor/scalable/apps/$APPID.svg"
-  mkdir -p "$R$P/share/doc/paker" && cp "$ROOT/LICENSE.txt" "$ROOT/THIRD-PARTY-NOTICES.txt" "$ROOT/README.md" "$R$P/share/doc/paker/"
+  mkdir -p "$R$P/share/doc/paker" && cp "$ROOT/LICENSE.txt" "$ROOT/NOTICE.md" "$ROOT/THIRD-PARTY-NOTICES.txt" "$ROOT/README.md" "$R$P/share/doc/paker/"
 }
 
 # 2) tar.gz – wersja przenośna
 T="$OUT/Paker"
 mkdir -p "$T"
 cp -r "$PUB"/. "$T/"
-cp "$ROOT/LICENSE.txt" "$ROOT/THIRD-PARTY-NOTICES.txt" "$ROOT/README.md" "$T/"
+cp "$ROOT/LICENSE.txt" "$ROOT/NOTICE.md" "$ROOT/THIRD-PARTY-NOTICES.txt" "$ROOT/README.md" "$T/"
 cp "$PKG/install-user.sh" "$T/zainstaluj.sh"; chmod +x "$T/zainstaluj.sh" "$T/paker"
 tar -C "$OUT" -czf "$OUT/Paker-$VERSION-linux-x64.tar.gz" Paker
 rm -rf "$T"
@@ -94,7 +94,7 @@ Name:           paker
 Version:        $VERSION
 Release:        1
 Summary:        Free ZIP, RAR and 7z archiver – no ads, no trial
-License:        MIT
+License:        GPL-3.0-only
 URL:            https://github.com/$REPO
 BuildArch:      x86_64
 AutoReqProv:    no
