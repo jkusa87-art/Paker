@@ -75,9 +75,10 @@ internal sealed class ReceiveForm : Form
             Width = 110, MaxLength = 3, TextAlign = HorizontalAlignment.Center, Anchor = AnchorStyles.Left,
             Font = new Font("Segoe UI", 22f, FontStyle.Bold), Margin = new Padding(0, 6, 0, 6),
         };
-        _get = new Button { Text = L.T("Pobierz"), AutoSize = true, MinimumSize = new Size(120, 34), Anchor = AnchorStyles.Right, Margin = new Padding(8, 6, 0, 6) };
+        _get = new Button { Text = L.T("Pobierz"), AutoSize = true, MinimumSize = new Size(120, 34), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(8, 6, 0, 6) };
         _dest = new TextBox { ReadOnly = true, Text = InitialFolder(folder), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 4, 0, 4) };
-        _change = new Button { Text = L.T("Zmień…"), AutoSize = true, MinimumSize = new Size(96, 28), Anchor = AnchorStyles.Right, Margin = new Padding(8, 3, 0, 3) };
+        // oba przyciski z boku mają ten sam rozmiar (wypełniają kolumnę)
+        _change = new Button { Text = L.T("Zmień…"), AutoSize = true, MinimumSize = new Size(120, 34), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(8, 6, 0, 6) };
 
         _status = Lbl("", wrap: true);
         _status.MinimumSize = new Size(W, 0);
@@ -108,7 +109,16 @@ internal sealed class ReceiveForm : Form
         Full(listBox);
         Line(Lbl(L.T("albo adres urządzenia:")), _manual, spanField: true);
         Line(Lbl(L.T("Kod z urządzenia wysyłającego:")), _code, _get);
-        Line(Lbl(L.T("Zapisz w:")), _dest, _change);
+        // „Zapisz w:” – ścieżka zaczyna się zaraz za napisem i sięga do przycisku
+        var destRow = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Dock = DockStyle.Fill, Margin = new Padding(0) };
+        destRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        destRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        destRow.Controls.Add(Lbl(L.T("Zapisz w:")), 0, 0);
+        destRow.Controls.Add(_dest, 1, 0);
+        table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        table.Controls.Add(destRow, 0, row); table.SetColumnSpan(destRow, 2);
+        table.Controls.Add(_change, 2, row);
+        row++;
         Full(_status);
         Full(_bar);
         var buttons = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Dock = DockStyle.Fill, Margin = new Padding(0, 10, 0, 0) };
