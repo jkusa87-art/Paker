@@ -62,7 +62,10 @@ public partial class MainActivity : Activity
         BuildUi();
         ShowHome();
         if (savedInstanceState == null) _ = HandleIntent(Intent);
+        SystemUi.HandleBack(this, GoBack);
+#if !PLAY_STORE
         AndroidUpdater.CheckInBackground(this);
+#endif
     }
 
     protected override void OnNewIntent(Intent? intent)
@@ -185,6 +188,7 @@ public partial class MainActivity : Activity
         root.AddView(_home);
         root.AddView(_browser);
         SetContentView(root);
+        SystemUi.ApplyInsets(this, root);
     }
 
     private void ShowHome()
@@ -224,7 +228,9 @@ public partial class MainActivity : Activity
         }
         menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
         menu.Add(0, 12, 0, L.T("Jak przesyłać pliki między urządzeniami"));
+#if !PLAY_STORE
         menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
+#endif
         menu.Add(0, 7, 0, L.T("O programie"));
         return true;
     }
@@ -238,7 +244,9 @@ public partial class MainActivity : Activity
             case 3: _ = ShowInfo(); break;
             case 4: CloseArchive(); break;
             case 5: _ = PickArchive(); break;
+#if !PLAY_STORE
             case 6: AndroidUpdater.CheckManually(this); break;
+#endif
             case 8: _ = ChooseLanguage(); break;
             case 9: _ = ReceiveFromComputer(); break;
             case 10: if (_arcPath != null) _ = ShareOnNetwork(_arcPath, _arcName); break;
@@ -260,9 +268,15 @@ public partial class MainActivity : Activity
 #pragma warning disable CS0672, CA1422
     public override void OnBackPressed()
     {
-        if (_arc != null && _folder.Length > 0) { GoUp(); return; }
-        if (_arc != null) { CloseArchive(); return; }
-        base.OnBackPressed();
+        if (!GoBack()) base.OnBackPressed();
+    }
+
+    /// <summary>Wstecz: folder wyżej, potem zamknięcie archiwum. false = nic do cofnięcia.</summary>
+    private bool GoBack()
+    {
+        if (_arc != null && _folder.Length > 0) { GoUp(); return true; }
+        if (_arc != null) { CloseArchive(); return true; }
+        return false;
     }
 #pragma warning restore CS0672, CA1422
 

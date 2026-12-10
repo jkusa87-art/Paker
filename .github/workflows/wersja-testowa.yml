@@ -105,7 +105,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - uses: actions/setup-java@v5
         with:
@@ -117,8 +117,6 @@ jobs:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           PAKER_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          SDK8=$(dotnet --list-sdks | grep '^8\.' | tail -1 | cut -d' ' -f1)
-          dotnet new globaljson --sdk-version "$SDK8" --force
           dotnet workload install android
           V="$VERSION"
           IFS=. read -r MA MI PA <<< "$V"
@@ -131,6 +129,14 @@ jobs:
           dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o apk \
             -p:ApplicationDisplayVersion="$V" -p:ApplicationVersion="$CODE" -p:UpdateRepo=${{ github.repository }} $SIGN
           cp apk/*-Signed.apk "Paker-test-$V.apk"
+          # Wersja do Sklepu Google Play (AAB, bez własnego aktualizatora) – tylko jako artefakt, nie trafia do wydania na GitHubie
+          rm -rf PakerAndroid/bin PakerAndroid/obj
+          dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -p:PlayStore=true -p:ApplicationDisplayVersion="$V" -p:ApplicationVersion="$CODE" -p:UpdateRepo=${{ github.repository }} $SIGN -o play
+          mkdir -p sklep-play && cp play/*-Signed.aab "sklep-play/Paker-test-$V-GooglePlay.aab"
+          # ta sama wersja „sklepowa” jako APK – do zainstalowania i sprawdzenia na telefonie
+          rm -rf PakerAndroid/bin PakerAndroid/obj
+          dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -p:PlayStore=true -p:ApplicationDisplayVersion="$V" -p:ApplicationVersion="$CODE" -p:UpdateRepo=${{ github.repository }} $SIGN -p:AndroidPackageFormat=apk -o play-apk
+          cp play-apk/*-Signed.apk "sklep-play/Paker-test-$V-GooglePlay.apk"
           rm -f "$RUNNER_TEMP/paker.keystore"
 
       - uses: actions/upload-artifact@v4
@@ -140,6 +146,14 @@ jobs:
           retention-days: 14
 
   # macOS (Apple Silicon i Intel): Paker.app w .dmg i .zip, podpis ad-hoc (bez konta Apple Developer).
+
+      - name: Wersja do Sklepu Google Play (artefakt)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paker-GooglePlay-${{ env.VERSION || github.ref_name }}
+          path: sklep-play/*
+          retention-days: 30
+
   macos:
     runs-on: macos-15
     steps:

@@ -8,6 +8,11 @@ using Android.Content;
 using Android.OS;
 using Android.Widget;
 
+// Uprawnienie do instalowania pobranej aktualizacji – tylko w wersji z GitHuba (w Sklepie Play aktualizuje Sklep).
+#if !PLAY_STORE
+[assembly: Android.App.UsesPermission(Android.Manifest.Permission.RequestInstallPackages)]
+#endif
+
 namespace Paker.Droid;
 
 /// <summary>Aktualizacje z GitHub Releases (plik Paker-*.apk w najnowszym wydaniu).</summary>
