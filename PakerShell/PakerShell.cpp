@@ -1,7 +1,7 @@
 ﻿// PakerShell.dll – rozszerzenie menu Eksploratora (Windows 11) dla wersji Pakera ze sklepu Microsoft Store (MSIX).
 // Rejestrowane przez AppxManifest.xml (desktop4:FileExplorerContextMenus + com:SurrogateServer).
 // Pokazuje pozycję „Paker” z podmenu; po kliknięciu uruchamia Paker.exe z listą zaznaczonych plików.
-// Licencja MIT.
+// Copyright (C) 2026 jkusa87-art. Licencja GNU GPL v3 – patrz LICENSE.txt i NOTICE.md.
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX

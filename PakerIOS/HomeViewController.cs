@@ -101,7 +101,7 @@ public class HomeViewController : UIViewController
             _ => UIApplication.SharedApplication.OpenUrl(new NSUrl($"https://github.com/{Repo}"), new UIApplicationOpenUrlOptions(), null));
         var about = UIAction.Create(L.T("O programie"), UIImage.GetSystemImage("info.circle"), null, async _ =>
             await Ui.Alert(this, L.T("O programie"),
-                L.F("Paker {0}\nDarmowy archiwizator – licencja MIT.\nhttps://github.com/{1}\n\n", Version, Repo) +
+                L.F("Paker {0}\nDarmowy archiwizator – licencja GPL v3.\nhttps://github.com/{1}\n\n", Version, Repo) +
                 L.T("Rozpakowuje: ZIP, RAR (także RAR5 i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST.\n") +
                 L.T("Pakuje: ZIP (z hasłem AES-256), 7z, TAR.GZ.\n\nKorzysta z biblioteki SharpCompress (MIT).")));
         return UIMenu.Create(new UIMenuElement[] { help, lang, site, about });

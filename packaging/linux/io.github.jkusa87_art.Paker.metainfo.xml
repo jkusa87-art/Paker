@@ -5,7 +5,7 @@
   <summary>Free ZIP, RAR and 7z archiver – no ads, no trial</summary>
   <summary xml:lang="pl">Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-only</project_license>
   <developer id="io.github.jkusa87_art">
     <name>Jacek Kusa</name>
   </developer>

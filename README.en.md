@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
   <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3 license"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
 </p>
 
@@ -20,7 +20,7 @@
 - **Android app:** open ZIP / RAR / 7z from any app, share files to pack them
 - Double-click installer, **no admin rights** needed, portable version available
 - Built-in auto-update, **14 languages** (English, Polski, Deutsch, Français, Español, Italiano, Português, Nederlands, Čeština, Slovenčina, Українська, Русский, Türkçe, 中文)
-- **100% free – also for commercial use** (MIT license). No 40-day trial, no license nag screen.
+- **100% free – also for commercial use** (GNU GPL v3 license). No 40-day trial, no license nag screen.
 
 ## ⬇ Quick download – always the latest version
 
@@ -66,7 +66,7 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 | AES-256 ZIP password | ✅ | ✅ | ✅ | ✅ |
 | Android app | ✅ | ✅ | ✅ | ❌ |
 | Modern UI, 14 languages | ✅ | – | – | – |
-| Open source | ✅ (MIT) | ❌ | ❌ | ✅ (LGPL) |
+| Open source | ✅ (GPL v3) | ❌ | ❌ | ✅ (LGPL) |
 
 ## 📲 Computer ⇄ phone file transfer
 
@@ -82,7 +82,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 ## 🏢 For businesses, schools and offices / Dla firm, szkół i urzędów
 
-**Paker is free for everyone – at home, in a company, in a school or in a public office.** MIT license: no per-user fees, no registration, no license keys, no audits.
+**Paker is free for everyone – at home, in a company, in a school or in a public office.** GPL v3 license: no per-user fees, no registration, no license keys, no audits.
 
 - **No admin rights needed** – installs per user; a portable `.zip` is available too.
 - **Silent install:** `Paker-Setup-….exe /S` (standard NSIS switch).
@@ -90,7 +90,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 - **Open source** – the whole code is here to review; third-party libraries are listed in `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 languages** including Polish and English.
 
-**Paker jest darmowy dla wszystkich – w domu, w firmie, w szkole i w urzędzie.** Licencja MIT: bez opłat za stanowisko, bez rejestracji, kluczy licencyjnych i audytów.
+**Paker jest darmowy dla wszystkich – w domu, w firmie, w szkole i w urzędzie.** Licencja GPL v3: bez opłat za stanowisko, bez rejestracji, kluczy licencyjnych i audytów.
 
 - **Bez uprawnień administratora** – instalacja per użytkownik; jest też wersja przenośna `.zip`.
 - **Cicha instalacja:** `Paker-Setup-….exe /S` (standardowy przełącznik NSIS).

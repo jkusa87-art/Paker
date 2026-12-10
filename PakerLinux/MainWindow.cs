@@ -599,7 +599,7 @@ internal sealed class MainWindow : Window
     {
         var v = typeof(MainWindow).Assembly.GetName().Version;
         await Ui.Message(this,
-            $"Paker {v?.Major}.{v?.Minor}.{v?.Build}\n\n" + L.T("Darmowy archiwizator dla Linuksa – licencja MIT.\n")
+            $"Paker {v?.Major}.{v?.Minor}.{v?.Build}\n\n" + L.T("Darmowy archiwizator dla Linuksa – licencja GPL v3.\n")
             + L.T("Rozpakowuje: ZIP, ZIPX, RAR 1.5–5 (również wieloczęściowe i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, Z, ARJ.\n")
             + L.T("Tworzy: ZIP (opcjonalnie z hasłem AES-256), 7z (LZMA2), TAR, TAR.GZ, TAR.BZ2, GZ.\n\n")
             + L.T("Wykorzystuje bibliotekę SharpCompress (licencja MIT).\n") + "Avalonia UI (MIT).\n\n"
