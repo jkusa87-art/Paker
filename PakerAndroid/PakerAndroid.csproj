@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-android</TargetFramework>
+    <TargetFramework>net10.0-android</TargetFramework>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
@@ -30,4 +30,9 @@
     <ProjectReference Include="..\PakerCore\PakerCore.csproj" />
     <PackageReference Include="Xamarin.AndroidX.Core" Version="1.13.1.3" />
   </ItemGroup>
+  <!-- Wersja do Sklepu Google Play: dotnet publish -p:PlayStore=true (AAB, bez własnego aktualizatora). -->
+  <PropertyGroup Condition="'$(PlayStore)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLAY_STORE</DefineConstants>
+    <AndroidPackageFormat>aab</AndroidPackageFormat>
+  </PropertyGroup>
 </Project>
