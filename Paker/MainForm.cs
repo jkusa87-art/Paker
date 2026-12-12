@@ -79,7 +79,7 @@ internal sealed class MainForm : Form
             mHelp.DropDownItems.Add(autoUpd);
         }
         mHelp.DropDownItems.Add(Item(L.T("Jak przesyłać pliki między komputerem a telefonem"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo(LanProtocol.HelpUrl(Updater.Repo)) { UseShellExecute = true }); } catch { } }));
-        mHelp.DropDownItems.Add(Item(L.T("Strona programu (GitHub)"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo) { UseShellExecute = true }); } catch { } }));
+        mHelp.DropDownItems.Add(Item(L.T("Strona programu"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://jkusa87-art.github.io/") { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(Item(L.T("Przekaż opinię / sugestię…"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repo + "/issues") { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(new ToolStripSeparator());
         mHelp.DropDownItems.Add(Item(L.T("O programie"), Keys.F1, (_, _) => About()));
