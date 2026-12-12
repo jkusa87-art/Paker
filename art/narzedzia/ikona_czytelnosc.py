@@ -258,7 +258,7 @@ def main():
     # 7) Animacja po najechaniu: wspólny kadr cienia dla wszystkich klatek
     frames = [Image.open(os.path.join(SRC, f'lift_0{i}.png')).convert('RGBA') for i in range(6)]
     box = bbox(to_f(frames[0])[..., 3])
-    outs = [variant_c(fr, box=box, fill=(i == 0)) for i, fr in enumerate(frames)]
+    outs = [variant_c(fr, box=box) for fr in frames]
     for f, o in zip(LIFT, outs):
         o.save(f); changed.append(os.path.relpath(f, ROOT))
     strip = Image.open(P('Paker', 'lift-strip.png'))
