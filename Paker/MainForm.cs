@@ -151,6 +151,8 @@ internal sealed class MainForm : Form
             logo.MouseLeave += (_, _) => { dir = -1; hoverTimer.Start(); };
             logo.Disposed += (_, _) => hoverTimer.Dispose();
         }
+        var nameLbl = new Label { Text = "Paker by Paker", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Semibold", 16f), ForeColor = Color.FromArgb(40, 48, 64), Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(32)) };
+        var tagLbl = new Label { Text = L.T("spakuje wszystko"), AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 11f), ForeColor = Ui.Accent, Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(24)) };
         var hello = new Label
         {
             Text = L.T("Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować."),
@@ -183,12 +185,14 @@ internal sealed class MainForm : Form
         bPack.Click += (_, _) => PackFilesDialog();
         bSend.Click += (_, _) => SendFilesDialog();
         bRecv.Click += (_, _) => ReceiveForm.Run(this, null);
-        _welcome.Controls.AddRange(new Control[] { logo, hello, formats, bOpen, bPack, bSend, bRecv });
+        _welcome.Controls.AddRange(new Control[] { logo, nameLbl, tagLbl, hello, formats, bOpen, bPack, bSend, bRecv });
         _welcome.Resize += (_, _) =>
         {
             int cx = _welcome.Width / 2, top = Math.Max(10, _welcome.Height / 2 - LogicalToDeviceUnits(150));
             logo.Location = new Point(cx - logo.Width / 2, top);
-            hello.Location = new Point(cx - hello.Width / 2, logo.Bottom + 12);
+            nameLbl.Location = new Point(cx - nameLbl.Width / 2, logo.Bottom + 4);
+            tagLbl.Location = new Point(cx - tagLbl.Width / 2, nameLbl.Bottom);
+            hello.Location = new Point(cx - hello.Width / 2, tagLbl.Bottom + 10);
             formats.Location = new Point(cx - formats.Width / 2, hello.Bottom + 6);
             // Otwórz, Spakuj, Wyślij, Odbierz – w jednym rzędzie; gdy okno za wąskie, Wyślij/Odbierz idą rząd niżej
             int gap = 8, y = formats.Bottom + 18;
