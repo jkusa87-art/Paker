@@ -1,5 +1,6 @@
 ﻿; Instalator programu Paker – NSIS 3, kodowanie UTF-8
 Unicode true
+!define LP_FULL
 ManifestDPIAware true
 !define APPNAME "Paker"
 !ifndef VERSION
@@ -53,6 +54,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !define MUI_WELCOMEPAGE_TITLE "$(T_WELCOME)"
 !define MUI_WELCOMEPAGE_TEXT "$(T_WELCOME_TEXT)"
 
+Page custom LangPageShow LangPageLeave
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeAnimShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE WelcomeAnimLeave
 !insertmacro MUI_PAGE_WELCOME
@@ -111,6 +113,7 @@ FunctionEnd
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !include "lang.nsh"
+!include "langpage.nsh"
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
 Var IsWin11
@@ -252,7 +255,7 @@ Function .onInit
   ClearErrors
   ${GetOptions} $R0 "/UPDATE" $R1
   ${If} ${Errors}
-    !insertmacro MUI_LANGDLL_DISPLAY
+    Call LangParse
   ${Else}
     ; aktualizacja z programu: nie odtwarzamy skrótu na pulpicie, jeśli ktoś go usunął
     SectionSetFlags ${SecDesk} 0
