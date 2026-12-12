@@ -43,7 +43,7 @@ internal sealed class ProgressForm : Form
     {
         _baseTitle = title;
         _liftMode = lift;
-        _level = lift switch { LiftMode.Grow => 0, LiftMode.Shrink => 5, _ => 3 };
+        _level = 0; // animacja ma jeden poziom (6 klatek: pudełko się rozpakowuje)
         Text = title + " – " + Ui.AppName;
         Icon = Ui.AppIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -64,22 +64,22 @@ internal sealed class ProgressForm : Form
         _cancel = new Button { Text = L.T("Anuluj"), Width = 100, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
         _cancel.Click += (_, _) => { _cancel.Enabled = false; _cancel.Text = L.T("Anulowanie…"); _cts.Cancel(); };
 
-        // animowany Paker podnoszący sztangę
+        // animowane pudełko Pakera (6 klatek: zamknięte → rozpakowane)
         _frames = Ui.LiftFrames(LogicalToDeviceUnits(112));
         // Zoom: obrazek zawsze mieści się w polu (przy skalowaniu ekranu 125%/150% CenterImage obcinał sztangę po bokach)
         _lifter = new PictureBox { Dock = DockStyle.Left, Width = 128, SizeMode = PictureBoxSizeMode.Zoom };
         if (_frames.Length > 0)
         {
             _lifter.Image = _frames[_level][0];
-            _anim.Interval = 70;
+            _anim.Interval = 150;
             _anim.Tick += (_, _) =>
             {
                 SampleForeground();
                 var f = _frames[_level];
                 _frame = (_frame + 1) % f.Length;
                 _lifter.Image = f[_frame];
-                // przytrzymanie sztangi nad głową i krótki oddech na dole
-                _anim.Interval = _frame is >= 8 and <= 10 ? 160 : _frame == 0 ? 260 : 70;
+                // krótkie przytrzymanie na zamkniętym i na otwartym pudełku
+                _anim.Interval = _frame == 5 ? 450 : _frame == 0 ? 300 : 150;
             };
         }
         else _lifter.Visible = false;

@@ -63,7 +63,7 @@ internal static class Ui
             using var s = typeof(Ui).Assembly.GetManifestResourceStream("lift-strip.png");
             if (s == null) return Array.Empty<Bitmap[]>();
             using var grid = new Bitmap(s);
-            const int levels = 6;
+            const int levels = 1; // nowa animacja (otwierane pudełko) nie ma poziomów mięśni
             int fs = grid.Height / levels, n = grid.Width / fs;
             var all = new Bitmap[levels][];
             for (int l = 0; l < levels; l++)

@@ -97,8 +97,8 @@ public class HomeViewController : UIViewController
         var help = UIAction.Create(L.T("Jak przesyłać pliki między urządzeniami"), UIImage.GetSystemImage("questionmark.circle"), null,
             _ => UIApplication.SharedApplication.OpenUrl(new NSUrl(LanProtocol.HelpUrl(Repo)), new UIApplicationOpenUrlOptions(), null));
         var lang = UIAction.Create("🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"), null, null, async _ => await ChooseLanguage());
-        var site = UIAction.Create(L.T("Strona programu (GitHub)"), UIImage.GetSystemImage("link"), null,
-            _ => UIApplication.SharedApplication.OpenUrl(new NSUrl($"https://github.com/{Repo}"), new UIApplicationOpenUrlOptions(), null));
+        var site = UIAction.Create(L.T("Strona programu"), UIImage.GetSystemImage("link"), null,
+            _ => UIApplication.SharedApplication.OpenUrl(new NSUrl("https://jkusa87-art.github.io/"), new UIApplicationOpenUrlOptions(), null));
         var about = UIAction.Create(L.T("O programie"), UIImage.GetSystemImage("info.circle"), null, async _ =>
             await Ui.Alert(this, L.T("O programie"),
                 L.F("Paker {0}\nDarmowy archiwizator – licencja GPL v3.\nhttps://github.com/{1}\n\n", Version, Repo) +
