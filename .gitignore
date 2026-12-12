@@ -11,3 +11,4 @@ PakerTests/
 *.zip
 dist-linux/
 packaging/linux/build-src/
+__pycache__/
