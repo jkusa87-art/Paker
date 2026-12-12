@@ -233,7 +233,7 @@ internal sealed class Busy : IDisposable
         _text.SetTextColor(Color.Gray);
         // animowany Paker podnoszący sztangę – mięśnie zależą od postępu
         _lift = lift;
-        _level = lift switch { LiftMode.Grow => 0, LiftMode.Shrink => Levels - 1, _ => 3 };
+        _level = 0;
         _lifter = new ImageView(a);
         _lifter.SetScaleType(ImageView.ScaleType.Matrix!);
         _liftPx = Dialogs.Dp(a, 112);
@@ -248,11 +248,11 @@ internal sealed class Busy : IDisposable
             .Create()!;
         _dlg.Show();
         _frames = LoadFrames(a);
-        if (_frames.Length > 0) { ShowFrame(); _handler.PostDelayed(Tick, 70); }
+        if (_frames.Length > 0) { ShowFrame(); _handler.PostDelayed(Tick, 150); }
     }
 
     // ── animacja ──
-    private const int Levels = 6;
+    private const int Levels = 1; // nowa animacja ma jeden poziom (6 klatek)
     private static Bitmap[]? _cache;
     private readonly ImageView _lifter;
     private readonly int _liftPx;
@@ -299,8 +299,8 @@ internal sealed class Busy : IDisposable
         if (_stopped) return;
         _frame = (_frame + 1) % _frames.Length;
         ShowFrame();
-        // przytrzymanie sztangi nad głową i krótki oddech na dole
-        _handler.PostDelayed(Tick, _frame is >= 8 and <= 10 ? 160 : _frame == 0 ? 260 : 70);
+        // krótkie przytrzymanie na zamkniętym i na otwartym pudełku
+        _handler.PostDelayed(Tick, _frame == 5 ? 450 : _frame == 0 ? 300 : 150);
     }
 
     private void SetMuscles(int percent)
