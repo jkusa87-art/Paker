@@ -1,5 +1,5 @@
 // Paker Web – interfejs
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 
 /* ---------- Tłumaczenia ---------- */
 const T = {
@@ -586,3 +586,17 @@ renderPack();
 // rozgrzej silnik w tle, żeby pierwsze otwarcie było szybkie
 setTimeout(() => call('init').catch(() => {}), 800);
 window.__paker = { call, openArchive, startPack }; // do testów
+
+// Animacja logo po najechaniu (jak na stronie jkusa87-art.github.io i w programie)
+{
+  const logo = document.querySelector('img.logo[data-anim]');
+  if (logo) {
+    const still = logo.getAttribute('src'), anim = logo.dataset.anim;
+    new Image().src = anim;
+    const host = logo.closest('.top') || logo;
+    const on = () => { logo.src = anim + '?t=' + Date.now(); };
+    const off = () => { logo.src = still; };
+    host.addEventListener('mouseenter', on); host.addEventListener('mouseleave', off);
+    logo.addEventListener('touchstart', on, { passive: true });
+  }
+}

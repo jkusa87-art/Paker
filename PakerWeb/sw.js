@@ -1,11 +1,11 @@
 // Paker Web – service worker: praca offline i aktualizacje.
 // Zmień CACHE przy każdym wydaniu, żeby użytkownicy dostali powiadomienie o nowej wersji.
-const CACHE = 'paker-web-0.1.2';
+const CACHE = 'paker-web-0.1.3';
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'worker.js', 'manifest.webmanifest',
   'lib/7zz.es6.js', 'lib/7zz.wasm',
   'icons/paker.svg', 'icons/paker-badge.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/paker-logo.png', 'icons/paker-anim.webp',
 ];
 
 self.addEventListener('install', e => {
