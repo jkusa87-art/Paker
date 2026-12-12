@@ -134,6 +134,23 @@ internal sealed class MainForm : Form
         _welcome = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
         var logoPx = LogicalToDeviceUnits(112);
         var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx) };
+        // po najechaniu kursorem pudełko się rozpakowuje (klatki 1→6), po zjechaniu pakuje z powrotem (6→1)
+        var lf = Ui.LiftFrames(logoPx);
+        if (lf.Length > 0 && lf[0].Length > 1)
+        {
+            var fr = lf[0]; int pos = 0, dir = 0;
+            var hoverTimer = new System.Windows.Forms.Timer { Interval = 110 };
+            hoverTimer.Tick += (_, _) =>
+            {
+                pos += dir;
+                if (pos >= fr.Length - 1) { pos = fr.Length - 1; hoverTimer.Stop(); }
+                else if (pos <= 0) { pos = 0; hoverTimer.Stop(); }
+                logo.Image = fr[pos];
+            };
+            logo.MouseEnter += (_, _) => { dir = 1; hoverTimer.Start(); };
+            logo.MouseLeave += (_, _) => { dir = -1; hoverTimer.Start(); };
+            logo.Disposed += (_, _) => hoverTimer.Dispose();
+        }
         var hello = new Label
         {
             Text = L.T("Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować."),
