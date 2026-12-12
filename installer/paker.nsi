@@ -12,14 +12,14 @@ ManifestDPIAware true
 ; reguła Zapory Windows dla „Wyślij przez Paker” (ta sama nazwa w Paker/SendForm.cs)
 !define FWRULE "Paker - Wyslij przez Paker"
 
-Name "${APPNAME}"
+Name "Paker by Paker"
 OutFile "Paker-Setup-${VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\Paker"
 InstallDirRegKey HKCU "${UNINSTKEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
-BrandingText "Paker ${VERSION}"
+BrandingText "Paker by Paker ${VERSION}"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Paker"
 VIAddVersionKey "FileDescription" "Instalator programu Paker"

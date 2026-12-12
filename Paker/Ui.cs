@@ -8,7 +8,7 @@ namespace Paker;
 /// <summary>Wspólne elementy interfejsu: ikony, formatowanie, okna dialogowe, uruchamianie zadań z paskiem postępu.</summary>
 internal static class Ui
 {
-    public const string AppName = "Paker";
+    public const string AppName = "Paker by Paker";
 
     /// <summary>Czas trwania ostatniej operacji uruchomionej przez <see cref="Run(IWin32Window?, string, string, ref string?, Action{string?, ProgressForm, IProgress{ProgressInfo}, CancellationToken}, bool, LiftMode)"/>.</summary>
     public static TimeSpan LastRunElapsed { get; private set; }
