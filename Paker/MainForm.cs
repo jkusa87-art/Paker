@@ -132,7 +132,7 @@ internal sealed class MainForm : Form
 
         // ── ekran powitalny ──
         _welcome = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
-        var logoPx = LogicalToDeviceUnits(84);
+        var logoPx = LogicalToDeviceUnits(80);
         var logo = new PictureBox { Image = Ui.Logo(logoPx), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(logoPx, logoPx) };
         // po najechaniu kursorem pudełko się rozpakowuje (klatki 1→6), po zjechaniu pakuje z powrotem (6→1)
         var lf = Ui.LiftFrames(logoPx);
@@ -151,13 +151,13 @@ internal sealed class MainForm : Form
             logo.MouseLeave += (_, _) => { dir = -1; hoverTimer.Start(); };
             logo.Disposed += (_, _) => hoverTimer.Dispose();
         }
-        var nameLbl = new Label { Text = "Paker by Paker", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Semibold", 16f), ForeColor = Color.FromArgb(40, 48, 64), Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(28)) };
-        var tagLbl = new Label { Text = L.T("spakuje wszystko"), AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 11f), ForeColor = Ui.Accent, Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(20)) };
+        var nameLbl = new Label { Text = "Paker by Paker", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Semibold", 14f), ForeColor = Color.FromArgb(40, 48, 64), Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(26)) };
+        var tagLbl = new Label { Text = L.T("spakuje wszystko"), AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 10f), ForeColor = Ui.Accent, Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(18)) };
         var hello = new Label
         {
             Text = L.T("Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować."),
             AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f), ForeColor = Color.DimGray,
-            Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(42))
+            Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(40))
         };
         var formats = new Label
         {
@@ -188,7 +188,7 @@ internal sealed class MainForm : Form
         _welcome.Controls.AddRange(new Control[] { logo, nameLbl, tagLbl, hello, formats, bOpen, bPack, bSend, bRecv });
         _welcome.Resize += (_, _) =>
         {
-            int cx = _welcome.Width / 2, top = Math.Max(2, (_welcome.Height - (logo.Height + nameLbl.Height + tagLbl.Height + hello.Height + formats.Height + bOpen.Height + LogicalToDeviceUnits(30))) / 2);
+            int cx = _welcome.Width / 2, top = Math.Max(2, (_welcome.Height - (logo.Height + nameLbl.Height + tagLbl.Height + hello.Height + formats.Height + bOpen.Height + LogicalToDeviceUnits(14))) / 2);
             logo.Location = new Point(cx - logo.Width / 2, top);
             nameLbl.Location = new Point(cx - nameLbl.Width / 2, logo.Bottom + 4);
             tagLbl.Location = new Point(cx - tagLbl.Width / 2, nameLbl.Bottom);
