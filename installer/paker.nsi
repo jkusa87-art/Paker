@@ -86,7 +86,7 @@ Function WelcomeAnimTick
   ${If} $AnimImg != ""
     ${NSD_FreeImage} $AnimImg
   ${EndIf}
-  ${NSD_SetImage} $mui.WelcomePage.Image "$PLUGINSDIR\wa$0.bmp" $AnimImg
+  ${NSD_SetStretchedImage} $mui.WelcomePage.Image "$PLUGINSDIR\wa$0.bmp" $AnimImg
   Pop $0
 FunctionEnd
 Function WelcomeAnimLeave
