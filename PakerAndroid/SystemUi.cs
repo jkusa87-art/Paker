@@ -37,10 +37,31 @@ internal static class SystemUi
         {
             var bars = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout());
             var ime = insets.GetInsets(WindowInsets.Type.Ime());
-            // Pasek tytułu (ActionBar) sam odsuwa się od paska stanu – wtedy nie dodajemy odstępu u góry.
-            int top = _a.ActionBar?.IsShowing == true ? 0 : bars.Top;
+            // Pasek tytułu (ActionBar) na Androidzie 15+ leży NA zawartości (zawartość zaczyna się u samej góry okna),
+            // więc odsuwamy ją o faktyczną wysokość paska (tak, żeby logo nie chowało się pod nim).
+            int top = bars.Top;
+            if (_a.ActionBar?.IsShowing == true)
+            {
+                var tv = new Android.Util.TypedValue();
+                if (_a.Theme!.ResolveAttribute(Android.Resource.Attribute.ActionBarSize, tv, true))
+                    top += Android.Util.TypedValue.ComplexToDimensionPixelSize(tv.Data, _a.Resources!.DisplayMetrics!);
+            }
             v.SetPadding(bars.Left, top, bars.Right, Math.Max(bars.Bottom, ime.Bottom));
+            // po ułożeniu ekranu dopasuj do prawdziwego dolnego brzegu paska (np. gdy pasek jest wyższy/niższy)
+            v.Post(() => FitBelowBar(v));
             return WindowInsets.Consumed!;
+        }
+
+        private void FitBelowBar(View v)
+        {
+            if (_a.ActionBar?.IsShowing != true) return;
+            var id = _a.Resources!.GetIdentifier("action_bar_container", "id", "android");
+            var bar = id != 0 ? _a.Window!.DecorView.FindViewById(id) : null;
+            if (bar == null || bar.Height <= 0) return;
+            var barLoc = new int[2]; bar.GetLocationInWindow(barLoc);
+            var vLoc = new int[2]; v.GetLocationInWindow(vLoc);
+            int need = Math.Max(0, barLoc[1] + bar.Height - vLoc[1]);
+            if (need != v.PaddingTop) v.SetPadding(v.PaddingLeft, need, v.PaddingRight, v.PaddingBottom);
         }
     }
 
