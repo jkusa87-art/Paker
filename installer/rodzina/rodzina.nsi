@@ -49,8 +49,8 @@ VIAddVersionKey "CompanyName" "Paker"
 !define MUI_FINISHPAGE_TEXT "$(T_DONE_TEXT)"
 !insertmacro MUI_PAGE_FINISH
 
-!insertmacro MUI_LANGUAGE "Polish"
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Polish"
 
 LangString T_WELCOME       ${LANG_POLISH}  "Rodzina Paker"
 LangString T_WELCOME_TEXT  ${LANG_POLISH}  "Ten instalator zainstaluje programy z rodziny Paker:$\r$\n$\r$\n• Paker by Paker – spakuje wszystko$\r$\n• PDF Reader by Paker – czyta każdy PDF$\r$\n• Print to PDF by Paker – drukuje do PDF z każdego programu$\r$\n$\r$\nNa następnym ekranie możesz odznaczyć programy, których nie chcesz."
