@@ -129,7 +129,7 @@ internal static class Desktop
             var icon = InstallIcon();
             File.WriteAllText(Path.Combine(dir, AppId + ".desktop"),
                 "[Desktop Entry]\nType=Application\nName=Paker\n" +
-                $"Comment={L.T("Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.")}\n" +
+                $"Comment={L.T("Darmowy archiwizator ZIP, RAR i 7z – bez wersji próbnej.")}\n" +
                 $"Exec={LaunchCommand} %F\nIcon={icon}\nTerminal=false\nCategories=Utility;Archiving;Compression;\n" +
                 $"MimeType={string.Join(";", MimeTypes)};\nStartupWMClass=paker\n");
             Run("update-desktop-database", dir);

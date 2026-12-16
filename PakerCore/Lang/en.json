@@ -359,7 +359,7 @@
   "Zapisz jako…": "Save as…",
   "podgląd": "preview",
   "Archiwum z hasłem (AES-256) otworzysz Pakerem, 7-Zipem, WinRARem i Bandizipem.": "A password-protected (AES-256) archive can be opened with Paker, 7-Zip, WinRAR and Bandizip.",
-  "Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej.": "Free ZIP, RAR and 7z archiver – no ads, no trial.",
+  "Darmowy archiwizator ZIP, RAR i 7z – bez wersji próbnej.": "Free ZIP, RAR and 7z archiver – no trial.",
   "Darmowy archiwizator dla Linuksa – licencja GPL v3.\n": "Free archiver for Linux – GPLv3 license.\n",
   "Dodaj polecenia Pakera do menu menedżera plików (Nautilus, Nemo, Dolphin, Caja)": "Add Paker commands to the file manager menu (Nautilus, Nemo, Dolphin, Caja)",
   "Folder docelowy:": "Destination folder:",

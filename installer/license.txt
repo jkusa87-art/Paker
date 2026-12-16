@@ -7,7 +7,7 @@ Dodatkowe zezwolenie (sekcja 7 GPL v3): wolno łączyć Pakera z 7-Zip i kodem u
 tak powstały utwór. Szczegóły: plik NOTICE.md w repozytorium.
 
 EN: Paker is free software licensed under the GNU GPL v3 (full text below).
-You may use it free of charge at home, at work, at school and in public offices. It shows no ads and collects no data.
+You may use it free of charge at home, at work, at school and in public offices.
 The program's name and logo are not covered by the GPL – modified versions must use a different name.
 Additional permission (GPL v3 section 7): Paker may be combined with 7-Zip and unRAR code and the resulting
 work conveyed. Details: NOTICE.md in the repository.

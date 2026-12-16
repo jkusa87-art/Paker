@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
 </p>
 
-**Paker** is a **free, open-source file archiver** – a no-nag, no-trial, no-ads replacement for paid tools like **WinRAR**, **WinZip**, **Bandizip Pro** or **PowerArchiver**, and a friendlier alternative to **7-Zip**.
+**Paker** is a **free, open-source file archiver** – a free, no-nag, no-trial replacement for paid tools like **WinRAR**, **WinZip**, **Bandizip Pro** or **PowerArchiver**, and a friendlier alternative to **7-Zip**.
 
 - **Extract:** ZIP, **RAR** (RAR4 & RAR5, multi-volume, password-protected), **7z**, TAR, TAR.GZ, TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, GZ, BZ2, XZ, ARJ, ZIPX
 - **Create:** ZIP (with **AES-256 password**), 7z, TAR, TAR.GZ, TAR.BZ2, GZ
@@ -86,7 +86,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 - **No admin rights needed** – installs per user; a portable `.zip` is available too.
 - **Silent install:** `Paker-Setup-….exe /S` (standard NSIS switch).
-- **No telemetry, no ads.** The only internet connection is an optional update check on GitHub (file transfer to another device works only on the local network, and only when you start it); turn the update check off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
+- **Free.** The only internet connection is an optional update check on GitHub (file transfer to another device works only on the local network, and only when you start it); turn the update check off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
 - **Open source** – the whole code is here to review; third-party libraries are listed in `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 languages** including Polish and English.
 
@@ -94,7 +94,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 - **Bez uprawnień administratora** – instalacja per użytkownik; jest też wersja przenośna `.zip`.
 - **Cicha instalacja:** `Paker-Setup-….exe /S` (standardowy przełącznik NSIS).
-- **Bez telemetrii i reklam.** Jedyne połączenie z internetem to opcjonalne sprawdzanie aktualizacji na GitHubie (przesyłanie plików na inne urządzenie działa tylko w sieci lokalnej i tylko gdy je uruchomisz); sprawdzanie aktualizacji wyłączysz w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
+- **Za darmo.** Jedyne połączenie z internetem to opcjonalne sprawdzanie aktualizacji na GitHubie (przesyłanie plików na inne urządzenie działa tylko w sieci lokalnej i tylko gdy je uruchomisz); sprawdzanie aktualizacji wyłączysz w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
 - **Otwarty kod** – można go w całości sprawdzić; biblioteki zewnętrzne są wymienione w `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 języków**, w tym polski.
 

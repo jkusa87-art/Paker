@@ -2,15 +2,15 @@
 <component type="desktop-application">
   <id>io.github.jkusa87_art.Paker</id>
   <name>Paker</name>
-  <summary>Free ZIP, RAR and 7z archiver – no ads, no trial</summary>
-  <summary xml:lang="pl">Darmowy archiwizator ZIP, RAR i 7z – bez reklam i wersji próbnej</summary>
+  <summary>Free ZIP, RAR and 7z archiver – no trial</summary>
+  <summary xml:lang="pl">Darmowy archiwizator ZIP, RAR i 7z – bez wersji próbnej</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="io.github.jkusa87_art">
     <name>Jacek Kusa</name>
   </developer>
   <description>
-    <p>Paker is a simple, free file archiver. No trial period, no ads and no license nag screens – free for home, business, school and government use.</p>
+    <p>Paker is a simple, free file archiver. No trial period and no license nag screens – free for home, business, school and government use.</p>
     <p>Extracts ZIP, RAR (including RAR5 and multi-part archives), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ and ZIPX. Creates ZIP (including AES-256 password protection), 7z, TAR, TAR.GZ, TAR.BZ2 and GZ.</p>
     <p>Browse archives like folders, drag and drop files to pack them, and use “Extract here” and “Add to archive…” from the Nautilus, Nemo, Dolphin and Caja right-click menus. 14 interface languages. Paker collects no data.</p>
   </description>
