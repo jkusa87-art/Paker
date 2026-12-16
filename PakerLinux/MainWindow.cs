@@ -132,6 +132,22 @@ internal sealed class MainWindow : Window
         var menu = BuildMenu();
         foreach (var (c, d) in new (Control, Dock)[] { (menu, Dock.Top), (tb, Dock.Top), (pathBar, Dock.Top), (statusBar, Dock.Bottom) })
         { DockPanel.SetDock(c, d); root.Children.Add(c); }
+        // baner z innymi programami Paker – na samym dole (pierwszy dokowany = najniżej)
+        bool pl = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
+        var ads = new (string Title, string Text)[]
+        {
+            ("PDF Reader by Paker", pl ? "czyta każdy PDF" : "reads any PDF"), ("PDF Editor by Paker", pl ? "przerobi każdy PDF" : "reworks every PDF"),
+            ("Office by Paker", pl ? "napisze, policzy i pokaże" : "writes, calculates and presents"), ("QR by Paker", pl ? "zeskanuje i zrobi każdy kod" : "scans and makes every code"),
+        };
+        var ad = ads[Environment.TickCount64 / 1000 % ads.Length];
+        var adBar = new Button
+        {
+            Content = $"{ad.Title} – {ad.Text}  ›", HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(4, 2),
+        };
+        adBar.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://jkusa87-art.github.io/") { UseShellExecute = true }); } catch { } };
+        DockPanel.SetDock(adBar, Dock.Bottom);
+        root.Children.Insert(0, adBar);
         root.Children.Add(center);
         Content = root;
 

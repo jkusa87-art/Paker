@@ -235,6 +235,7 @@ internal sealed class MainForm : Form
         Controls.Add(statusStrip);
         Controls.Add(_noteStrip);
         _noteStrip.BringToFront();
+        PakerAds.Attach(this, "paker"); // baner z innymi programami Paker
         tools.SizeChanged += (_, _) => UpdateNote();
         Resize += (_, _) => UpdateNote();
         SizeChanged += (_, _) => UpdateNote();
