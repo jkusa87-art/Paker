@@ -66,7 +66,7 @@ Installed-Size: $SIZE
 Depends: libc6, libgcc-s1, libstdc++6, zlib1g, libicu76 | libicu75 | libicu74 | libicu73 | libicu72 | libicu71 | libicu70 | libicu67 | libicu66, libfontconfig1, libx11-6, libice6, libsm6
 Recommends: xdg-utils
 Homepage: https://github.com/$REPO
-Description: Free ZIP, RAR and 7z archiver – no ads, no trial
+Description: Free ZIP, RAR and 7z archiver – no trial
  Paker extracts ZIP, RAR (RAR5, multi-part), 7z, TAR, GZ, BZ2, XZ, ZST, LZ, ARJ
  and ZIPX, and creates ZIP (with AES-256 password), 7z, TAR, TAR.GZ, TAR.BZ2 and GZ.
  Right-click menu commands for Nautilus, Nemo, Dolphin and Caja. 14 languages.
@@ -93,7 +93,7 @@ if command -v rpmbuild >/dev/null; then
 Name:           paker
 Version:        $VERSION
 Release:        1
-Summary:        Free ZIP, RAR and 7z archiver – no ads, no trial
+Summary:        Free ZIP, RAR and 7z archiver – no trial
 License:        GPL-3.0-only
 URL:            https://github.com/$REPO
 BuildArch:      x86_64

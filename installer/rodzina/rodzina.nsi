@@ -64,8 +64,8 @@ LangString T_FAIL          ${LANG_POLISH}  "Instalacja nie powiodła się (kod $
 LangString T_FAIL          ${LANG_ENGLISH} "Installation failed (code $0): "
 LangString D_PAKER         ${LANG_POLISH}  "Archiwizator ZIP, RAR, 7z – spakuje wszystko."
 LangString D_PAKER         ${LANG_ENGLISH} "ZIP, RAR, 7z archiver – packs everything."
-LangString D_READER        ${LANG_POLISH}  "Czytnik PDF bez reklam – czyta każdy PDF."
-LangString D_READER        ${LANG_ENGLISH} "Ad-free PDF reader – reads any PDF."
+LangString D_READER        ${LANG_POLISH}  "Darmowy Czytnik PDF – czyta każdy PDF."
+LangString D_READER        ${LANG_ENGLISH} "Free PDF reader – reads any PDF."
 LangString D_PRINT         ${LANG_POLISH}  "Wirtualna drukarka PDF – drukuje do PDF z każdego programu."
 LangString D_PRINT         ${LANG_ENGLISH} "Virtual PDF printer – prints to PDF from any program."
 
