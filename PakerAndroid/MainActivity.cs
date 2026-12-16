@@ -187,8 +187,12 @@ public partial class MainActivity : Activity
 
         root.AddView(_home);
         root.AddView(_browser);
-        SetContentView(root);
-        SystemUi.ApplyInsets(this, root);
+        // ekran aplikacji, a pod nim baner z innymi programami Paker
+        var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        page.AddView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
+        if (PakerAds.Create(this) is { } ad) page.AddView(ad);
+        SetContentView(page);
+        SystemUi.ApplyInsets(this, page);
     }
 
     private void ShowHome()
