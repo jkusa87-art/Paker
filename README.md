@@ -16,7 +16,7 @@
 
 ## 🇵🇱 Po polsku
 
-**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego, bez przypominania o licencji, bez reklam. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja GPL v3).
+**Paker** to **darmowy zamiennik WinRAR-a, WinZipa i Bandizipa** – bez okresu próbnego i bez przypominania o licencji. Rozpakowuje ZIP, RAR (także z hasłem i wieloczęściowe) i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, ma menu pod prawym przyciskiem myszy jak WinRAR. Działa na Windows i Androidzie, w 14 językach, darmowy także w firmie (licencja GPL v3).
 
 ## 📥 Pobierz
 

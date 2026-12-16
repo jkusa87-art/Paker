@@ -6,7 +6,7 @@ _Last updated: 2026-12-08_
 
 Paker (Windows, Android, Linux, macOS, iOS and Paker Web) does **not collect, store or send any personal data**.
 
-- No accounts, no analytics, no advertising, no tracking.
+- No accounts and no analytics. The app may show a banner promoting other Paker apps.
 - Your files are processed only locally on your device and are never uploaded anywhere.
 - **Sending files to another device (“Send via Paker”)** works only when you start it, and only inside your local network: devices find each other with a UDP broadcast (port 47321) and the file goes directly from one device to the other over TCP (port 47322). Nothing goes through the internet or any server. The file is available only while the window with the code is open, and only to someone who enters the code.
 - **Paker Web** (the browser version) processes files inside your browser; they are never sent to a server.
