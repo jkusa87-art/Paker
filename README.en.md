@@ -86,7 +86,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 - **No admin rights needed** – installs per user; a portable `.zip` is available too.
 - **Silent install:** `Paker-Setup-….exe /S` (standard NSIS switch).
-- **Free.** The only internet connection is an optional update check on GitHub (file transfer to another device works only on the local network, and only when you start it); turn the update check off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
+- **Free.** Apart from downloading the banner with other Paker apps (no data about you is sent), the only internet connection is an optional update check on GitHub (file transfer to another device works only on the local network, and only when you start it); turn the update check off in the *Help* menu, or set the registry value `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) to `0`.
 - **Open source** – the whole code is here to review; third-party libraries are listed in `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 languages** including Polish and English.
 
@@ -94,7 +94,7 @@ so installation takes a few extra steps. 👉 **[How to install on Mac and iPhon
 
 - **Bez uprawnień administratora** – instalacja per użytkownik; jest też wersja przenośna `.zip`.
 - **Cicha instalacja:** `Paker-Setup-….exe /S` (standardowy przełącznik NSIS).
-- **Za darmo.** Jedyne połączenie z internetem to opcjonalne sprawdzanie aktualizacji na GitHubie (przesyłanie plików na inne urządzenie działa tylko w sieci lokalnej i tylko gdy je uruchomisz); sprawdzanie aktualizacji wyłączysz w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
+- **Za darmo.** Poza pobieraniem baneru z innymi programami Paker (bez wysyłania danych o Tobie) jedyne połączenie z internetem to opcjonalne sprawdzanie aktualizacji na GitHubie (przesyłanie plików na inne urządzenie działa tylko w sieci lokalnej i tylko gdy je uruchomisz); sprawdzanie aktualizacji wyłączysz w menu *Pomoc* albo ustawiając wartość rejestru `HKCU\Software\Paker\Settings\AutoUpdateCheck` (DWORD) na `0`.
 - **Otwarty kod** – można go w całości sprawdzić; biblioteki zewnętrzne są wymienione w `THIRD-PARTY-NOTICES.txt`.
 - Windows 10 / 11 (64-bit), **14 języków**, w tym polski.
 

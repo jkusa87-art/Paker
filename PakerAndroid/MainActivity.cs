@@ -190,7 +190,7 @@ public partial class MainActivity : Activity
         // ekran aplikacji, a pod nim baner z innymi programami Paker
         var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
         page.AddView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
-        if (PakerAds.Create(this) is { } ad) page.AddView(ad);
+        page.AddView(PakerAds.Create(this, "paker"));
         SetContentView(page);
         SystemUi.ApplyInsets(this, page);
     }
