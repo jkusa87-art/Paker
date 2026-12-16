@@ -140,10 +140,20 @@ internal sealed class MainWindow : Window
             ("Office by Paker", pl ? "napisze, policzy i pokaże" : "writes, calculates and presents"), ("QR by Paker", pl ? "zeskanuje i zrobi każdy kod" : "scans and makes every code"),
         };
         var ad = ads[Environment.TickCount64 / 1000 % ads.Length];
+        var adRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
+        adRow.Children.Add(new TextBlock { Text = ad.Title, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
+        adRow.Children.Add(new TextBlock { Text = ad.Text, Opacity = 0.65, VerticalAlignment = VerticalAlignment.Center });
+        adRow.Children.Add(new Border
+        {
+            BorderBrush = new SolidColorBrush(Color.Parse("#f08a24")), BorderThickness = new Thickness(2),
+            CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 3),
+            Child = new TextBlock { Text = pl ? "Zobacz" : "Open", FontWeight = FontWeight.Bold },
+        });
         var adBar = new Button
         {
-            Content = $"{ad.Title} – {ad.Text}  ›", HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(4, 2),
+            Content = adRow, HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(0),
+            Padding = new Thickness(8), Background = Brushes.Transparent,
         };
         adBar.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://jkusa87-art.github.io/") { UseShellExecute = true }); } catch { } };
         DockPanel.SetDock(adBar, Dock.Bottom);

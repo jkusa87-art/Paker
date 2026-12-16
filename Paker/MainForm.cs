@@ -30,8 +30,8 @@ internal sealed class MainForm : Form
         Icon = Ui.AppIcon;
         AutoScaleMode = AutoScaleMode.None; // rozmiary liczone ręcznie wg DPI (LogicalToDeviceUnits)
         Font = new Font("Segoe UI", 9f);
-        Size = LogicalToDeviceUnits(new Size(820, 480)); // zwarte okno, żeby dało się łatwo przeciągać pliki na pulpit
-        MinimumSize = LogicalToDeviceUnits(new Size(640, 400));
+        Size = LogicalToDeviceUnits(new Size(820, 524)); // zwarte okno, żeby dało się łatwo przeciągać pliki na pulpit
+        MinimumSize = LogicalToDeviceUnits(new Size(640, 444));
         StartPosition = FormStartPosition.CenterScreen;
         AllowDrop = true;
         KeyPreview = true;
@@ -157,7 +157,7 @@ internal sealed class MainForm : Form
         {
             Text = L.T("Przeciągnij tutaj archiwum, aby je otworzyć,\nalbo pliki i foldery, aby je spakować."),
             AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f), ForeColor = Color.DimGray,
-            Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(40))
+            Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(48))
         };
         var formats = new Label
         {
