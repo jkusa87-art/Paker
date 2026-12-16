@@ -1,6 +1,6 @@
 // Paker Web – service worker: praca offline i aktualizacje.
 // Zmień CACHE przy każdym wydaniu, żeby użytkownicy dostali powiadomienie o nowej wersji.
-const CACHE = 'paker-web-0.1.4';
+const CACHE = 'paker-web-0.1.5';
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'paker-ads.js', 'worker.js', 'manifest.webmanifest',
   'lib/7zz.es6.js', 'lib/7zz.wasm',
@@ -24,6 +24,7 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (/^\/banners?(\.json|\/)/.test(new URL(req.url).pathname)) return; // baner zawsze świeży
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
