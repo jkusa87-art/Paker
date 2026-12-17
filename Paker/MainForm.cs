@@ -85,6 +85,40 @@ internal sealed class MainForm : Form
         mHelp.DropDownItems.Add(Item(L.T("O programie"), Keys.F1, (_, _) => About()));
         menu.Items.AddRange(new ToolStripItem[] { mFile, mCmd, mTools, mHelp });
 
+        // okrągłe przyciski po prawej: język (flaga) i motyw (ikona) – jak w pozostałych programach Paker
+        {
+            var px = LogicalToDeviceUnits(22);
+            var langDrop = new ToolStripDropDownButton { Alignment = ToolStripItemAlignment.Right, DisplayStyle = ToolStripItemDisplayStyle.Image, ShowDropDownArrow = false, ToolTipText = L.Language, ImageScaling = ToolStripItemImageScaling.None };
+            langDrop.Image = PakerFlags.Circle(L.Language, px, Theme.SubText, Theme.Text);
+            var cur = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Settings")?.GetValue("Language") as string ?? "auto";
+            var auto = new ToolStripMenuItem(L.T("Automatycznie (język systemu)"), PakerFlags.Circle("auto", px, Theme.SubText, Theme.Text)) { Checked = cur == "auto" };
+            auto.Click += (_, _) => ChangeLanguage("auto");
+            langDrop.DropDownItems.Add(auto);
+            foreach (var (code, name) in L.Languages)
+            {
+                var c = code;
+                var it = new ToolStripMenuItem(name, PakerFlags.Circle(c, px, Theme.SubText, Theme.Text)) { Checked = cur == c };
+                it.Click += (_, _) => ChangeLanguage(c);
+                langDrop.DropDownItems.Add(it);
+            }
+            var themeBtn = new ToolStripButton { Alignment = ToolStripItemAlignment.Right, DisplayStyle = ToolStripItemDisplayStyle.Image, ImageScaling = ToolStripItemImageScaling.None };
+            void Refresh()
+            {
+                var key = Theme.Current == Theme.Mode.Dark ? "dark" : Theme.Current == Theme.Mode.Light ? "light" : "auto";
+                themeBtn.Image = PakerFlags.ThemeIcon(key, px, Theme.Text);
+                themeBtn.ToolTipText = Theme.Current == Theme.Mode.Dark ? L.T("Ciemny") : Theme.Current == Theme.Mode.Light ? L.T("Jasny") : L.T("Jak system");
+            }
+            Refresh();
+            themeBtn.Click += (_, _) =>
+            {
+                Theme.Current = Theme.Current == Theme.Mode.System ? Theme.Mode.Light : Theme.Current == Theme.Mode.Light ? Theme.Mode.Dark : Theme.Mode.System;
+                Theme.Switch(this);
+                Refresh();
+            };
+            menu.Items.Add(langDrop);
+            menu.Items.Add(themeBtn);
+        }
+
         // ── pasek narzędzi ──
         _iconPx = LogicalToDeviceUnits(28);
         var tools = _tools = new ToolStrip { ImageScalingSize = new Size(_iconPx, _iconPx), GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4), RenderMode = ToolStripRenderMode.System };
