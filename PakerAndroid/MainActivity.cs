@@ -55,8 +55,13 @@ public partial class MainActivity : Activity
 
     private string CacheRoot => CacheDir!.AbsolutePath;
 
+    /// <summary>Motyw: "auto" (jak w systemie), "light", "dark".</summary>
+    private string ThemePref => GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("theme", "auto") ?? "auto";
+    private bool Dark => ThemePref == "dark" || (ThemePref == "auto" && (Resources!.Configuration!.UiMode & Android.Content.Res.UiMode.NightMask) == Android.Content.Res.UiMode.NightYes);
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        SetTheme(Dark ? Resource.Style.PakerThemeDark : Resource.Style.PakerTheme);
         base.OnCreate(savedInstanceState);
         L.Init(GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("lang", "auto"));
         BuildUi();
@@ -142,8 +147,8 @@ public partial class MainActivity : Activity
         _browser = new LinearLayout(this) { Orientation = Orientation.Vertical };
         _path = new TextView(this) { TextSize = 14 };
         _path.SetPadding(Dp(16), Dp(10), Dp(16), Dp(10));
-        _path.SetBackgroundColor(Color.ParseColor("#FFF1E3"));
-        _path.SetTextColor(Color.ParseColor("#7A3E0A"));
+        _path.SetBackgroundColor(Color.ParseColor(Dark ? "#3A2A1A" : "#FFF1E3"));
+        _path.SetTextColor(Color.ParseColor(Dark ? "#F2C79B" : "#7A3E0A"));
         _path.SetSingleLine(true);
         _path.Ellipsize = Android.Text.TextUtils.TruncateAt.Start;
         _list = new ListView(this);
@@ -164,13 +169,13 @@ public partial class MainActivity : Activity
         bottom.AddView(_extractSel);
         // opis archiwum (komentarz ZIP) – pod listą, tylko gdy plik go zawiera
         _noteBox = new LinearLayout(this) { Orientation = Orientation.Vertical, Visibility = ViewStates.Gone };
-        _noteBox.SetBackgroundColor(Color.ParseColor("#FFF1E3"));
+        _noteBox.SetBackgroundColor(Color.ParseColor(Dark ? "#3A2A1A" : "#FFF1E3"));
         _noteBox.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
         var noteTitle = new TextView(this) { Text = L.T("Opis archiwum"), TextSize = 12 };
         noteTitle.SetTextColor(Orange);
         noteTitle.SetTypeface(noteTitle.Typeface, Android.Graphics.TypefaceStyle.Bold);
         _noteText = new TextView(this) { TextSize = 14 };
-        _noteText.SetTextColor(Color.ParseColor("#3A2A14"));
+        _noteText.SetTextColor(Color.ParseColor(Dark ? "#F5E6D3" : "#3A2A14"));
         _noteText.SetMaxLines(3);
         _noteText.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         _noteBox.AddView(noteTitle);
@@ -230,18 +235,25 @@ public partial class MainActivity : Activity
             menu.Add(0, 9, 0, L.T("Odbierz z innego urządzenia"));
             menu.Add(0, 11, 0, L.T("Wyślij na inne urządzenie"));
         }
-        menu.Add(0, 8, 0, "🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"));
-        menu.Add(0, 12, 0, L.T("Jak przesyłać pliki między urządzeniami"));
-#if !PLAY_STORE
-        menu.Add(0, 6, 0, L.T("Sprawdź aktualizacje"));
-#endif
-        menu.Add(0, 7, 0, L.T("O programie"));
+        // standard Paker: w prawym rogu od prawej ustawienia, tryb, język
+        var lang = menu.Add(0, 8, 90, L.Language == "en" ? "Language" : L.T("Język") + " / Language")!;
+        lang.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Circle(L.Language, 96, Color.White)));
+        lang.SetShowAsAction(ShowAsAction.Always);
+        var th = ThemePref;
+        var theme = menu.Add(0, 13, 91, th == "dark" ? L.T("Ciemny") : th == "light" ? L.T("Jasny") : L.T("Jak system"))!;
+        theme.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Theme(th, 96, Color.White)));
+        theme.SetShowAsAction(ShowAsAction.Always);
+        var gear = menu.Add(0, 14, 92, L.T("Ustawienia"))!;
+        gear.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Gear(96, Color.White)));
+        gear.SetShowAsAction(ShowAsAction.Always);
         return true;
     }
 
-    public override bool OnOptionsItemSelected(IMenuItem item)
+    public override bool OnOptionsItemSelected(IMenuItem item) => HandleMenu(item.ItemId) || base.OnOptionsItemSelected(item);
+
+    private bool HandleMenu(int id)
     {
-        switch (item.ItemId)
+        switch (id)
         {
             case 1: _ = Extract(false); break;
             case 2: _ = TestArchive(); break;
@@ -252,6 +264,8 @@ public partial class MainActivity : Activity
             case 6: AndroidUpdater.CheckManually(this); break;
 #endif
             case 8: _ = ChooseLanguage(); break;
+            case 13: CycleTheme(); break;
+            case 14: _ = ShowSettings(); break;
             case 9: _ = ReceiveFromComputer(); break;
             case 10: if (_arcPath != null) _ = ShareOnNetwork(_arcPath, _arcName); break;
             case 11: _ = PickFilesToSend(); break;
@@ -264,7 +278,7 @@ public partial class MainActivity : Activity
                     L.T("Rozpakowuje: ZIP, RAR (także RAR5 i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST.\n") +
                     L.T("Pakuje: ZIP (z hasłem AES-256), 7z, TAR.GZ.\n\nKorzysta z biblioteki SharpCompress (MIT)."));
                 break;
-            default: return base.OnOptionsItemSelected(item);
+            default: return false;
         }
         return true;
     }
@@ -283,6 +297,25 @@ public partial class MainActivity : Activity
         return false;
     }
 #pragma warning restore CS0672, CA1422
+
+    private void CycleTheme()
+    {
+        var next = ThemePref == "auto" ? "light" : ThemePref == "light" ? "dark" : "auto";
+        GetSharedPreferences("paker", FileCreationMode.Private)!.Edit()!.PutString("theme", next)!.Apply();
+        Recreate();
+    }
+
+    private async Task ShowSettings()
+    {
+        var items = new List<(string Name, int Id)> { (L.T("Jak przesyłać pliki między urządzeniami"), 12) };
+#if !PLAY_STORE
+        items.Add((L.T("Sprawdź aktualizacje"), 6));
+#endif
+        items.Add((L.T("O programie"), 7));
+        var c = await Dialogs.Choose(this, L.T("Ustawienia"), items.Select(i => i.Name).ToArray());
+        if (c < 0) return;
+        HandleMenu(items[c].Id);
+    }
 
     private async Task ChooseLanguage()
     {
@@ -727,7 +760,7 @@ internal sealed class ItemsAdapter(MainActivity a) : BaseAdapter
         var texts = new LinearLayout(a) { Orientation = Orientation.Vertical, LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) };
         texts.SetPadding(Dp(14), 0, Dp(6), 0);
         var name = new TextView(a) { TextSize = 16 };
-        name.SetTextColor(Color.ParseColor("#202124"));
+        name.SetTextColor(Color.ParseColor(Dark ? "#E8EAED" : "#202124"));
         name.SetSingleLine(true);
         name.Ellipsize = Android.Text.TextUtils.TruncateAt.Middle;
         var info = new TextView(a) { TextSize = 13 };
