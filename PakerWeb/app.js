@@ -1,6 +1,6 @@
 // Paker Web – interfejs
 import { ROWS, ORDER } from './i18n.js';
-export const VERSION = '0.1.9';
+export const VERSION = '0.1.10';
 
 /* ---------- Tłumaczenia ---------- */
 const T = {
