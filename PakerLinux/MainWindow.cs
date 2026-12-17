@@ -130,7 +130,11 @@ internal sealed class MainWindow : Window
 
         var root = new DockPanel();
         var menu = BuildMenu();
-        foreach (var (c, d) in new (Control, Dock)[] { (menu, Dock.Top), (tb, Dock.Top), (pathBar, Dock.Top), (statusBar, Dock.Bottom) })
+        var menuRow = new DockPanel { LastChildFill = true };
+        var bar = BuildCornerBar();
+        DockPanel.SetDock(bar, Dock.Right);
+        menuRow.Children.Add(bar); menuRow.Children.Add(menu);
+        foreach (var (c, d) in new (Control, Dock)[] { (menuRow, Dock.Top), (tb, Dock.Top), (pathBar, Dock.Top), (statusBar, Dock.Bottom) })
         { DockPanel.SetDock(c, d); root.Children.Add(c); }
         // baner z innymi programami Paker – na samym dole (pierwszy dokowany = najniżej)
         var adBar = PakerAds.Create("paker");
@@ -177,6 +181,74 @@ internal sealed class MainWindow : Window
 
     private Control Need(Control c) { _needArchive.Add(c); return c; }
     private Control NeedModify(Control c) { _needModify.Add(c); return c; }
+
+    // ───────────────────────── pasek w prawym rogu: ustawienia, tryb, język (od prawej) ─────────────────────────
+
+    private Control BuildCornerBar()
+    {
+        Button Round(Control glyph, string tip) => new Button
+        {
+            Width = 32, Height = 32, Padding = new Thickness(4), CornerRadius = new CornerRadius(16), Margin = new Thickness(4, 2, 0, 2),
+            Background = Brushes.Transparent, BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Color.FromArgb(110, 127, 127, 127)),
+            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = glyph,
+        };
+        void Tip(Control c, string t) => ToolTip.SetTip(c, t);
+
+        var langCode = Settings.Current.Language;
+        var shown = langCode == "auto" ? L.Language : langCode;
+        var langBtn = Round(new PakerGlyph("flag:" + shown, 22), L.T("Język"));
+        Tip(langBtn, L.T("Język"));
+        var langMenu = new ContextMenu();
+        var codes = new List<(string Code, string Name)> { ("auto", L.T("Automatycznie (język systemu)")) };
+        codes.AddRange(L.Languages);
+        foreach (var (code, name) in codes)
+        {
+            var c = code;
+            var mi = new MenuItem { Header = name, Icon = new PakerGlyph(c == "auto" ? "auto" : "flag:" + c, 18), ToggleType = MenuItemToggleType.None };
+            if (Settings.Current.Language == c) mi.FontWeight = FontWeight.Bold;
+            mi.Click += async (_, _) =>
+            {
+                if (Settings.Current.Language == c) return;
+                Settings.Current.Language = c; Settings.Save();
+                if (await Ui.YesNo(this, L.T("Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?")))
+                    App.Restart(_archive?.FilePath);
+            };
+            langMenu.Items.Add(mi);
+        }
+        langBtn.Click += (_, _) => langMenu.Open(langBtn);
+
+        string[] order = { "system", "light", "dark" };
+        var cur = Settings.Current.Theme;
+        var kind = cur == "light" ? "theme-light" : cur == "dark" ? "theme-dark" : "theme-auto";
+        var themeBtn = Round(new PakerGlyph(kind, 22), "");
+        Tip(themeBtn, cur == "dark" ? L.T("Ciemny") : cur == "light" ? L.T("Jasny") : L.T("Jak system"));
+        themeBtn.Click += (_, _) =>
+        {
+            var next = order[(Math.Max(0, Array.IndexOf(order, Settings.Current.Theme)) + 1) % order.Length];
+            Settings.Current.Theme = next; Settings.Save(); App.ApplyTheme();
+            themeBtn.Content = new PakerGlyph(next == "light" ? "theme-light" : next == "dark" ? "theme-dark" : "theme-auto", 22);
+            Tip(themeBtn, next == "dark" ? L.T("Ciemny") : next == "light" ? L.T("Jasny") : L.T("Jak system"));
+        };
+
+        var gearBtn = Round(new PakerGlyph("gear", 22), L.T("Ustawienia"));
+        Tip(gearBtn, L.T("Ustawienia"));
+        var gearMenu = new ContextMenu();
+        var fm = new MenuItem { Header = L.T("Polecenia Pakera w menu menedżera plików"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = Desktop.FileManagerMenuInstalled, IsVisible = Desktop.HasDesktopIntegration };
+        fm.Click += async (_, _) =>
+        {
+            if (Desktop.FileManagerMenuInstalled) { Desktop.UninstallFileManagerMenu(); await Ui.Info(this, L.T("Polecenia Pakera zostały usunięte z menu menedżera plików.")); }
+            else { Desktop.InstallFileManagerMenu(); await Ui.Info(this, L.T("Polecenia Pakera zostały dodane do menu pod prawym przyciskiem myszy (Nautilus: Skrypty → Paker, Dolphin i Nemo: Paker). Może być potrzebne ponowne uruchomienie menedżera plików.")); }
+            fm.IsChecked = Desktop.FileManagerMenuInstalled;
+        };
+        gearMenu.Items.Add(fm);
+        var upd = new MenuItem { Header = L.T("Sprawdź aktualizacje…") }; upd.Click += async (_, _) => await Updater.CheckInteractive(this);
+        var site = new MenuItem { Header = L.T("Strona programu") }; site.Click += (_, _) => Desktop.OpenUrl("https://jkusa87-art.github.io/");
+        var about = new MenuItem { Header = L.T("O programie") }; about.Click += async (_, _) => await ShowAbout();
+        gearMenu.Items.Add(upd); gearMenu.Items.Add(site); gearMenu.Items.Add(about);
+        gearBtn.Click += (_, _) => gearMenu.Open(gearBtn);
+
+        return new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = { langBtn, themeBtn, gearBtn } };
+    }
 
     // ───────────────────────── menu ─────────────────────────
 
@@ -235,9 +307,6 @@ internal sealed class MainWindow : Window
             mi.Click += (_, _) => { Settings.Current.Theme = key; Settings.Save(); App.ApplyTheme(); };
             look.Items.Add(mi);
         }
-        tools.Items.Add(lang);
-        tools.Items.Add(look);
-        tools.Items.Add(new Separator());
         var fm = new MenuItem { Header = L.T("Polecenia Pakera w menu menedżera plików"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = Desktop.FileManagerMenuInstalled, IsVisible = Desktop.HasDesktopIntegration };
         fm.Click += async (_, _) =>
         {
