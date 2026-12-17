@@ -8,4 +8,11 @@
     <item name="android:colorAccent">@color/paker_orange</item>
     <item name="android:statusBarColor">@color/paker_orange_dark</item>
   </style>
+  <style name="PakerThemeDark" parent="@android:style/Theme.Material">
+    <item name="android:colorPrimary">@color/paker_orange</item>
+    <item name="android:colorPrimaryDark">@color/paker_orange_dark</item>
+    <item name="android:colorAccent">@color/paker_orange</item>
+    <item name="android:statusBarColor">@color/paker_orange_dark</item>
+    <item name="android:colorBackground">#1F1F22</item>
+  </style>
 </resources>
