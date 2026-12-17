@@ -1,5 +1,6 @@
 // Paker Web – interfejs
-export const VERSION = '0.1.3';
+import { ROWS, ORDER } from './i18n.js';
+export const VERSION = '0.1.7';
 
 /* ---------- Tłumaczenia ---------- */
 const T = {
@@ -94,6 +95,24 @@ const T = {
     favLinkTitle: 'Link to Paker', copy: 'Copy', copied: 'Link copied ✔', share: 'Share', close: 'Close',
   },
 };
+
+/* pozostałe 12 języków: tablica wierszy z i18n.js; teksty z {n}, {d}, {s}, {k} zamieniane są na funkcje, a liczby mnogie wybiera Intl.PluralRules */
+const PLURAL_KEYS = ['files', 'folders'], FN_KEYS = { savedTo: ['n', 'd'], downloaded: ['n'], manyDownloads: ['n'], total: ['n', 's'], packed: ['n', 's'], favBookmarkKeys: ['k'] };
+ORDER.forEach((code, i) => {
+  const o = {};
+  for (const k in ROWS) {
+    const v = ROWS[k][i];
+    if (PLURAL_KEYS.includes(k)) {
+      const forms = v.split('|'), pr = new Intl.PluralRules(code);
+      o[k] = n => { const c = pr.select(n); const idx = forms.length === 1 ? 0 : forms.length === 2 ? (c === 'one' ? 0 : 1) : ({ one: 0, few: 1, many: 2, other: 3 }[c] ?? forms.length - 1); return (forms[idx] || forms[forms.length - 1]).replace('{n}', n); };
+    } else if (FN_KEYS[k]) {
+      const names = FN_KEYS[k];
+      o[k] = (...a) => names.reduce((s, nm, j) => s.split('{' + nm + '}').join(a[j]), v);
+    } else o[k] = v;
+  }
+  T[code] = o;
+});
+const LANGS = ['pl', 'en', ...ORDER];
 function plural(n, one, few, many) {
   if (n === 1) return one;
   const d = n % 10, h = n % 100;
@@ -103,14 +122,16 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-let lang = store.get('paker.lang') || ((navigator.language || 'pl').toLowerCase().startsWith('pl') ? 'pl' : 'en');
-const t = (k, ...a) => { const v = T[lang][k] ?? T.pl[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+const sysLang = () => { const c = (navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS.includes(c) ? c : 'en'; };
+let lang = store.get('paker.lang');
+if (!LANGS.includes(lang)) lang = sysLang();
+const t = (k, ...a) => { const v = T[lang][k] ?? T.en[k] ?? T.pl[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  $('#langBtn').textContent = lang === 'pl' ? 'EN' : 'PL';
+  document.querySelectorAll('.lang button[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   updateFmtHint();
   if (!$('#archive').hidden && arc) renderEntries();
   if (!$('#pack').hidden) renderPack();
@@ -579,7 +600,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 /* ---------- Start ---------- */
-$('#langBtn').onclick = () => { lang = lang === 'pl' ? 'en' : 'pl'; store.set('paker.lang', lang); applyLang(); };
+document.querySelectorAll('.lang button[data-lang]').forEach(b => { b.onclick = () => { lang = b.dataset.lang; store.set('paker.lang', lang); applyLang(); }; });
 $('#ver').textContent = 'Paker Web ' + VERSION;
 applyLang();
 renderPack();
