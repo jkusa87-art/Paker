@@ -7,12 +7,28 @@ name: Wydanie
 on:
   push:
     tags: ['v*']
+    branches: ['wydaj-v*']
 
 permissions:
   contents: write
 
 jobs:
+  wersja:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - id: tag
+        shell: bash
+        run: |
+          T="${GITHUB_REF_NAME#wydaj-}"
+          [[ "$T" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+          echo "version=${T#v}" >> "$GITHUB_OUTPUT"
+
   wydanie:
+    needs: wersja
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +39,7 @@ jobs:
 
       - name: Numer wersji z tagu
         shell: bash
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+        run: echo "VERSION=${{ needs.wersja.outputs.version }}" >> "$GITHUB_ENV"
 
       - name: Budowanie programu
         run: |
@@ -114,7 +130,7 @@ jobs:
         shell: bash
         run: |
           cp "installer/Paker-Setup-${VERSION}.exe" Paker-Windows.exe
-          B="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          B="https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ needs.wersja.outputs.tag }}"
           {
             echo "## Szybkie pobieranie / Quick download"
             echo
@@ -141,6 +157,8 @@ jobs:
       - name: Publikacja wydania
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.wersja.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: Paker ${{ env.VERSION }}
           body_path: release-body.md
           generate_release_notes: true
@@ -151,7 +169,7 @@ jobs:
             Paker-${{ env.VERSION }}-Store.msix
 
   android:
-    needs: wydanie
+    needs: [wersja, wydanie]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -183,7 +201,7 @@ jobs:
         run: |
           dotnet workload install android
           echo "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
-          V="${GITHUB_REF_NAME#v}"
+          V="${{ needs.wersja.outputs.version }}"
           IFS=. read -r MA MI PA <<< "$V"
           CODE=$((MA*10000 + MI*100 + ${PA:-0}))
           dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o apk \
@@ -202,6 +220,8 @@ jobs:
         if: steps.key.outputs.ok == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.wersja.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: Paker-*.apk
 
       - name: Wersja do Sklepu Google Play (artefakt)
@@ -213,7 +233,7 @@ jobs:
           retention-days: 30
 
   linux:
-    needs: wydanie
+    needs: [wersja, wydanie]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -228,10 +248,10 @@ jobs:
           sudo apt-get install -y -q rpm flatpak flatpak-builder libfuse2
 
       - name: Paczki tar.gz, AppImage, .deb, .rpm
-        run: bash packaging/linux/build-linux.sh "${GITHUB_REF_NAME#v}"
+        run: bash packaging/linux/build-linux.sh "${{ needs.wersja.outputs.version }}"
 
       - name: Paczka Flatpak (Linux, SteamOS)
-        run: bash packaging/linux/flatpak/build-flatpak.sh "${GITHUB_REF_NAME#v}"
+        run: bash packaging/linux/flatpak/build-flatpak.sh "${{ needs.wersja.outputs.version }}"
 
       - name: Stałe nazwy plików (Linux, SteamOS)
         run: |
@@ -241,6 +261,8 @@ jobs:
       - name: Dodanie paczek Linux do wydania
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.wersja.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: |
             dist-linux/Paker-Linux.AppImage
             dist-linux/Paker-SteamOS.flatpak
@@ -252,7 +274,7 @@ jobs:
 
   # macOS (Apple Silicon i Intel) – podpis ad-hoc, bez konta Apple Developer
   macos:
-    needs: wydanie
+    needs: [wersja, wydanie]
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -263,7 +285,7 @@ jobs:
 
       - name: Paker.app (.dmg, .zip)
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          V="${{ needs.wersja.outputs.version }}"
           bash packaging/macos/build-mac.sh "$V" "${{ github.repository }}"
           cp "dist-mac/Paker-$V-macOS-AppleSilicon.dmg" dist-mac/Paker-macOS-AppleSilicon.dmg
           cp "dist-mac/Paker-$V-macOS-Intel.dmg" dist-mac/Paker-macOS-Intel.dmg
@@ -271,6 +293,8 @@ jobs:
       - name: Dodanie wersji macOS do wydania
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.wersja.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: |
             dist-mac/Paker-macOS-AppleSilicon.dmg
             dist-mac/Paker-macOS-Intel.dmg
@@ -278,7 +302,7 @@ jobs:
 
   # iPhone / iPad – niepodpisany .ipa (Sideloadly / AltStore)
   ios:
-    needs: wydanie
+    needs: [wersja, wydanie]
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -289,11 +313,13 @@ jobs:
 
       - name: Budowanie .ipa
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          V="${{ needs.wersja.outputs.version }}"
           bash packaging/ios/build-ios.sh "$V" "${{ github.repository }}"
           cp "dist-ios/Paker-$V-iOS.ipa" dist-ios/Paker-iOS.ipa
 
       - name: Dodanie wersji iOS do wydania
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.wersja.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: dist-ios/Paker-iOS.ipa
