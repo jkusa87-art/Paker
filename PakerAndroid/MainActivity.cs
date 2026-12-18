@@ -57,6 +57,7 @@ public partial class MainActivity : Activity
 
     /// <summary>Motyw: "auto" (jak w systemie), "light", "dark".</summary>
     private string ThemePref => GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("theme", "auto") ?? "auto";
+    internal bool IsDarkTheme => Dark;
     private bool Dark => ThemePref == "dark" || (ThemePref == "auto" && (Resources!.Configuration!.UiMode & Android.Content.Res.UiMode.NightMask) == Android.Content.Res.UiMode.NightYes);
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -760,7 +761,7 @@ internal sealed class ItemsAdapter(MainActivity a) : BaseAdapter
         var texts = new LinearLayout(a) { Orientation = Orientation.Vertical, LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) };
         texts.SetPadding(Dp(14), 0, Dp(6), 0);
         var name = new TextView(a) { TextSize = 16 };
-        name.SetTextColor(Color.ParseColor(Dark ? "#E8EAED" : "#202124"));
+        name.SetTextColor(Color.ParseColor((a is MainActivity ma && ma.IsDarkTheme) ? "#E8EAED" : "#202124"));
         name.SetSingleLine(true);
         name.Ellipsize = Android.Text.TextUtils.TruncateAt.Middle;
         var info = new TextView(a) { TextSize = 13 };
