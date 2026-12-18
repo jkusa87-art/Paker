@@ -130,7 +130,8 @@ public static class ArchiveService
     private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+        "COM¹", "COM²", "COM³", "LPT¹", "LPT²", "LPT³"
     };
 
     private static string SanitizeSegment(string s)
@@ -138,7 +139,7 @@ public static class ArchiveService
         var sb = new StringBuilder(s.Length);
         foreach (var c in s) sb.Append(c < 32 || "<>:\"|?*".Contains(c) ? '_' : c);
         var r = sb.ToString().TrimEnd(' ', '.');
-        if (ReservedNames.Contains(Path.GetFileNameWithoutExtension(r))) r = "_" + r;
+        if (ReservedNames.Contains(r.Split('.')[0].TrimEnd(' '))) r = "_" + r;
         return r;
     }
 
@@ -260,7 +261,39 @@ public static class ArchiveService
         if (rel.Length == 0) return null;
         var full = Path.GetFullPath(Path.Combine(destDir, rel.Replace('/', Path.DirectorySeparatorChar)));
         var root = Path.GetFullPath(destDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        return full.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? full : null; // ochrona przed „zip slip”
+        return full.StartsWith(root, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ? full : null; // ochrona przed „zip slip”
+    }
+
+    // Nie podążamy za istniejącymi dowiązaniami/junctions wewnątrz folderu rozpakowywania.
+    // Cel wybrany bezpośrednio przez użytkownika jest korzeniem zaufania; nie jest to izolacja przed
+    // innym procesem, który może w tym samym czasie podmieniać katalogi.
+    private static void RejectReparsePoint(string path)
+    {
+        try
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Extraction blocked: symbolic link or reparse point: " + path);
+        }
+        catch (FileNotFoundException) { }
+        catch (DirectoryNotFoundException) { }
+    }
+
+    private static void CheckExtractionPath(string destDir, string path)
+    {
+        var root = Path.GetFullPath(destDir);
+        var full = Path.GetFullPath(path);
+        var prefix = Path.TrimEndingDirectorySeparator(root);
+        if (!Path.EndsInDirectorySeparator(prefix)) prefix += Path.DirectorySeparatorChar;
+        var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!full.StartsWith(prefix, cmp))
+            throw new IOException("Extraction blocked: destination outside extraction directory.");
+        RejectReparsePoint(root);
+        var current = root;
+        foreach (var segment in full[prefix.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            RejectReparsePoint(current);
+        }
     }
 
     private static string UniqueName(string path)
@@ -277,7 +310,10 @@ public static class ArchiveService
 
     private sealed class ExtractState
     {
-        public long Done, Total;
+        public long Done, Total, Written;
+        public long MaxOutputBytes = long.MaxValue;
+        public int Entries, MaxEntries = int.MaxValue;
+        public string? SourceArchive;
         public int Files, FilesTotal;
         public bool? GlobalOverwrite; // null = pytaj
         public string? ZoneIdentifier; // znacznik „z internetu” archiwum, przenoszony na wypakowane pliki
@@ -291,7 +327,9 @@ public static class ArchiveService
         while ((n = src.Read(buf, 0, buf.Length)) > 0)
         {
             ct.ThrowIfCancellationRequested();
+            if (n > st.MaxOutputBytes - st.Written) throw new IOException("Extraction output limit exceeded.");
             dst.Write(buf, 0, n);
+            st.Written += n;
             st.Done += n;
             if (progress != null && Environment.TickCount64 - last > 100)
             {
@@ -322,32 +360,49 @@ public static class ArchiveService
     private static void WriteOne(IEntry entry, Func<Stream> open, string destDir, ExtractOptions o, ExtractState st,
         IProgress<ProgressInfo>? progress, CancellationToken ct, string? overridePath = null)
     {
+        if (++st.Entries > st.MaxEntries) throw new IOException("Extraction entry limit exceeded.");
         var itemPath = overridePath ?? NormalizeEntryPath(entry.Key ?? "");
         var target = TargetPath(destDir, itemPath, o);
         if (target == null) return;
+        CheckExtractionPath(destDir, target);
+        if (st.SourceArchive != null && target.Equals(st.SourceArchive,
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            throw new IOException("Extraction blocked: cannot overwrite the source archive.");
         if (entry.IsDirectory)
         {
             if (o.KeepFolders) Directory.CreateDirectory(target);
             return;
         }
+        bool targetExisted = File.Exists(target);
         var final = ResolveConflict(target, o, st);
         if (final == null) { st.Done += entry.Size; st.Files++; return; }
+        CheckExtractionPath(destDir, final);
         Directory.CreateDirectory(Path.GetDirectoryName(final)!);
-        var tmp = final + ".paker-tmp";
+        CheckExtractionPath(destDir, final);
+        // Unikatowy plik obok celu; CreateNew nie nadpisze istniejącego pliku ani dowiązania.
+        var tmp = Path.Combine(Path.GetDirectoryName(final)!, ".paker-" + Guid.NewGuid().ToString("N") + ".tmp");
+        bool created = false;
         try
         {
             using (var src = open())
-            using (var dst = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize))
+            using (var dst = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize))
+            {
+                created = true;
                 CopyWithProgress(src, dst, itemPath, st, progress, ct);
-            if (File.Exists(final)) { File.SetAttributes(final, FileAttributes.Normal); File.Delete(final); }
-            File.Move(tmp, final);
+                dst.Flush();
+            }
+            ct.ThrowIfCancellationRequested();
+            CheckExtractionPath(destDir, final);
+            // Nie usuwaj istniejącego pliku zanim nowy jest gotowy. Nie nadpisuj pliku,
+            // który pojawił się po decyzji użytkownika ani pliku wybranego przez Rename.
+            File.Move(tmp, final, targetExisted && string.Equals(target, final, StringComparison.Ordinal));
             CopyZoneIdentifier(st.ZoneIdentifier, final);
             if (entry.LastModifiedTime is { } t && t.Year > 1980)
                 try { File.SetLastWriteTime(final, t); } catch { }
         }
         catch
         {
-            try { File.Delete(tmp); } catch { }
+            if (created) try { File.Delete(tmp); } catch { }
             throw;
         }
         st.Files++;
@@ -371,11 +426,18 @@ public static class ArchiveService
     /// <summary>Wypakowuje archiwum do wskazanego folderu.</summary>
     public static int Extract(string path, string destDir, ExtractOptions o, IProgress<ProgressInfo>? progress = null, CancellationToken ct = default)
     {
+        if (o.MaxOutputBytes <= 0 || o.MaxEntries <= 0) throw new ArgumentOutOfRangeException(nameof(o));
+        RejectReparsePoint(destDir);
         Directory.CreateDirectory(destDir);
+        RejectReparsePoint(destDir);
         var contents = List(path, o.Password);
         if (contents.IsEncrypted && string.IsNullOrEmpty(o.Password)) throw new PasswordRequiredException();
         var selected = contents.Items.Where(i => !i.IsDirectory && Selected(i.Path, o)).ToList();
-        var st = new ExtractState { Total = selected.Sum(i => i.Size), FilesTotal = selected.Count, ZoneIdentifier = ReadZoneIdentifier(path) };
+        if (selected.Count > o.MaxEntries) throw new PakerException("Extraction entry limit exceeded.");
+        var total = selected.Sum(i => Math.Max(0, i.Size));
+        if (total > o.MaxOutputBytes) throw new PakerException("Extraction output limit exceeded.");
+        var st = new ExtractState { Total = total, FilesTotal = selected.Count, ZoneIdentifier = ReadZoneIdentifier(path),
+            MaxOutputBytes = o.MaxOutputBytes, MaxEntries = o.MaxEntries, SourceArchive = Path.GetFullPath(path) };
         var gzSingleName = contents.FormatName == "GZip" && contents.Items.Count == 1 ? contents.Items[0].Path : null;
 
         try
