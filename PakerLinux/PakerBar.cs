@@ -70,7 +70,7 @@ internal sealed class PakerGlyph : Control
 
     public override void Render(DrawingContext c)
     {
-        var s = Width; var fg = TextElement.GetForeground(this) ?? Brushes.Gray;
+        var s = Width; var fg = (ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? Brushes.White : Brushes.Black);
         var pen = new Pen(fg, Math.Max(1.4, s / 13));
         if (_kind == "auto" || _kind.StartsWith("flag:"))
         {
