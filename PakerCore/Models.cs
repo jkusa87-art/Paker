@@ -86,6 +86,10 @@ public sealed class ExtractOptions
     public string? StripPrefix { get; set; }
     /// <summary>Pyta co zrobić z istniejącym plikiem. Gdy null – nadpisuje.</summary>
     public Func<string, OverwriteChoice>? OnConflict { get; set; }
+    /// <summary>Maksymalna suma wypakowanych bajtów (1 TiB domyślnie; można zmienić w wywołaniu API).</summary>
+    public long MaxOutputBytes { get; set; } = 1L << 40;
+    /// <summary>Limit przetwarzanych wpisów (pliki i katalogi).</summary>
+    public int MaxEntries { get; set; } = 1_000_000;
     public bool KeepFolders { get; set; } = true;
 }
 

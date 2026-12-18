@@ -6,7 +6,23 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  extraction:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Testy rozpakowywania na danych syntetycznych
+        run: dotnet run --project tests/ExtractionSafety/ExtractionSafety.csproj -c Release
+
   windows:
     runs-on: windows-latest
     steps:
