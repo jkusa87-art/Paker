@@ -22,6 +22,8 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Testy rozpakowywania na danych syntetycznych
         run: dotnet run --project tests/ExtractionSafety/ExtractionSafety.csproj -c Release
+      - name: Testy lokalnego asystenta
+        run: dotnet run --project tests/AssistantSafety/AssistantSafety.csproj -c Release
 
   windows:
     runs-on: windows-latest
