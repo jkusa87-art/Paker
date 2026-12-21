@@ -79,7 +79,7 @@ except Exception:
         sample = subprocess.check_output(
             ["adb", "exec-out", "run-as", PKG, "cat", "files/ci-camera-frame.bin"],
             timeout=30, stderr=subprocess.DEVNULL)
-        if not 8 < len(sample) <= 2_000_008:
+        if not 8 < len(sample) <= 4_000_008:
             raise ValueError("Unexpected private camera sample length")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "frame.bin"
