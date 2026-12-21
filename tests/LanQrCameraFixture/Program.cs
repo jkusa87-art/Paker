@@ -11,39 +11,45 @@ if (args is ["--inspect-frame", var framePath, var referencePath])
 {
     // Private runner diagnostic. Never write image pixels, URL, endpoint or
     // token to logs. A fixture sample cannot satisfy the camera UI test.
-    var actual = ReadFrame(framePath);
+    var actual = ReadFrame(framePath, true);
     var reference = ReadFrame(referencePath);
     int w = actual.W, h = actual.H;
-    byte[] data = actual.Pixels;
+    byte[] data = actual.Pixels.AsSpan(0, w*h).ToArray();
+    long expectedBuffer = (long)w * h * 3 / 2;
+    Console.WriteLine($"Camera callback: actual buffer={actual.Pixels.Length}, expected contiguous NV21={expectedBuffer}");
+    // Only diagnose layouts physically supported by the actual buffer.
+    // Swapped dimensions check a metadata mismatch; conventional row padding
+    // and a stride inferred from full NV21 byte count check the luma layout.
+    // No such alternative is used by production or satisfies UI assertions.
+    foreach (var layout in new[] { (W: w, H: h), (W: h, H: w) }.Distinct())
+    {
+        int inferred = 2L * actual.Pixels.Length % (3L * layout.H) == 0
+            ? (int)(2L * actual.Pixels.Length / (3L * layout.H)) : 0;
+        var strides = new[] { layout.W, inferred }
+            .Concat(new[]{16, 32, 64, 128}.Select(alignment => (layout.W + alignment - 1) / alignment * alignment))
+            .Where(stride => stride >= layout.W &&
+                (long)stride * layout.H * 3 / 2 <= actual.Pixels.Length)
+            .Distinct();
+        foreach (int stride in strides)
+        {
+            byte[] candidate = new byte[layout.W*layout.H];
+            for (int y = 0; y < layout.H; y++)
+                Buffer.BlockCopy(actual.Pixels, y*stride, candidate, y*layout.W, layout.W);
+            var extent = DarkBounds(candidate, layout.W, layout.H);
+            string? qr = LanQrImage.DecodeLuma(candidate, layout.W, layout.H);
+            Console.WriteLine($"Layout {layout.W}x{layout.H}, stride={stride}, exact NV21={(long)stride*layout.H*3/2 == actual.Pixels.Length}: extent={extent.W}x{extent.H}, QR={qr != null}, valid Paker={LanQr.TryParse(qr, out _)}");
+            if (layout.W != w || layout.H != h || stride != w)
+                CompareNormalized(candidate, layout.W, layout.H, reference);
+        }
+    }
     int min = data.Min(), max = data.Max();
     int dark = data.Count(b => b < 80), light = data.Count(b => b > 175);
     string? decoded = LanQrImage.DecodeLuma(data, w, h);
     Console.WriteLine($"Camera sample {w}x{h}: luma min={min}, max={max}, dark={100.0*dark/data.Length:F1}%, light={100.0*light/data.Length:F1}%, QR={decoded != null}, valid Paker invitation={LanQr.TryParse(decoded, out _)}");
-    var actualBounds = DarkBounds(actual.Pixels, actual.W, actual.H);
+    var actualBounds = DarkBounds(data, actual.W, actual.H);
     var refBounds = DarkBounds(reference.Pixels, reference.W, reference.H);
     Console.WriteLine($"Dark extent actual: {actualBounds.W}x{actualBounds.H}; reference: {refBounds.W}x{refBounds.H}");
-    if (actualBounds.W > 0 && actualBounds.H > 0 && refBounds.W > 0 && refBounds.H > 0)
-    {
-        const int normSide = 384;
-        var norm = Normalize(actual.Pixels, actual.W, actualBounds, normSide);
-        var expected = Normalize(reference.Pixels, reference.W, refBounds, normSide);
-        int best = 0;
-        bool transformedDecode = false;
-        // Test the 8 rotations/reflections of a normalized quiet-zone crop.
-        // This is diagnosis only: no substitution for the actual UI result.
-        for (int flip = 0; flip < 2; flip++)
-        for (int rotation = 0; rotation < 4; rotation++)
-        {
-            var transformed = Transform(norm, normSide, rotation, flip != 0);
-            int agreement = 0;
-            for (int i = 0; i < expected.Length; i++)
-                if ((transformed[i] < 128) == (expected[i] < 128)) agreement++;
-            best = Math.Max(best, agreement);
-            string? qr = LanQrImage.DecodeLuma(transformed, normSide, normSide);
-            transformedDecode |= LanQr.TryParse(qr, out _);
-        }
-        Console.WriteLine($"Normalized crop: best reference pixel agreement={100.0*best/expected.Length:F1}%, valid Paker QR={transformedDecode}");
-    }
+    CompareNormalized(data, w, h, reference);
     return;
 }
 
@@ -53,12 +59,10 @@ if (args is ["--inspect-frame", var framePath, var referencePath])
 if (args.Length != 1) throw new ArgumentException("Supply a PNG output path");
 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 var payload = LanQr.Create(new[] { IPAddress.Parse("10.0.2.2") }, 47322, token, DateTime.UtcNow.AddMinutes(9))!;
-// The imagefile camera fixture is rendered through the emulator's sensor
-// orientation. On the 1280x720 camera callback, a 1280x720 source with a
-// 407x407 dark QR extent instead produced 723x229 dark pixels: exactly the
-// horizontal and vertical scale of rotating the source and then stretching
-// 720x1280 to 1280x720. Use the sensor-oriented portrait source so that a
-// quarter turn preserves square QR modules at the actual callback size.
+// A sensor-oriented portrait source. A previous 1280x720 fixture and this
+// portrait fixture both reached the camera callback but yielded distorted QR
+// extents; the simple rotate/stretch hypothesis is not proved. Keep this
+// source fixed while comparing actual raw buffer size/strides independently.
 // This only changes CI's synthetic camera input, never production decoding.
 const int side = 512, width = 720, height = 1280;
 var pixels = LanQrImage.Render(payload, side);
@@ -125,14 +129,42 @@ void Chunk(string type, byte[] data)
     png.Write(length);
 }
 
-static (int W, int H, byte[] Pixels) ReadFrame(string path)
+static void CompareNormalized(byte[] data, int w, int h, (int W, int H, byte[] Pixels) reference)
+{
+    var actualBounds = DarkBounds(data, w, h);
+    var refBounds = DarkBounds(reference.Pixels, reference.W, reference.H);
+    if (actualBounds.W > 0 && actualBounds.H > 0 && refBounds.W > 0 && refBounds.H > 0)
+    {
+        const int normSide = 384;
+        var norm = Normalize(data, w, actualBounds, normSide);
+        var expected = Normalize(reference.Pixels, reference.W, refBounds, normSide);
+        int best = 0;
+        bool transformedDecode = false;
+        // Test the 8 rotations/reflections of a normalized quiet-zone crop.
+        // This is diagnosis only: no substitution for the actual UI result.
+        for (int flip = 0; flip < 2; flip++)
+        for (int rotation = 0; rotation < 4; rotation++)
+        {
+            var transformed = Transform(norm, normSide, rotation, flip != 0);
+            int agreement = 0;
+            for (int i = 0; i < expected.Length; i++)
+                if ((transformed[i] < 128) == (expected[i] < 128)) agreement++;
+            best = Math.Max(best, agreement);
+            string? qr = LanQrImage.DecodeLuma(transformed, normSide, normSide);
+            transformedDecode |= LanQr.TryParse(qr, out _);
+        }
+        Console.WriteLine($"Normalized crop: best reference pixel agreement={100.0*best/expected.Length:F1}%, valid Paker QR={transformedDecode}");
+    }
+}
+static (int W, int H, byte[] Pixels) ReadFrame(string path, bool fullCameraBuffer = false)
 {
     using var file = new BinaryReader(File.OpenRead(path));
     int w = file.ReadInt32(), h = file.ReadInt32();
+    long length = file.BaseStream.Length - 8;
     if (w <= 0 || h <= 0 || (long)w * h > 2_000_000 ||
-        file.BaseStream.Length != 8 + (long)w * h)
+        (fullCameraBuffer ? length < (long)w*h || length > 4_000_000 : length != (long)w*h))
         throw new InvalidDataException("Invalid private camera diagnostic size");
-    return (w, h, file.ReadBytes(w * h));
+    return (w, h, file.ReadBytes((int)length));
 }
 static (int X, int Y, int W, int H) DarkBounds(byte[] data, int w, int h)
 {
