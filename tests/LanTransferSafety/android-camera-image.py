@@ -1,4 +1,4 @@
-"""The emulator's rear camera is configured with a generated PNG. Test the actual
+"""The emulator's rear camera presents a generated synthetic scene/image. Test the actual
 scanner Activity callback and confirmation path, with no external ACTION_VIEW,
 no file picker, and no use of application-injected data. Never tap connect.
 """
@@ -67,7 +67,7 @@ try:
     # before dialing; no session token, QR screenshot or UI dump is uploaded.
     shell("input", "keyevent", "4")
     lookup("Receive from another device")
-    print("PASS camera-output PNG decoded through emulator preview; expected endpoint shown; cancelled")
+    print("PASS synthetic QR decoded through actual emulator camera preview; expected endpoint shown; cancelled")
 except Exception:
     diagnose("/sdcard/paker-camera-fixture.xml")
     for marker in ("CAMERA_PREVIEW_STARTED", "CAMERA_FRAME_RECEIVED", "CAMERA_PREVIEW_STOPPED"):
