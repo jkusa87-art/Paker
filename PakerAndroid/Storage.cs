@@ -174,6 +174,57 @@ internal static class Storage
         return count;
     }
 
+    // One incoming file; verify actual destination and only then return to the LAN acknowledgement.
+    public static void SaveVerifiedDownload(Context ctx, string source, string expected, CancellationToken ct)
+    {
+        string name = SafeName(Path.GetFileName(source));
+        void Copy(Stream output)
+        {
+            using var input = File.OpenRead(source);
+            var buffer = new byte[65536];
+            int n;
+            while ((n = input.Read(buffer, 0, buffer.Length)) > 0) { ct.ThrowIfCancellationRequested(); output.Write(buffer, 0, n); }
+            output.Flush();
+            ct.ThrowIfCancellationRequested();
+        }
+        if (OperatingSystem.IsAndroidVersionAtLeast(29))
+        {
+            var values = new ContentValues();
+            values.Put("_display_name", name);
+            values.Put("mime_type", MimeOf(name));
+            values.Put("relative_path", Android.OS.Environment.DirectoryDownloads + "/Paker");
+            values.Put("is_pending", 1);
+            var resolver = ctx.ContentResolver!;
+            var uri = resolver.Insert(MediaStore.Downloads.ExternalContentUri, values) ?? throw new IOException(L.T("Nie można utworzyć pliku w folderze Pobrane."));
+            try
+            {
+                using (var output = resolver.OpenOutputStream(uri) ?? throw new IOException(L.T("Brak dostępu do folderu Pobrane."))) Copy(output);
+                using (var input = resolver.OpenInputStream(uri) ?? throw new IOException("Cannot read saved file")) LanSavedFile.Check(input, expected, ct);
+                var done = new ContentValues();
+                done.Put("is_pending", 0);
+                if (resolver.Update(uri, done, null, null) != 1) throw new IOException("Cannot publish saved file");
+                using (var input = resolver.OpenInputStream(uri) ?? throw new IOException("Cannot read saved file")) LanSavedFile.Check(input, expected, ct);
+            }
+            catch { try { resolver.Delete(uri, null, null); } catch { } throw; }
+        }
+        else
+        {
+#pragma warning disable CA1422, CS0618
+            var root = Android.OS.Environment.GetExternalStoragePublicDirectory(Android.OS.Environment.DirectoryDownloads)!.AbsolutePath;
+#pragma warning restore CA1422, CS0618
+            var dir = Path.Combine(root, "Paker");
+            Directory.CreateDirectory(dir);
+            var target = Unique(Path.Combine(dir, name));
+            bool created = false;
+            try
+            {
+                using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { created = true; Copy(output); output.Flush(true); }
+                LanSavedFile.Check(target, expected, ct);
+            }
+            catch { if (created) try { File.Delete(target); } catch { } throw; }
+        }
+    }
+
     /// <summary>Zapisuje folder (lub plik) do folderu wybranego przez użytkownika (drzewo SAF).</summary>
     public static int SaveToTree(Context ctx, AUri treeUri, string source, string? subfolder, IProgress<string>? progress = null, CancellationToken ct = default)
     {

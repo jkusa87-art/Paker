@@ -170,8 +170,8 @@ internal sealed class SendForm : Form
         if (s == null) return;
         var st = s.State;
         bool active = st is LanSendState.Waiting or LanSendState.Sending;
-        _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : "—";
-        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done ? Color.SeaGreen : Color.Gray);
+        _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
+        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done && s.IntegrityVerified ? Color.SeaGreen : Color.Gray);
 
         switch (st)
         {
@@ -189,8 +189,8 @@ internal sealed class SendForm : Form
                 _bar.Value = (int)Math.Clamp(pct * 1000, 0, 1000);
                 break;
             case LanSendState.Done:
-                _status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik.");
-                _status.ForeColor = Color.SeaGreen;
+                _status.Text = s.IntegrityVerified ? L.T("Przesłano pomyślnie") : L.T("Odbiorca starszej wersji – brak weryfikacji zapisu.");
+                _status.ForeColor = s.IntegrityVerified ? Color.SeaGreen : ForeColorOf(this);
                 break;
             case LanSendState.Expired:
                 _status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");
@@ -213,7 +213,7 @@ internal sealed class SendForm : Form
         _help.Visible = st == LanSendState.Waiting;
         _close.Text = active ? L.T("Zakończ") : L.T("Zamknij");
         if (!active) _tick.Stop();
-        if (st == LanSendState.Done) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }
+        if (st == LanSendState.Done && s.IntegrityVerified) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }
     }
 
     private static Color ForeColorOf(Control c) => Theme.IsDark ? Theme.Text : SystemColors.ControlText;
