@@ -31,6 +31,7 @@
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="..\PakerCore\PakerCore.csproj" />
     <EmbeddedResource Include="paker.ico" LogicalName="paker.ico" />
     <EmbeddedResource Include="paker-logo.png" LogicalName="paker-logo.png" />

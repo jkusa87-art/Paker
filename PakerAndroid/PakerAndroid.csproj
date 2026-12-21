@@ -21,7 +21,11 @@
     <AndroidLinkTool>r8</AndroidLinkTool>
     <TrimMode>partial</TrimMode>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(LanTransferTest)' == 'true' And '$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);LAN_TRANSFER_TEST</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
+    <AndroidAsset Include="../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" />
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
     <TrimmerRootAssembly Include="SharpCompress" RootMode="All" />
     <TrimmerRootAssembly Include="PakerCore" RootMode="All" />

@@ -2,6 +2,8 @@ using Paker.Core;
 using System.Net;
 using System.Security.Cryptography;
 
+if (args.Contains("--android-host")) { await AndroidHostProbe.Run(); return; }
+
 static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 var root = Path.Combine(Path.GetTempPath(), "paker-transfer-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
