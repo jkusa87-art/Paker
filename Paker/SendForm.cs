@@ -14,6 +14,8 @@ internal sealed class SendForm : Form
     private LanSender? _sender;
     private readonly Label _code, _status, _info, _addr;
     private readonly ProgressBar _bar;
+    private readonly PictureBox _qr;
+    private string? _qrPayload;
     private readonly Button _again, _close;
     private readonly LinkLabel _help;
     private readonly System.Windows.Forms.Timer _tick = new() { Interval = 250 };
@@ -101,8 +103,9 @@ internal sealed class SendForm : Form
         };
 
         var hint = Lbl();
-        hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:");
+        hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:");
         _code = Lbl(); _code.Font = new Font("Segoe UI", 44f, FontStyle.Bold); _code.ForeColor = Ui.Accent; _code.Margin = new Padding(0, 6, 0, 6);
+        _qr = new PictureBox { Size = new Size(200, 200), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.None, Visible = false, Margin = new Padding(0, 4, 0, 4) };
         _info = Lbl();
         _status = Lbl();
         _bar = new ProgressBar { Height = 14, Maximum = 1000, Visible = false, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
@@ -119,7 +122,7 @@ internal sealed class SendForm : Form
 
         var table = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, Padding = new Padding(16, 14, 16, 16), Dock = DockStyle.Fill };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, W));
-        foreach (var c in new Control[] { hint, _code, _info, _status, _bar, _addr, _help, buttons })
+        foreach (var c in new Control[] { hint, _code, _qr, _info, _status, _bar, _addr, _help, buttons })
         {
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.Controls.Add(c);
@@ -134,13 +137,14 @@ internal sealed class SendForm : Form
             Activate();
             StartSharing();
         };
-        FormClosing += (_, _) => { _tick.Stop(); _sender?.Stop(); };
+        FormClosing += (_, _) => { _tick.Stop(); _sender?.Stop(); _qr.Image?.Dispose(); };
     }
 
     private void StartSharing()
     {
         _sender?.Stop();
         _sender = null;
+        _qr.Image?.Dispose(); _qr.Image = null; _qrPayload = null; _qr.Visible = false;
         try
         {
             var s = new LanSender(_file, _shownName);
@@ -170,6 +174,24 @@ internal sealed class SendForm : Form
         if (s == null) return;
         var st = s.State;
         bool active = st is LanSendState.Waiting or LanSendState.Sending;
+        var payload = st == LanSendState.Waiting ? s.GetQrPayload() : null;
+        if (payload != _qrPayload)
+        {
+            _qr.Image?.Dispose(); _qr.Image = null; _qrPayload = payload;
+            if (payload != null)
+            {
+                try
+                {
+                    const int size = 240;
+                    var pixels = LanQrImage.Render(payload, size);
+                    var bitmap = new Bitmap(size, size);
+                    for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) bitmap.SetPixel(x, y, Color.FromArgb(pixels[y * size + x]));
+                    _qr.Image = bitmap;
+                }
+                catch { _qrPayload = null; }
+            }
+        }
+        _qr.Visible = _qr.Image != null;
         _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
         _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done && s.IntegrityVerified ? Color.SeaGreen : Color.Gray);
 

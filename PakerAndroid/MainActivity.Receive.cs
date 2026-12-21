@@ -30,6 +30,8 @@ public partial class MainActivity
 
             var options = peers.Select(p => $"💻  {p.Name}  ({p.EndPoint.Address})").ToList();
             options.Add(L.T("⌨  Wpisz adres urządzenia…"));
+            options.Add(L.T("📷  Zeskanuj QR aparatem"));
+            options.Add(L.T("🖼  Odczytaj QR ze zdjęcia"));
             options.Add(L.T("🔄  Szukaj ponownie"));
             var title = peers.Count > 0 ? L.T("Wybierz urządzenie") : L.T("Nie znaleziono urządzenia z otwartym oknem „Wyślij przez Paker”");
             var c = await Dialogs.Choose(this, title, options.ToArray());
@@ -39,6 +41,19 @@ public partial class MainActivity
             if (c < peers.Count)
             {
                 await DownloadFrom(peers[c].EndPoint, peers[c].Name);
+                return;
+            }
+
+            if (c == peers.Count + 1 || c == peers.Count + 2)
+            {
+                var invitation = await ReadLanQr(c == peers.Count + 1);
+                var endpoint = invitation?.EndPoints.FirstOrDefault(e => LanQr.IsLocalPeer(e.Address));
+                if (endpoint == null || invitation == null)
+                {
+                    await Dialogs.Info(this, L.T("Kod QR"), L.T("Nie rozpoznano ważnego kodu QR z tej sieci."));
+                    continue;
+                }
+                await DownloadFrom(endpoint, endpoint.Address.ToString(), invitation.Token);
                 return;
             }
 
@@ -59,15 +74,68 @@ public partial class MainActivity
         }
     }
 
-    private async Task DownloadFrom(IPEndPoint ep, string pcName)
+    private async Task<LanQrInvitation?> ReadLanQr(bool camera)
+    {
+        string? path = null;
+        Android.Net.Uri? uri = null;
+        try
+        {
+            if (camera)
+            {
+                var dir = System.IO.Path.Combine(CacheRoot, "qr");
+                Directory.CreateDirectory(dir);
+                path = System.IO.Path.Combine(dir, Guid.NewGuid().ToString("N") + ".jpg");
+                using (File.Create(path)) { }
+                uri = Storage.ProviderUri(this, path);
+                var intent = new Intent(Android.Provider.MediaStore.ActionImageCapture);
+                intent.PutExtra(Android.Provider.MediaStore.ExtraOutput, uri);
+                intent.ClipData = ClipData.NewRawUri("QR", uri);
+                intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission);
+                if (await StartForResult(intent, allowEmptyResult: true) == null) return null;
+                if (new FileInfo(path).Length == 0) return null;
+            }
+            else
+            {
+                var intent = new Intent(Intent.ActionOpenDocument);
+                intent.AddCategory(Intent.CategoryOpenable);
+                intent.SetType("image/*");
+                uri = (await StartForResult(intent))?.Data;
+                if (uri == null) return null;
+            }
+            var imageUri = uri!;
+            return await Task.Run(() =>
+            {
+                using var bounds = new Android.Graphics.BitmapFactory.Options { InJustDecodeBounds = true };
+                using (var input = ContentResolver!.OpenInputStream(imageUri)) Android.Graphics.BitmapFactory.DecodeStream(input, null, bounds);
+                if (bounds.OutWidth <= 0 || bounds.OutHeight <= 0) return null;
+                int sample = 1;
+                while (Math.Max(bounds.OutWidth, bounds.OutHeight) / sample > 1800) sample *= 2;
+                using var options = new Android.Graphics.BitmapFactory.Options { InSampleSize = sample };
+                using var stream = ContentResolver!.OpenInputStream(imageUri);
+                using var bitmap = Android.Graphics.BitmapFactory.DecodeStream(stream, null, options);
+                if (bitmap == null || (long)bitmap.Width * bitmap.Height > 4_000_000) return null;
+                var pixels = new int[bitmap.Width * bitmap.Height];
+                bitmap.GetPixels(pixels, 0, bitmap.Width, 0, 0, bitmap.Width, bitmap.Height);
+                return LanQrImage.Decode(pixels, bitmap.Width, bitmap.Height);
+            });
+        }
+        catch { return null; }
+        finally
+        {
+            if (camera && uri != null) try { RevokeUriPermission(uri, ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission); } catch { }
+            if (path != null) try { File.Delete(path); } catch { }
+        }
+    }
+
+    private async Task DownloadFrom(IPEndPoint ep, string pcName, string? qrToken = null)
     {
         string? message = null;
         while (true)
         {
-            var code = await Dialogs.Code(this, pcName, message);
+            var code = qrToken ?? await Dialogs.Code(this, pcName, message);
             if (code == null) return;
             code = code.Trim();
-            if (!LanProtocol.IsValidCode(code))
+            if (!LanProtocol.IsValidCode(code) && !LanQr.IsToken(code))
             {
                 message = L.T("Kod składa się z 3 cyfr.");
                 continue;
@@ -106,7 +174,7 @@ public partial class MainActivity
                 var result = LanReceiver.ReceiveVerifiedAsync(ep, code,
                     (offer, token) => Confirm(L.F("Odebrać {0} ({1}) od {2}?", offer.FileName, Ui.Size(offer.Size), offer.Sender), token),
                     offer => Open(offer.FileName, offer.Size), (_, digest, token) => Commit(digest, token), progress, ct).GetAwaiter().GetResult();
-                if (result.Status == LanReceiveStatus.ProtocolUnavailable && Confirm(L.T("Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?"), ct).GetAwaiter().GetResult())
+                if (qrToken == null && result.Status == LanReceiveStatus.ProtocolUnavailable && Confirm(L.T("Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?"), ct).GetAwaiter().GetResult())
                     result = LanReceiver.ReceiveAsync(ep, code, Open, progress, ct, () => Commit(null, ct)).GetAwaiter().GetResult();
                 return result;
             }, usePassword: false, lift: LiftMode.Grow);
@@ -119,6 +187,7 @@ public partial class MainActivity
                     return;
                 case LanReceiveStatus.WrongCode when res.AttemptsLeft > 0:
                     message = L.F("Zły kod. Pozostałe próby: {0}", res.AttemptsLeft);
+                    if (qrToken != null) { await Dialogs.Info(this, L.T("Kod QR"), message); return; }
                     continue;
                 case LanReceiveStatus.WrongCode:
                 case LanReceiveStatus.Gone:
@@ -133,6 +202,7 @@ public partial class MainActivity
 
             var file = path!;
             var name = res.FileName ?? System.IO.Path.GetFileName(file);
+            if (res.Verified && res.SenderConfirmed) await ShowLanSuccess();
             bool isArchive = ArchiveService.LooksLikeArchive(file);
             var opts = new List<string>();
             if (isArchive) opts.Add(L.T("📦  Otwórz w Pakerze"));
@@ -172,6 +242,19 @@ public partial class MainActivity
             }
             return;
         }
+    }
+
+    private async Task ShowLanSuccess()
+    {
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var mark = new TextView(this) { Text = "👍\uFE0E", TextSize = 64, Gravity = Android.Views.GravityFlags.Center };
+        mark.SetTextColor(Android.Graphics.Color.ParseColor("#2E8B57"));
+        mark.SetPadding(0, Dp(18), 0, Dp(18));
+        var dialog = new Android.App.AlertDialog.Builder(this).SetTitle(L.T("Przesłano pomyślnie"))!
+            .SetView(mark)!.SetPositiveButton(L.T("OK"), (_, _) => { })!.Create()!;
+        dialog.SetOnDismissListener(new DismissAction(() => tcs.TrySetResult()));
+        dialog.Show();
+        await tcs.Task;
     }
 
     /// <summary>Postęp bez przełączania wątków (Busy.Set jest bezpieczne z dowolnego wątku).</summary>

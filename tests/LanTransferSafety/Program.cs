@@ -18,6 +18,13 @@ try
     Check(!LanQr.TryParse(qr!.Replace("192.168.10.8", "8.8.8.8"), out _, now), "public endpoint accepted");
     Check(!LanQr.TryParse(qr.Replace("192.168.10.8", "127.0.0.1"), out _, now), "loopback QR accepted");
     Check(!LanQr.TryParse(qr.Replace("192.168.10.8", "192.168.010.8"), out _, now), "noncanonical address accepted");
+    var image = LanQrImage.Render(qr!, 300);
+    var decoded = LanQrImage.Decode(image, 300, 300);
+    Check(decoded?.Token == token && decoded.EndPoints.Count == 1, "real QR pixel round trip");
+    var rotated = new int[image.Length];
+    for (int y = 0; y < 300; y++) for (int x = 0; x < 300; x++) rotated[x * 300 + 299 - y] = image[y * 300 + x];
+    Check(LanQrImage.Decode(rotated, 300, 300)?.Token == token, "rotated QR image");
+    Check(LanQrImage.Decode(new int[300 * 300], 300, 300) == null, "blank image recognized");
     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
     using (var sender = new LanSender(source))
     {
@@ -65,6 +72,13 @@ try
             commitDestination: () => { Check(sender.State != LanSendState.Done, "legacy premature ACK"); return Task.CompletedTask; });
         Check(result.Status == LanReceiveStatus.Ok && !result.Verified && !sender.IntegrityVerified, "legacy falsely verified");
     }
-    Console.WriteLine("LAN transfer integration checks passed");
+    string target = Path.Combine(root, "verify.bin");
+    File.WriteAllBytes(target, bytes);
+    string digest = LanSavedFile.Digest(target, timeout.Token);
+    LanSavedFile.Check(target, digest, timeout.Token);
+    File.WriteAllBytes(target, new byte[] { 1, 2, 3 });
+    try { LanSavedFile.Check(target, digest, timeout.Token); throw new Exception("changed destination accepted"); }
+    catch (IOException) { }
+    Console.WriteLine("LAN transfer and real QR integration checks passed");
 }
 finally { Directory.Delete(root, true); }
