@@ -177,7 +177,7 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
             _camera.SetPreviewDisplay(_surface.Holder);
             _camera.SetPreviewCallback(this);
             _camera.StartPreview();
-            if (actual.FocusMode == "auto") { try { _camera.AutoFocus(null); } catch { } }
+            if (actual.FocusMode == "auto") { try { _camera.AutoFocus((Android.Hardware.Camera.IAutoFocusCallback?)null); } catch { } }
             _surface.Click += Refocus;
             _torchOn = false;
             _torch.Enabled = actual.SupportedFlashModes?.Contains("torch") == true;
@@ -198,7 +198,7 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
 
     private void Refocus(object? sender, EventArgs e)
     {
-        try { if (_camera?.GetParameters()?.FocusMode == "auto") _camera.AutoFocus(null); } catch { }
+        try { if (_camera?.GetParameters()?.FocusMode == "auto") _camera.AutoFocus((Android.Hardware.Camera.IAutoFocusCallback?)null); } catch { }
     }
 
     private void ToggleTorch()
