@@ -3,6 +3,7 @@ scanner Activity callback and confirmation path, with no external ACTION_VIEW,
 no file picker, and no use of application-injected data. Never tap connect.
 """
 import re
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -86,7 +87,9 @@ except Exception:
             subprocess.run(
                 ["dotnet", "run", "--no-build", "-c", "Release", "--project",
                  "tests/LanQrCameraFixture/LanQrCameraFixture.csproj", "--",
-                 "--inspect-frame", str(path)], timeout=30, check=True)
+                 "--inspect-frame", str(path),
+                 str(Path(os.environ["RUNNER_TEMP"]) / "paker-ci-camera.png.luma.bin")],
+                 timeout=60, check=True)
     except Exception as diagnostic_error:
         print("Private frame diagnostic unavailable:", type(diagnostic_error).__name__)
     raise
