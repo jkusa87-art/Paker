@@ -10,8 +10,8 @@
     <RootNamespace>Paker.Linux</RootNamespace>
     <Version>1.5.8</Version>
     <Product>Paker</Product>
-    <Authors>Jacek Kusa</Authors>
-    <Copyright>Copyright © 2026 jkusa87-art – licencja GPL v3</Copyright>
+    <Authors>PakerSoft</Authors>
+    <Copyright>Copyright © 2026 PakerSoft (pakersoft.com) – licencja GPL v3</Copyright>
     <RuntimeIdentifiers>linux-x64;linux-arm64;osx-arm64;osx-x64</RuntimeIdentifiers>
     <SelfContained>true</SelfContained>
     <InvariantGlobalization>false</InvariantGlobalization>

@@ -26,7 +26,7 @@ VIAddVersionKey "ProductName" "Paker"
 VIAddVersionKey "FileDescription" "Instalator programu Paker"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "Copyright © 2026 jkusa87-art – licencja GPL v3"
+VIAddVersionKey "LegalCopyright" "Copyright © 2026 PakerSoft (pakersoft.com) – licencja GPL v3"
 VIAddVersionKey "CompanyName" "Paker"
 
 !include "MUI2.nsh"
@@ -165,7 +165,7 @@ Section "$(S_MAIN)" SecMain
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "$(T_ARPNAME)"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\Paker.exe,0"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "Jacek Kusa"
+  WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "pakersoft.com"
   WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Odinstaluj.exe"'
   WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\Odinstaluj.exe" /S'
