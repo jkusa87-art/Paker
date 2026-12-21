@@ -4,6 +4,11 @@ APK=$(find test-native -name '*-Signed.apk' -size +0c -print -quit)
 test -n "$APK"
 adb install -r "$APK"
 adb logcat -c
+# UI probe uses only a generated synthetic, short-lived token; never taps
+# the first connection confirmation. The external URI must resolve to Paker.
+python3 tests/LanTransferSafety/android-qr-ui.py
+adb shell am force-stop io.github.jkusa87art.paker
+adb logcat -c
 adb forward tcp:47323 tcp:47323
 dotnet run -c Release --project tests/LanTransferSafety/LanTransferSafety.csproj -- --android-host >host-probe.log 2>&1 &
 host=$!
@@ -27,6 +32,7 @@ done
 logs=$(adb logcat -d -s PAKER_LAN_TEST:I)
 grep -q 'START activity' <<<"$logs"
 grep -q 'QR_OK' <<<"$logs"
+grep -q 'LUMA_OK' <<<"$logs"
 grep -q 'DOWNLOAD_OK' <<<"$logs"
 grep -q 'PASS' <<<"$logs"
 wait "$host"

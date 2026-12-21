@@ -26,6 +26,9 @@ public static class LanQrImage
     }
 
     public static LanQrInvitation? Decode(int[] argb, int width, int height)
+        => LanQr.TryParse(DecodeText(argb, width, height), out var invitation) ? invitation : null;
+
+    public static string? DecodeText(int[] argb, int width, int height)
     {
         if (width <= 0 || height <= 0 || (long)width * height > 4_000_000 || argb.Length != (long)width * height) return null;
         var rgb = new byte[argb.Length * 3];
@@ -35,12 +38,24 @@ public static class LanQrImage
             rgb[i * 3 + 1] = (byte)(argb[i] >> 8);
             rgb[i * 3 + 2] = (byte)argb[i];
         }
+        return Read(new RGBLuminanceSource(rgb, width, height, RGBLuminanceSource.BitmapFormat.RGB24));
+    }
+
+    // Camera NV21 preview data begins with a contiguous luminance plane.
+    // The caller supplies only this plane; decode synchronously off the UI thread.
+    public static string? DecodeLuma(byte[] luma, int width, int height)
+    {
+        if (width <= 0 || height <= 0 || (long)width * height > 2_000_000 || luma.Length != (long)width * height) return null;
+        return Read(new PlanarYUVLuminanceSource(luma, width, height, 0, 0, width, height, false));
+    }
+
+    private static string? Read(LuminanceSource source)
+    {
         var reader = new BarcodeReaderGeneric
         {
             AutoRotate = true,
             Options = new DecodingOptions { TryHarder = true, PossibleFormats = new List<BarcodeFormat> { BarcodeFormat.QR_CODE } }
         };
-        var result = reader.Decode(new RGBLuminanceSource(rgb, width, height, RGBLuminanceSource.BitmapFormat.RGB24));
-        return LanQr.TryParse(result?.Text, out var invitation) ? invitation : null;
+        return reader.Decode(source)?.Text;
     }
 }
