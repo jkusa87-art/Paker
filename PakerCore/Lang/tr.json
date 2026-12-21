@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Başka bir cihazdan al",
   "📤  Wyślij na inne urządzenie": "📤  Başka bir cihaza gönder",
   "💻  Wyślij na inne urządzenie": "💻  Başka bir cihaza gönder"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "Kaydedilen dosyanın bütünlüğü doğrulanamadı.",
+  "Odczytaj QR ze zdjęcia": "Görüntüden QR oku",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "Bu ağ için geçerli bir QR kodu bulunamadı.",
+  "Odebrać {0} ({1}) od {2}?": "{2} cihazından {0} ({1}) alınsın mı?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Eski Paker sürümü. Uzaktan bütünlük doğrulaması olmadan alınsın mı?",
+  "Przesłano pomyślnie": "Aktarım başarılı",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Yerel olarak kaydedildi – tam gönderen onayı yok",
+  "Odbiór anulowany.": "Alma iptal edildi.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "Diğer cihazda Paker’i açın, Dosya al seçeneğini seçin ve QR kodunu tarayın veya kodu girin:",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Eski alıcı sürümü – kayıt doğrulanmadı.",
+  "📷  Zeskanuj QR aparatem": "📷  Kamerayla QR tara",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  Görüntüden QR oku",
+  "Kod QR": "QR kodu",
+  "Odbierz": "Al",
+  "OK": "Tamam"
 }

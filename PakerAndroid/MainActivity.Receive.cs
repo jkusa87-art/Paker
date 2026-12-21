@@ -202,7 +202,7 @@ public partial class MainActivity
 
             var file = path!;
             var name = res.FileName ?? System.IO.Path.GetFileName(file);
-            if (res.Verified && res.SenderConfirmed) await ShowLanSuccess();
+            if (res.Verified && res.SenderConfirmed) await ShowLanSuccess(name, res.Size);
             bool isArchive = ArchiveService.LooksLikeArchive(file);
             var opts = new List<string>();
             if (isArchive) opts.Add(L.T("📦  Otwórz w Pakerze"));
@@ -244,17 +244,20 @@ public partial class MainActivity
         }
     }
 
-    private async Task ShowLanSuccess()
+    private async Task ShowLanSuccess(string name, long size)
     {
         var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var mark = new TextView(this) { Text = "👍\uFE0E", TextSize = 64, Gravity = Android.Views.GravityFlags.Center };
-        mark.SetTextColor(Android.Graphics.Color.ParseColor("#2E8B57"));
-        mark.SetPadding(0, Dp(18), 0, Dp(18));
+        var mark = new ImageView(this); var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        using var bitmap = Android.Graphics.Bitmap.CreateBitmap(LanSuccessMark.Render(128), 128, 128, Android.Graphics.Bitmap.Config.Argb8888!);
+        mark.SetImageBitmap(bitmap);
+        box.AddView(mark, new LinearLayout.LayoutParams(Dp(132), Dp(132)) { Gravity = Android.Views.GravityFlags.Center });
+        box.AddView(new TextView(this) { Text = name + " • " + Ui.Size(size) + " • 100%", Gravity = Android.Views.GravityFlags.Center });
         var dialog = new Android.App.AlertDialog.Builder(this).SetTitle(L.T("Przesłano pomyślnie"))!
-            .SetView(mark)!.SetPositiveButton(L.T("OK"), (_, _) => { })!.Create()!;
+            .SetView(box)!.SetPositiveButton(L.T("Zamknij"), (_, _) => { })!.Create()!;
         dialog.SetOnDismissListener(new DismissAction(() => tcs.TrySetResult()));
         dialog.Show();
         await tcs.Task;
+        mark.SetImageDrawable(null);
     }
 
     /// <summary>Postęp bez przełączania wątków (Busy.Set jest bezpieczne z dowolnego wątku).</summary>

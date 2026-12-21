@@ -481,4 +481,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Receive from another device",
   "📤  Wyślij na inne urządzenie": "📤  Send to another device",
   "💻  Wyślij na inne urządzenie": "💻  Send to another device"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "Could not verify the integrity of the saved file.",
+  "Odczytaj QR ze zdjęcia": "Read QR from an image",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "No valid QR code for this network was found.",
+  "Odebrać {0} ({1}) od {2}?": "Receive {0} ({1}) from {2}?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Older Paker version. Receive without remote integrity verification?",
+  "Przesłano pomyślnie": "Transfer successful",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Saved locally – full sender confirmation unavailable",
+  "Odbiór anulowany.": "Receive cancelled.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "On the other device, open Paker, choose Receive file, then scan the QR code or enter the code:",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Older receiver version – save not verified.",
+  "📷  Zeskanuj QR aparatem": "📷  Scan QR with camera",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  Read QR from an image",
+  "Kod QR": "QR code",
+  "Odbierz": "Receive",
+  "OK": "OK"
 }

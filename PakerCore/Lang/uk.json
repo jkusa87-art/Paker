@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Отримати з іншого пристрою",
   "📤  Wyślij na inne urządzenie": "📤  Надіслати на інший пристрій",
   "💻  Wyślij na inne urządzenie": "💻  Надіслати на інший пристрій"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "Не вдалося перевірити цілісність збереженого файлу.",
+  "Odczytaj QR ze zdjęcia": "Зчитати QR із зображення",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "Не знайдено дійсного QR-коду для цієї мережі.",
+  "Odebrać {0} ({1}) od {2}?": "Отримати {0} ({1}) від {2}?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Стара версія Paker. Отримати без віддаленої перевірки цілісності?",
+  "Przesłano pomyślnie": "Передавання успішне",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Збережено локально – немає повного підтвердження відправника",
+  "Odbiór anulowany.": "Отримання скасовано.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "На іншому пристрої відкрийте Paker, виберіть Отримати файл і відскануйте QR або введіть код:",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Стара версія отримувача – збереження не перевірено.",
+  "📷  Zeskanuj QR aparatem": "📷  Сканувати QR камерою",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  Зчитати QR із зображення",
+  "Kod QR": "QR-код",
+  "Odbierz": "Отримати",
+  "OK": "OK"
 }

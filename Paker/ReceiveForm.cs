@@ -20,7 +20,7 @@ internal sealed class ReceiveForm : Form
     private readonly Label _searching, _status;
     private readonly ProgressBar _bar;
     private readonly Button _get, _show, _close, _change, _qr;
-    private readonly Label _thumb;
+    private readonly PictureBox _thumb;
     private readonly CancellationTokenSource _life = new();
     private CancellationTokenSource? _transfer;
     private bool _busy;
@@ -77,7 +77,11 @@ internal sealed class ReceiveForm : Form
             Font = new Font("Segoe UI", 22f, FontStyle.Bold), Margin = new Padding(0, 6, 0, 6),
         };
         _qr = new Button { Text = L.T("Odczytaj QR ze zdjęcia"), AutoSize = true, Anchor = AnchorStyles.Left };
-        _thumb = Lbl("👍"); _thumb.Font = new Font("Segoe UI Symbol", 48f, FontStyle.Bold); _thumb.ForeColor = Color.SeaGreen; _thumb.Visible = false;
+        _thumb = new PictureBox { Size = new Size(116, 116), Anchor = AnchorStyles.None, SizeMode = PictureBoxSizeMode.Zoom, Visible = false };
+        var mark = new Bitmap(128, 128); var markPixels = LanSuccessMark.Render(128);
+        for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) mark.SetPixel(x, y, Color.FromArgb(markPixels[y * 128 + x]));
+        _thumb.Image = mark;
+        Disposed += (_, _) => mark.Dispose();
         _get = new Button { Text = L.T("Pobierz"), AutoSize = true, MinimumSize = new Size(120, 34), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(8, 6, 0, 6) };
         _dest = new TextBox { ReadOnly = true, Text = InitialFolder(folder), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 4, 0, 4) };
         // oba przyciski z boku mają ten sam rozmiar (wypełniają kolumnę)
@@ -355,7 +359,7 @@ internal sealed class ReceiveForm : Form
                     _thumb.Visible = res.Verified && res.SenderConfirmed;
                     _lastFile = final;
                     _bar.Value = 1000;
-                    SetStatus((res.Verified && res.SenderConfirmed ? L.T("Przesłano pomyślnie") : L.T("Zapisano lokalnie – brak pełnego potwierdzenia nadawcy")) + "\n" + L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: res.Verified && res.SenderConfirmed);
+                    SetStatus((res.Verified && res.SenderConfirmed ? L.T("Przesłano pomyślnie") + " • 100%" : L.T("Zapisano lokalnie – brak pełnego potwierdzenia nadawcy")) + "\n" + L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: res.Verified && res.SenderConfirmed);
                     _show.Visible = true;
                     _code.Text = "";
                     try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
