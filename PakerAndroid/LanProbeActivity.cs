@@ -20,15 +20,18 @@ public sealed class LanProbeActivity : Activity
     protected override void OnCreate(Bundle? state)
     {
         base.OnCreate(state);
+        Log.Info(Tag, "START activity");
         _ = Task.Run(RunProbe);
     }
 
     private async Task RunProbe()
     {
-        string work = Path.Combine(CacheDir!.AbsolutePath, "lan-native-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(work);
+        string? work = null;
         try
         {
+            Log.Info(Tag, "START probe");
+            work = Path.Combine(CacheDir!.AbsolutePath, "lan-native-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(work);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
             var ct = timeout.Token;
             var bytes = Enumerable.Range(0, 100_017).Select(i => (byte)(i % 251)).ToArray();
@@ -45,6 +48,7 @@ public sealed class LanProbeActivity : Activity
                 if (LanQrImage.Decode(pixels, decoded.Width, decoded.Height)?.Token != token) throw new IOException("Native Android QR decoding failed");
             }
 
+            Log.Info(Tag, "QR_OK");
             // Desktop host -> Android. Confirm actual MediaStore destination before transport ACK.
             const string name = "paker-native-ci.bin";
             var temporary = Path.Combine(work, name);
@@ -67,6 +71,7 @@ public sealed class LanProbeActivity : Activity
                 resolver.Delete(uri, null, null);
             }
 
+            Log.Info(Tag, "DOWNLOAD_OK");
             // Android -> desktop host through adb forwarding.
             var outgoing = Path.Combine(work, "paker-native-reply.bin"); File.WriteAllBytes(outgoing, bytes);
             using var sender = new LanSender(outgoing, code: "456");
@@ -78,7 +83,7 @@ public sealed class LanProbeActivity : Activity
             Log.Info(Tag, "PASS");
         }
         catch (Exception ex) { Log.Error(Tag, "FAIL " + ex); }
-        finally { try { Directory.Delete(work, true); } catch { } }
+        finally { try { if (work != null) Directory.Delete(work, true); } catch { } }
     }
 }
 #endif
