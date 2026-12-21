@@ -29,8 +29,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Select installed .NET 10 SDK explicitly
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK=$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)
+          test -n "$SDK"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$SDK" > global.json
+          test "$(dotnet --version)" = "$SDK"
       - run: dotnet workload install android
       - name: Build Android release configuration (test signing only)
-        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o test-apk -p:RuntimeIdentifiers=android-x64 -p:AndroidPackageFormat=apk
+        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o test-apk -p:AndroidPackageFormat=apk
       - name: Require APK
         run: test -n "$(find test-apk -name '*-Signed.apk' -size +0c -print -quit)"
