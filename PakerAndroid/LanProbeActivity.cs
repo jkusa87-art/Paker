@@ -7,6 +7,7 @@ using Android.Graphics;
 using Android.Util;
 using Paker.Core;
 using System.Net;
+using Path = System.IO.Path;
 using System.Security.Cryptography;
 
 namespace Paker.Droid;
