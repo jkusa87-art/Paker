@@ -102,11 +102,14 @@ public partial class MainActivity
 
         var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
         box.SetPadding(Dp(22), Dp(8), Dp(22), Dp(4));
-        var howTo = new TextView(this) { Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"), TextSize = 14 };
+        var howTo = new TextView(this) { Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:"), TextSize = 14 };
         var code = new TextView(this) { TextSize = 54, Gravity = GravityFlags.Center };
         code.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
         code.SetTextColor(Orange);
         code.LetterSpacing = 0.25f;
+        var qr = new ImageView(this) { Visibility = ViewStates.Gone };
+        qr.LayoutParameters = new LinearLayout.LayoutParams(Dp(200), Dp(200)) { Gravity = GravityFlags.Center };
+        Bitmap? qrBitmap = null; string? qrPayload = null;
         var info = new TextView(this) { TextSize = 14, Gravity = GravityFlags.Center };
         info.SetSingleLine(true);
         info.Ellipsize = Android.Text.TextUtils.TruncateAt.Middle;
@@ -116,7 +119,7 @@ public partial class MainActivity
         var addr = new TextView(this) { TextSize = 12, Gravity = GravityFlags.Center };
         addr.SetTextColor(Color.Gray);
         addr.SetPadding(0, Dp(8), 0, 0);
-        foreach (var v in new View[] { howTo, code, info, status, bar, addr }) box.AddView(v);
+        foreach (var v in new View[] { howTo, code, qr, info, status, bar, addr }) box.AddView(v);
         var scroll = new ScrollView(this);
         scroll.AddView(box);
 
@@ -135,6 +138,7 @@ public partial class MainActivity
         bool Start()
         {
             sender?.Stop();
+            qr.SetImageDrawable(null); qrBitmap?.Dispose(); qrBitmap = null; qrPayload = null; qr.Visibility = ViewStates.Gone;
             try
             {
                 sender = new LanSender(file, name, DeviceName());
@@ -163,6 +167,17 @@ public partial class MainActivity
             {
                 var st = s.State;
                 bool active = st is LanSendState.Waiting or LanSendState.Sending;
+                var payload = st == LanSendState.Waiting ? s.GetQrPayload() : null;
+                if (payload != qrPayload)
+                {
+                    qr.SetImageDrawable(null); qrBitmap?.Dispose(); qrBitmap = null; qrPayload = payload;
+                    if (payload != null)
+                    {
+                        try { const int size = 240; qrBitmap = Bitmap.CreateBitmap(LanQrImage.Render(payload, size), size, size, Bitmap.Config.Argb8888!); qr.SetImageBitmap(qrBitmap); }
+                        catch { qrPayload = null; }
+                    }
+                }
+                qr.Visibility = qrBitmap != null ? ViewStates.Visible : ViewStates.Gone;
                 code.Text = active ? s.Code : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
                 code.SetTextColor(active ? Orange : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.Gray);
                 bar.Visibility = st == LanSendState.Sending ? ViewStates.Visible : ViewStates.Gone;
@@ -204,6 +219,7 @@ public partial class MainActivity
         dlg.SetOnDismissListener(new DismissAction(() =>
         {
             closed = true;
+            qr.SetImageDrawable(null); qrBitmap?.Dispose();
             handler.RemoveCallbacksAndMessages(null);
             sender?.Stop();
             tcs.TrySetResult();
