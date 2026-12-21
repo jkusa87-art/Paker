@@ -140,14 +140,24 @@ internal static class Program
     {
         // Explicit factor from the actual runner DPI: do not claim monitor DPI was changed.
         float factor = dpi / (float)form.DeviceDpi;
-        form.Scale(new SizeF(factor, factor));
+        if (Math.Abs(factor - 1f) > .001f) form.Scale(new SizeF(factor, factor));
         form.PerformLayout();
         Application.DoEvents();
+        // Both models have acknowledged the completed synthetic transfer. Record
+        // the actual form even if subsequent geometry/pixel assertions fail, to
+        // distinguish a real clipped control from a test/layout issue.
+        form.Refresh();
+        using (var image = new Bitmap(form.Width, form.Height))
+        {
+            form.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
+            image.Save(Path.Combine(evidence, id + ".png"), ImageFormat.Png);
+        }
         var controls = new[] { (Control)mark }.Concat(others).ToArray();
         var boxes = new List<Rectangle>();
         foreach (var c in controls)
         {
-            Check(c.Visible && c.Width > 0 && c.Height > 0, id + ": control is not visible: " + c.GetType().Name);
+            Console.WriteLine($"{id} {c.GetType().Name}: visible={c.Visible}, bounds={c.Bounds}, parent={c.Parent?.ClientRectangle}, text length={c.Text.Length}, preferred={c.PreferredSize}");
+            Check(c.Visible && c.Width > 0 && c.Height > 0, id + ": control is not visible or has zero dimensions: " + c.GetType().Name);
             var rect = form.RectangleToClient(c.Parent!.RectangleToScreen(c.Bounds));
             Check(form.ClientRectangle.Contains(rect), id + ": control clipped outside client area: " + c.GetType().Name + " " + rect);
             Check(!boxes.Any(b => b.IntersectsWith(rect)), id + ": success controls overlap");
@@ -169,10 +179,7 @@ internal static class Program
             id + ": painted icon is missing, clipped, or not orange");
         var corner = icon.GetPixel(0, 0);
         Check(dark ? corner.GetBrightness() < .35f : corner.GetBrightness() > .70f, id + ": unexpected themed icon background");
-        using var image = new Bitmap(form.Width, form.Height);
-        form.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
-        // Only capture completed synthetic transfer, never the transient QR or PIN.
-        image.Save(Path.Combine(evidence, id + ".png"), ImageFormat.Png);
+
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string name);
