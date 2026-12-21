@@ -136,7 +136,8 @@ internal static class Program
                 await PumpUntil(() => sendStatus.Text.Contains("100%") && receiveStatus.Text.Contains("100%") &&
                     Field<Button>(receive, "_show").Visible && !Busy(receive) &&
                     Field<TextBox>(receive, "_code").Text.Length == 0 && !Field<ProgressBar>(receive, "_bar").Visible &&
-                    Field<Button>(receive, "_get").Enabled, "Final receiver cleanup, success percentage or Open folder missing");
+                    Field<Button>(receive, "_get").Enabled && Field<Button>(receive, "_again").Visible &&
+                    !Field<TextBox>(receive, "_manual").Visible, "Final receiver cleanup, success percentage or Open folder missing");
             }
             catch (TimeoutException)
             {
@@ -152,7 +153,10 @@ internal static class Program
             await ValidateAndRender(send, evidence, id + "-sender", dark, dpi,
                 Field<PictureBox>(send, "_thumb"), Field<Label>(send, "_info"), Field<Label>(send, "_status"), Field<Button>(send, "_close"));
             await ValidateAndRender(receive, evidence, id + "-receiver", dark, dpi,
-                Field<PictureBox>(receive, "_thumb"), Field<Label>(receive, "_status"), Field<Button>(receive, "_show"), Field<Button>(receive, "_close"));
+                Field<PictureBox>(receive, "_thumb"), Field<Label>(receive, "_status"), Field<Button>(receive, "_again"), Field<Button>(receive, "_show"), Field<Button>(receive, "_close"));
+            Field<Button>(receive, "_again").PerformClick();
+            await PumpUntil(() => Field<TextBox>(receive, "_manual").Visible && !Field<PictureBox>(receive, "_thumb").Visible &&
+                !Field<Button>(receive, "_show").Visible && !Field<Button>(receive, "_again").Visible, "Receive another must restore entry view");
             Console.WriteLine("PASS " + id + " sender and receiver (actual DeviceDpi=" + send.DeviceDpi + ")");
         }
         finally { receive.Close(); send.Close(); await Task.Delay(50); }
