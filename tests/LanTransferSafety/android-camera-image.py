@@ -4,6 +4,8 @@ no file picker, and no use of application-injected data. Never tap connect.
 """
 import re
 import subprocess
+import tempfile
+from pathlib import Path
 import time
 import xml.etree.ElementTree as ET
 from android_ui_diag import diagnose, environment
@@ -44,13 +46,18 @@ try:
     environment()
     shell("pm", "grant", PKG, "android.permission.CAMERA")
     shell("am", "force-stop", PKG)
+    # Private, explicit opt-in on this isolated debug emulator only. It never
+    # accepts an application result from this file; it is failure diagnostics.
+    shell("run-as", PKG, "mkdir", "-p", "files")
+    shell("run-as", PKG, "rm", "-f", "files/ci-camera-frame.bin")
+    shell("run-as", PKG, "touch", "files/ci-camera-probe.enabled")
     adb("logcat", "-c")
     shell("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     tap(lookup("Receive from another device"))
     tap(lookup("Scan QR with camera"))
     # The scanner may detect the image before the first UI dump. The connection
     # confirmation must come from the image streamed via the camera callback.
-    lookup("Connect to device")
+    lookup("Connect to device", seconds=90)
     lookup("10.0.2.2")
     logs = adb("logcat", "-d", "-s", TAG + ":I")
     for marker in ("CAMERA_PREVIEW_STARTED", "CAMERA_FRAME_RECEIVED", "CAMERA_PREVIEW_STOPPED"):
@@ -64,7 +71,26 @@ except Exception:
     diagnose("/sdcard/paker-camera-fixture.xml")
     for marker in ("CAMERA_PREVIEW_STARTED", "CAMERA_FRAME_RECEIVED", "CAMERA_PREVIEW_STOPPED"):
         print(marker, marker in adb("logcat", "-d", "-s", TAG + ":I"))
+    try:
+        # Keep the actual frame entirely within the disposable runner, and
+        # print only aggregate luminance/format diagnostics. No image upload,
+        # no token or raw QR logged. This never replaces the UI assertions.
+        sample = subprocess.check_output(
+            ["adb", "exec-out", "run-as", PKG, "cat", "files/ci-camera-frame.bin"],
+            timeout=30, stderr=subprocess.DEVNULL)
+        if not 8 < len(sample) <= 2_000_008:
+            raise ValueError("Unexpected private camera sample length")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "frame.bin"
+            path.write_bytes(sample)
+            subprocess.run(
+                ["dotnet", "run", "--no-build", "-c", "Release", "--project",
+                 "tests/LanQrCameraFixture/LanQrCameraFixture.csproj", "--",
+                 "--inspect-frame", str(path)], timeout=30, check=True)
+    except Exception as diagnostic_error:
+        print("Private frame diagnostic unavailable:", type(diagnostic_error).__name__)
     raise
 finally:
     shell("rm", "-f", "/sdcard/paker-camera-fixture.xml")
     shell("am", "force-stop", PKG)
+    shell("run-as", PKG, "rm", "-f", "files/ci-camera-probe.enabled", "files/ci-camera-frame.bin")

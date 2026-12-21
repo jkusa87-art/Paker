@@ -30,6 +30,11 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
     private long _nextFrame;
 #if DEBUG && LAN_TRANSFER_TEST
     private bool _frameLogged;
+    // Activated only by run-as on a disposable CI debug build configured with
+    // a synthetic camera image. Samples stay private and are never uploaded.
+    private string? _probeFile;
+    private long _probeAt;
+    private int _probeWritten;
 #endif
 
     protected override void OnCreate(Bundle? state)
@@ -172,13 +177,20 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
             _camera.SetPreviewDisplay(_surface.Holder);
             _camera.SetPreviewCallback(this);
             _camera.StartPreview();
-            if (actual.FocusMode == "auto") { try { _camera.AutoFocus((Android.Hardware.Camera.IAutoFocusCallback?)null); } catch { } }
+            if (actual.FocusMode == "auto") { try { _camera.AutoFocus(null); } catch { } }
             _surface.Click += Refocus;
             _torchOn = false;
             _torch.Enabled = actual.SupportedFlashModes?.Contains("torch") == true;
             FitPreview();
 #if DEBUG && LAN_TRANSFER_TEST
-            Android.Util.Log.Info("PAKER_LAN_TEST", "CAMERA_PREVIEW_STARTED");
+            Android.Util.Log.Info("PAKER_LAN_TEST", $"CAMERA_PREVIEW_STARTED {_width}x{_height}");
+            var privateDir = FilesDir!.AbsolutePath;
+            if (System.IO.File.Exists(System.IO.Path.Combine(privateDir, "ci-camera-probe.enabled")))
+            {
+                _probeFile = System.IO.Path.Combine(privateDir, "ci-camera-frame.bin");
+                _probeAt = SystemClock.ElapsedRealtime() + 3000;
+                _probeWritten = 0;
+            }
 #endif
         }
         catch { Fail("camera"); }
@@ -186,7 +198,7 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
 
     private void Refocus(object? sender, EventArgs e)
     {
-        try { if (_camera?.GetParameters()?.FocusMode == "auto") _camera.AutoFocus((Android.Hardware.Camera.IAutoFocusCallback?)null); } catch { }
+        try { if (_camera?.GetParameters()?.FocusMode == "auto") _camera.AutoFocus(null); } catch { }
     }
 
     private void ToggleTorch()
@@ -221,7 +233,23 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
         _ = Task.Run(() =>
         {
             string? found = null;
-            try { found = LanQrImage.DecodeLuma(luma, w, h); }
+            try
+            {
+                found = LanQrImage.DecodeLuma(luma, w, h);
+#if DEBUG && LAN_TRANSFER_TEST
+                if (_probeFile != null && SystemClock.ElapsedRealtime() >= _probeAt &&
+                    Interlocked.CompareExchange(ref _probeWritten, 1, 0) == 0)
+                {
+                    try
+                    {
+                        using var file = new BinaryWriter(System.IO.File.Create(_probeFile));
+                        file.Write(w); file.Write(h); file.Write(luma);
+                        Android.Util.Log.Info("PAKER_LAN_TEST", "CAMERA_PRIVATE_DIAGNOSTIC_READY");
+                    }
+                    catch { Android.Util.Log.Warn("PAKER_LAN_TEST", "CAMERA_PRIVATE_DIAGNOSTIC_UNAVAILABLE"); }
+                }
+#endif
+            }
             catch { }
             finally { Interlocked.Exchange(ref _decoding, 0); }
             if (found == null) return;
