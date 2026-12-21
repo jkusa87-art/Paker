@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  从图片读取二维码",
   "Kod QR": "二维码",
   "Odbierz": "接收",
-  "OK": "确定"
+  "OK": "确定",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "将摄像头对准二维码，系统将自动识别。",
+  "Latarka": "手电筒",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Paker 二维码无效或已过期。",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "设备不在同一个局域网中。",
+  "Połączyć się z urządzeniem {0}?": "连接到设备 {0}？",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "相机权限被拒绝。请选择图片或输入代码。",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "相机不可用。请选择图片或输入代码。",
+  "Nie znaleziono kodu QR na zdjęciu.": "图片中未找到二维码。",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "无法读取图片，请重试或输入代码。",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "请完成当前操作后重试。"
 }

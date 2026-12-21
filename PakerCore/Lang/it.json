@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  Leggi QR da un’immagine",
   "Kod QR": "Codice QR",
   "Odbierz": "Ricevi",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Punta la fotocamera verso il codice QR. Verrà rilevato automaticamente.",
+  "Latarka": "Torcia",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Codice QR Paker non valido o scaduto.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "Il dispositivo non è sulla stessa rete locale.",
+  "Połączyć się z urządzeniem {0}?": "Connettersi al dispositivo {0}?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Permesso fotocamera negato. Scegli un’immagine o inserisci il codice.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Fotocamera non disponibile. Scegli un’immagine o inserisci il codice.",
+  "Nie znaleziono kodu QR na zdjęciu.": "Nessun codice QR trovato nell’immagine.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Impossibile leggere l’immagine. Riprova o inserisci il codice.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Completa l’operazione corrente e riprova."
 }

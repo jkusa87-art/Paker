@@ -48,7 +48,11 @@ public sealed class LanProbeActivity : Activity
                 if (LanQrImage.Decode(pixels, decoded.Width, decoded.Height)?.Token != token) throw new IOException("Native Android QR decoding failed");
             }
 
+            var luma = LanQrImage.Render(qr, 400).Select(p => (byte)(p & 255)).ToArray();
+            if (!LanQr.TryParse(LanQrImage.DecodeLuma(luma, 400, 400), out var scan) || scan!.Token != token)
+                throw new IOException("Native Android luminance QR failed");
             Log.Info(Tag, "QR_OK");
+            Log.Info(Tag, "LUMA_OK");
             // Desktop host -> Android. Confirm actual MediaStore destination before transport ACK.
             const string name = "paker-native-ci.bin";
             var temporary = Path.Combine(work, name);

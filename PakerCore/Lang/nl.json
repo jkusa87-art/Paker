@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  QR uit afbeelding lezen",
   "Kod QR": "QR-code",
   "Odbierz": "Ontvangen",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Richt de camera op de QR-code. Deze wordt automatisch herkend.",
+  "Latarka": "Zaklamp",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Ongeldige of verlopen Paker-QR-code.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "Het apparaat bevindt zich niet op hetzelfde lokale netwerk.",
+  "Połączyć się z urządzeniem {0}?": "Verbinding maken met apparaat {0}?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Cameratoegang geweigerd. Kies een afbeelding of voer de code in.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Camera niet beschikbaar. Kies een afbeelding of voer de code in.",
+  "Nie znaleziono kodu QR na zdjęciu.": "Geen QR-code gevonden in de afbeelding.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Afbeelding kan niet worden gelezen. Probeer opnieuw of voer de code in.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Voltooi de huidige bewerking en probeer het opnieuw."
 }
