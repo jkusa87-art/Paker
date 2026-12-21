@@ -12,8 +12,11 @@ internal sealed class SendForm : Form
     private readonly string _file;
     private readonly string _shownName;
     private LanSender? _sender;
-    private readonly Label _code, _status, _info, _addr;
+    private readonly Label _code, _status, _info, _addr, _hint;
+    private readonly PictureBox _thumb;
     private readonly ProgressBar _bar;
+    private readonly PictureBox _qr;
+    private string? _qrPayload;
     private readonly Button _again, _close;
     private readonly LinkLabel _help;
     private readonly System.Windows.Forms.Timer _tick = new() { Interval = 250 };
@@ -100,9 +103,14 @@ internal sealed class SendForm : Form
             Anchor = AnchorStyles.None, Margin = new Padding(0, 2, 0, 2),
         };
 
-        var hint = Lbl();
-        hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:");
+        _hint = Lbl();
+        _hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:");
         _code = Lbl(); _code.Font = new Font("Segoe UI", 44f, FontStyle.Bold); _code.ForeColor = Ui.Accent; _code.Margin = new Padding(0, 6, 0, 6);
+        _qr = new PictureBox { Size = new Size(200, 200), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.None, Visible = false, Margin = new Padding(0, 4, 0, 4) };
+        _thumb = new PictureBox { Size = new Size(132, 132), Anchor = AnchorStyles.None, SizeMode = PictureBoxSizeMode.Zoom, Visible = false };
+        var mark = new Bitmap(128, 128); var markPixels = LanSuccessMark.Render(128);
+        for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) mark.SetPixel(x, y, Color.FromArgb(markPixels[y * 128 + x]));
+        _thumb.Image = mark;
         _info = Lbl();
         _status = Lbl();
         _bar = new ProgressBar { Height = 14, Maximum = 1000, Visible = false, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
@@ -119,7 +127,7 @@ internal sealed class SendForm : Form
 
         var table = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, Padding = new Padding(16, 14, 16, 16), Dock = DockStyle.Fill };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, W));
-        foreach (var c in new Control[] { hint, _code, _info, _status, _bar, _addr, _help, buttons })
+        foreach (var c in new Control[] { _hint, _code, _qr, _thumb, _info, _status, _bar, _addr, _help, buttons })
         {
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.Controls.Add(c);
@@ -134,13 +142,14 @@ internal sealed class SendForm : Form
             Activate();
             StartSharing();
         };
-        FormClosing += (_, _) => { _tick.Stop(); _sender?.Stop(); };
+        FormClosing += (_, _) => { _tick.Stop(); _sender?.Stop(); _qr.Image?.Dispose(); _thumb.Image?.Dispose(); };
     }
 
     private void StartSharing()
     {
         _sender?.Stop();
         _sender = null;
+        _qr.Image?.Dispose(); _qr.Image = null; _qrPayload = null; _qr.Visible = false;
         try
         {
             var s = new LanSender(_file, _shownName);
@@ -170,8 +179,28 @@ internal sealed class SendForm : Form
         if (s == null) return;
         var st = s.State;
         bool active = st is LanSendState.Waiting or LanSendState.Sending;
-        _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : "—";
-        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done ? Color.SeaGreen : Color.Gray);
+        var payload = st == LanSendState.Waiting ? s.GetQrPayload() : null;
+        if (payload != _qrPayload)
+        {
+            _qr.Image?.Dispose(); _qr.Image = null; _qrPayload = payload;
+            if (payload != null)
+            {
+                try
+                {
+                    const int size = 240;
+                    var pixels = LanQrImage.Render(payload, size);
+                    var bitmap = new Bitmap(size, size);
+                    for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) bitmap.SetPixel(x, y, Color.FromArgb(pixels[y * size + x]));
+                    _qr.Image = bitmap;
+                }
+                catch { _qrPayload = null; }
+            }
+        }
+        _qr.Visible = _qr.Image != null;
+        bool verifiedSuccess = st == LanSendState.Done && s.IntegrityVerified;
+        _thumb.Visible = verifiedSuccess; _code.Visible = !verifiedSuccess; _hint.Visible = !verifiedSuccess;
+        _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
+        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done && s.IntegrityVerified ? Color.SeaGreen : Color.Gray);
 
         switch (st)
         {
@@ -180,7 +209,8 @@ internal sealed class SendForm : Form
                 if (left < TimeSpan.Zero) left = TimeSpan.Zero;
                 _status.Text = L.F("Czekam na drugie urządzenie… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
                                (s.AttemptsLeft < LanProtocol.MaxAttempts ? L.F("Błędny kod! Pozostałe próby: {0}", s.AttemptsLeft) : L.F("Pozostałe próby: {0}", s.AttemptsLeft));
-                _status.ForeColor = s.AttemptsLeft < LanProtocol.MaxAttempts ? Color.Firebrick : ForeColorOf(this);
+                if (s.LastTransferFailed) _status.Text = L.T("Przesyłanie zostało przerwane.") + "\n" + _status.Text;
+                _status.ForeColor = s.LastTransferFailed || s.AttemptsLeft < LanProtocol.MaxAttempts ? Color.Firebrick : ForeColorOf(this);
                 break;
             case LanSendState.Sending:
                 var pct = s.FileSize == 0 ? 1.0 : (double)s.BytesSent / s.FileSize;
@@ -189,8 +219,8 @@ internal sealed class SendForm : Form
                 _bar.Value = (int)Math.Clamp(pct * 1000, 0, 1000);
                 break;
             case LanSendState.Done:
-                _status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik.");
-                _status.ForeColor = Color.SeaGreen;
+                _status.Text = s.IntegrityVerified ? L.T("Przesłano pomyślnie") + " • 100%" : L.T("Odbiorca starszej wersji – brak weryfikacji zapisu.");
+                _status.ForeColor = s.IntegrityVerified ? Color.SeaGreen : ForeColorOf(this);
                 break;
             case LanSendState.Expired:
                 _status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");
@@ -206,14 +236,14 @@ internal sealed class SendForm : Form
                 break;
         }
 
-        if (st == _lastState) return;
+        if (st == _lastState) { _again.Visible = st is LanSendState.Expired or LanSendState.Locked || st == LanSendState.Waiting && s.LastTransferFailed; return; }
         _lastState = st;
         _bar.Visible = st == LanSendState.Sending;
-        _again.Visible = st is LanSendState.Expired or LanSendState.Locked;
+        _again.Visible = st is LanSendState.Expired or LanSendState.Locked || st == LanSendState.Waiting && s.LastTransferFailed;
         _help.Visible = st == LanSendState.Waiting;
         _close.Text = active ? L.T("Zakończ") : L.T("Zamknij");
         if (!active) _tick.Stop();
-        if (st == LanSendState.Done) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }
+        if (st == LanSendState.Done && s.IntegrityVerified) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }
     }
 
     private static Color ForeColorOf(Control c) => Theme.IsDark ? Theme.Text : SystemColors.ControlText;

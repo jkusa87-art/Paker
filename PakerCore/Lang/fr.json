@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Recevoir d’un autre appareil",
   "📤  Wyślij na inne urządzenie": "📤  Envoyer vers un autre appareil",
   "💻  Wyślij na inne urządzenie": "💻  Envoyer vers un autre appareil"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "Impossible de vérifier l’intégrité du fichier enregistré.",
+  "Odczytaj QR ze zdjęcia": "Lire le QR depuis une image",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "Aucun QR valide pour ce réseau détecté.",
+  "Odebrać {0} ({1}) od {2}?": "Recevoir {0} ({1}) de {2} ?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Ancienne version de Paker. Recevoir sans vérification distante de l’intégrité ?",
+  "Przesłano pomyślnie": "Transfert réussi",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Enregistré localement – confirmation complète de l’expéditeur manquante",
+  "Odbiór anulowany.": "Réception annulée.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "Sur l’autre appareil, ouvrez Paker, choisissez Recevoir un fichier, puis scannez le QR ou saisissez le code :",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Ancienne version du destinataire – enregistrement non vérifié.",
+  "📷  Zeskanuj QR aparatem": "📷  Scanner le QR avec la caméra",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  Lire le QR depuis une image",
+  "Kod QR": "Code QR",
+  "Odbierz": "Recevoir",
+  "OK": "OK"
 }

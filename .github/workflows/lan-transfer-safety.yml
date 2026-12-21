@@ -1,0 +1,79 @@
+name: LAN transfer safety
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet run --configuration Release --project tests/LanTransferSafety/LanTransferSafety.csproj
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Select installed .NET 10 SDK explicitly
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK=$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)
+          test -n "$SDK"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$SDK" > global.json
+          test "$(dotnet --version)" = "$SDK"
+      - run: dotnet workload install android
+      - name: Build Android release configuration (test signing only)
+        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o test-apk -p:AndroidPackageFormat=apk
+      - name: Require APK
+        run: test -n "$(find test-apk -name '*-Signed.apk' -size +0c -print -quit)"
+  android-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Select .NET 10 SDK
+        run: |
+          set -euo pipefail
+          SDK=$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)
+          test -n "$SDK"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$SDK" > global.json
+          test "$(dotnet --version)" = "$SDK"
+      - run: dotnet workload install android
+      - name: Compile isolated Android debug probe
+        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Debug -o test-native -p:LanTransferTest=true -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
+      - name: Grant runner user access to emulator acceleration
+        run: |
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash tests/LanTransferSafety/android-native.sh

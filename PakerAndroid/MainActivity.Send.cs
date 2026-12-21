@@ -102,11 +102,18 @@ public partial class MainActivity
 
         var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
         box.SetPadding(Dp(22), Dp(8), Dp(22), Dp(4));
-        var howTo = new TextView(this) { Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik” i wpisz kod:"), TextSize = 14 };
+        var howTo = new TextView(this) { Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:"), TextSize = 14 };
         var code = new TextView(this) { TextSize = 54, Gravity = GravityFlags.Center };
         code.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
         code.SetTextColor(Orange);
         code.LetterSpacing = 0.25f;
+        var qr = new ImageView(this) { Visibility = ViewStates.Gone };
+        qr.LayoutParameters = new LinearLayout.LayoutParams(Dp(200), Dp(200)) { Gravity = GravityFlags.Center };
+        Bitmap? qrBitmap = null; string? qrPayload = null;
+        var thumb = new ImageView(this) { Visibility = ViewStates.Gone };
+        thumb.LayoutParameters = new LinearLayout.LayoutParams(Dp(132), Dp(132)) { Gravity = GravityFlags.Center };
+        using var markBitmap = Bitmap.CreateBitmap(LanSuccessMark.Render(128), 128, 128, Bitmap.Config.Argb8888!);
+        thumb.SetImageBitmap(markBitmap);
         var info = new TextView(this) { TextSize = 14, Gravity = GravityFlags.Center };
         info.SetSingleLine(true);
         info.Ellipsize = Android.Text.TextUtils.TruncateAt.Middle;
@@ -116,7 +123,7 @@ public partial class MainActivity
         var addr = new TextView(this) { TextSize = 12, Gravity = GravityFlags.Center };
         addr.SetTextColor(Color.Gray);
         addr.SetPadding(0, Dp(8), 0, 0);
-        foreach (var v in new View[] { howTo, code, info, status, bar, addr }) box.AddView(v);
+        foreach (var v in new View[] { howTo, code, qr, thumb, info, status, bar, addr }) box.AddView(v);
         var scroll = new ScrollView(this);
         scroll.AddView(box);
 
@@ -135,6 +142,7 @@ public partial class MainActivity
         bool Start()
         {
             sender?.Stop();
+            qr.SetImageDrawable(null); qrBitmap?.Dispose(); qrBitmap = null; qrPayload = null; qr.Visibility = ViewStates.Gone;
             try
             {
                 sender = new LanSender(file, name, DeviceName());
@@ -163,13 +171,27 @@ public partial class MainActivity
             {
                 var st = s.State;
                 bool active = st is LanSendState.Waiting or LanSendState.Sending;
-                code.Text = active ? s.Code : "—";
-                code.SetTextColor(active ? Orange : st == LanSendState.Done ? Color.ParseColor("#2E8B57") : Color.Gray);
+                var payload = st == LanSendState.Waiting ? s.GetQrPayload() : null;
+                if (payload != qrPayload)
+                {
+                    qr.SetImageDrawable(null); qrBitmap?.Dispose(); qrBitmap = null; qrPayload = payload;
+                    if (payload != null)
+                    {
+                        try { const int size = 240; qrBitmap = Bitmap.CreateBitmap(LanQrImage.Render(payload, size), size, size, Bitmap.Config.Argb8888!); qr.SetImageBitmap(qrBitmap); }
+                        catch { qrPayload = null; }
+                    }
+                }
+                qr.Visibility = qrBitmap != null ? ViewStates.Visible : ViewStates.Gone;
+                bool verifiedSuccess = st == LanSendState.Done && s.IntegrityVerified;
+                thumb.Visibility = verifiedSuccess ? ViewStates.Visible : ViewStates.Gone;
+                code.Visibility = howTo.Visibility = verifiedSuccess ? ViewStates.Gone : ViewStates.Visible;
+                code.Text = active ? s.Code : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
+                code.SetTextColor(active ? Orange : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.Gray);
                 bar.Visibility = st == LanSendState.Sending ? ViewStates.Visible : ViewStates.Gone;
-                neutral.Visibility = st is LanSendState.Expired or LanSendState.Locked ? ViewStates.Visible : ViewStates.Gone;
+                neutral.Visibility = st is LanSendState.Expired or LanSendState.Locked || st == LanSendState.Waiting && s.LastTransferFailed ? ViewStates.Visible : ViewStates.Gone;
                 negative.Text = active ? L.T("Zakończ") : L.T("Zamknij");
-                status.SetTextColor(st is LanSendState.Locked || (st == LanSendState.Waiting && s.AttemptsLeft < LanProtocol.MaxAttempts)
-                    ? Color.ParseColor("#B22222") : st == LanSendState.Done ? Color.ParseColor("#2E8B57") : Color.DarkGray);
+                status.SetTextColor(st is LanSendState.Locked || (st == LanSendState.Waiting && (s.LastTransferFailed || s.AttemptsLeft < LanProtocol.MaxAttempts))
+                    ? Color.ParseColor("#B22222") : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.DarkGray);
                 switch (st)
                 {
                     case LanSendState.Waiting:
@@ -177,13 +199,14 @@ public partial class MainActivity
                         if (left < TimeSpan.Zero) left = TimeSpan.Zero;
                         status.Text = L.F("Czekam na drugie urządzenie… Kod ważny jeszcze {0}.", $"{(int)left.TotalMinutes}:{left.Seconds:00}") + "\n" +
                                       (s.AttemptsLeft < LanProtocol.MaxAttempts ? L.F("Błędny kod! Pozostałe próby: {0}", s.AttemptsLeft) : L.F("Pozostałe próby: {0}", s.AttemptsLeft));
+                        if (s.LastTransferFailed) status.Text = L.T("Przesyłanie zostało przerwane.") + "\n" + status.Text;
                         break;
                     case LanSendState.Sending:
                         bar.Progress = s.FileSize == 0 ? 1000 : (int)Math.Clamp(s.BytesSent * 1000 / s.FileSize, 0, 1000);
                         status.Text = L.F("Wysyłanie do {0}… {1} z {2}", s.Receiver ?? "", Ui.Size(s.BytesSent), Ui.Size(s.FileSize));
                         break;
                     case LanSendState.Done:
-                        status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik.");
+                        status.Text = s.IntegrityVerified ? L.T("Przesłano pomyślnie") + " • 100%" : L.T("Odbiorca starszej wersji – brak weryfikacji zapisu.");
                         break;
                     case LanSendState.Expired:
                         status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");
@@ -204,6 +227,8 @@ public partial class MainActivity
         dlg.SetOnDismissListener(new DismissAction(() =>
         {
             closed = true;
+            thumb.SetImageDrawable(null);
+            qr.SetImageDrawable(null); qrBitmap?.Dispose();
             handler.RemoveCallbacksAndMessages(null);
             sender?.Stop();
             tcs.TrySetResult();
