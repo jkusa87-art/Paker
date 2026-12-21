@@ -51,6 +51,7 @@ public partial class MainActivity : Activity
     private ItemsAdapter _adapter = null!;
 
     private readonly Dictionary<int, TaskCompletionSource<Intent?>> _pending = new();
+    private readonly HashSet<int> _allowEmptyResults = new();
     private int _nextRequest = 100;
 
     private string CacheRoot => CacheDir!.AbsolutePath;
@@ -331,20 +332,22 @@ public partial class MainActivity : Activity
 
     // ───────────────────────── wyniki innych ekranów ─────────────────────────
 
-    private Task<Intent?> StartForResult(Intent i)
+    private Task<Intent?> StartForResult(Intent i, bool allowEmptyResult = false)
     {
         var code = _nextRequest++;
         var tcs = new TaskCompletionSource<Intent?>();
         _pending[code] = tcs;
+        if (allowEmptyResult) _allowEmptyResults.Add(code);
         try { StartActivityForResult(i, code); }
-        catch (ActivityNotFoundException) { _pending.Remove(code); tcs.TrySetResult(null); Toast.MakeText(this, L.T("Brak aplikacji do wyboru plików."), ToastLength.Long)?.Show(); }
+        catch (ActivityNotFoundException) { _pending.Remove(code); _allowEmptyResults.Remove(code); tcs.TrySetResult(null); Toast.MakeText(this, L.T("Brak aplikacji do wyboru plików."), ToastLength.Long)?.Show(); }
         return tcs.Task;
     }
 
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
-        if (_pending.Remove(requestCode, out var tcs)) tcs.TrySetResult(resultCode == Result.Ok ? data : null);
+        bool allowEmpty = _allowEmptyResults.Remove(requestCode);
+        if (_pending.Remove(requestCode, out var tcs)) tcs.TrySetResult(resultCode == Result.Ok ? data ?? (allowEmpty ? new Intent() : null) : null);
     }
 
     private async Task HandleIntent(Intent? intent)

@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Von anderem Gerät empfangen",
   "📤  Wyślij na inne urządzenie": "📤  An anderes Gerät senden",
   "💻  Wyślij na inne urządzenie": "💻  An anderes Gerät senden"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "Die Integrität der gespeicherten Datei konnte nicht bestätigt werden.",
+  "Odczytaj QR ze zdjęcia": "QR aus Bild lesen",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "Kein gültiger QR-Code für dieses Netzwerk erkannt.",
+  "Odebrać {0} ({1}) od {2}?": "{0} ({1}) von {2} empfangen?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Ältere Paker-Version. Ohne entfernte Integritätsprüfung empfangen?",
+  "Przesłano pomyślnie": "Übertragung erfolgreich",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Lokal gespeichert – vollständige Senderbestätigung fehlt",
+  "Odbiór anulowany.": "Empfang abgebrochen.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "Öffne Paker auf dem anderen Gerät, wähle Datei empfangen und scanne den QR-Code oder gib den Code ein:",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Ältere Empfängerversion – Speicherung nicht verifiziert.",
+  "📷  Zeskanuj QR aparatem": "📷  QR mit Kamera scannen",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  QR aus Bild lesen",
+  "Kod QR": "QR-Code",
+  "Odbierz": "Empfangen",
+  "OK": "OK"
 }

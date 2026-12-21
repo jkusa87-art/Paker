@@ -19,7 +19,8 @@ internal sealed class ReceiveForm : Form
     private readonly ListBox _peers;
     private readonly Label _searching, _status;
     private readonly ProgressBar _bar;
-    private readonly Button _get, _show, _close, _change;
+    private readonly Button _get, _show, _close, _change, _qr;
+    private readonly PictureBox _thumb;
     private readonly CancellationTokenSource _life = new();
     private CancellationTokenSource? _transfer;
     private bool _busy;
@@ -75,6 +76,12 @@ internal sealed class ReceiveForm : Form
             Width = 110, MaxLength = 3, TextAlign = HorizontalAlignment.Center, Anchor = AnchorStyles.Left,
             Font = new Font("Segoe UI", 22f, FontStyle.Bold), Margin = new Padding(0, 6, 0, 6),
         };
+        _qr = new Button { Text = L.T("Odczytaj QR ze zdjęcia"), AutoSize = true, Anchor = AnchorStyles.Left };
+        _thumb = new PictureBox { Size = new Size(116, 116), Anchor = AnchorStyles.None, SizeMode = PictureBoxSizeMode.Zoom, Visible = false };
+        var mark = new Bitmap(128, 128); var markPixels = LanSuccessMark.Render(128);
+        for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) mark.SetPixel(x, y, Color.FromArgb(markPixels[y * 128 + x]));
+        _thumb.Image = mark;
+        Disposed += (_, _) => mark.Dispose();
         _get = new Button { Text = L.T("Pobierz"), AutoSize = true, MinimumSize = new Size(120, 34), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(8, 6, 0, 6) };
         _dest = new TextBox { ReadOnly = true, Text = InitialFolder(folder), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 4, 0, 4) };
         // oba przyciski z boku mają ten sam rozmiar (wypełniają kolumnę)
@@ -119,6 +126,8 @@ internal sealed class ReceiveForm : Form
         table.Controls.Add(destRow, 0, row); table.SetColumnSpan(destRow, 2);
         table.Controls.Add(_change, 2, row);
         row++;
+        Full(_qr);
+        Full(_thumb);
         Full(_status);
         Full(_bar);
         var buttons = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Dock = DockStyle.Fill, Margin = new Padding(0, 10, 0, 0) };
@@ -141,6 +150,7 @@ internal sealed class ReceiveForm : Form
         _manual.TextChanged += (_, _) => { if (_manual.Text.Length > 0) _peers.ClearSelected(); };
         _peers.SelectedIndexChanged += (_, _) => { if (_peers.SelectedIndex >= 0) { _manual.Text = ""; _code.Focus(); } };
         _get.Click += (_, _) => _ = Download();
+        _qr.Click += async (_, _) => await ScanQrPhoto();
         _change.Click += (_, _) => ChangeFolder();
         _show.Click += (_, _) => { if (_lastFile != null) Ui.OpenInExplorer(_lastFile); };
         _close.Click += (_, _) => _transfer?.Cancel();
@@ -244,20 +254,52 @@ internal sealed class ReceiveForm : Form
 
     // ───────── pobieranie ─────────
 
-    private async Task Download()
+    private async Task ScanQrPhoto()
     {
         if (_busy) return;
-        if (!TargetEndPoint(out var ep, out var from)) return;
-        var code = _code.Text.Trim();
-        if (!LanProtocol.IsValidCode(code)) { SetStatus(L.T("Kod składa się z 3 cyfr."), true); _code.Focus(); return; }
+        using var dlg = new OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff", CheckFileExists = true };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        _busy = true; _qr.Enabled = false;
+        LanQrInvitation? invitation = null;
+        try
+        {
+            invitation = await Task.Run(() =>
+            {
+                using var original = Image.FromFile(dlg.FileName);
+                if ((long)original.Width * original.Height > 40_000_000) throw new IOException("Image too large");
+                var scale = Math.Min(1d, 1800d / Math.Max(original.Width, original.Height));
+                using var bitmap = new Bitmap(original, Math.Max(1, (int)(original.Width * scale)), Math.Max(1, (int)(original.Height * scale)));
+                var pixels = new int[bitmap.Width * bitmap.Height];
+                for (int y = 0; y < bitmap.Height; y++) for (int x = 0; x < bitmap.Width; x++) pixels[y * bitmap.Width + x] = bitmap.GetPixel(x, y).ToArgb();
+                return LanQrImage.Decode(pixels, bitmap.Width, bitmap.Height);
+            });
+        }
+        catch { }
+        finally { _busy = false; if (!IsDisposed) _qr.Enabled = true; }
+        if (IsDisposed) return;
+        var endpoints = invitation?.EndPoints.Where(e => LanQr.IsLocalPeer(e.Address)).ToArray();
+        if (invitation == null || endpoints == null || endpoints.Length == 0) { SetStatus(L.T("Nie rozpoznano ważnego kodu QR z tej sieci."), true); return; }
+        // Do not try another endpoint automatically after authentication; the invitation is single-use.
+        await Download(endpoints[0], invitation.Token);
+    }
+
+    private async Task Download(IPEndPoint? qrEndpoint = null, string? qrToken = null)
+    {
+        if (_busy) return;
+        IPEndPoint ep; string from;
+        if (qrEndpoint != null) { ep = qrEndpoint; from = ep.Address.ToString(); }
+        else if (!TargetEndPoint(out ep, out from)) return;
+        var code = qrToken ?? _code.Text.Trim();
+        if (!LanProtocol.IsValidCode(code) && !LanQr.IsToken(code)) { SetStatus(L.T("Kod składa się z 3 cyfr."), true); _code.Focus(); return; }
         var dir = _dest.Text;
         try { Directory.CreateDirectory(dir); }
         catch (Exception ex) { SetStatus(L.T("Nie można utworzyć folderu docelowego:") + " " + ex.Message, true); return; }
 
         _busy = true;
         _transfer = CancellationTokenSource.CreateLinkedTokenSource(_life.Token);
-        foreach (var c in new Control[] { _peers, _manual, _code, _get, _change }) c.Enabled = false;
+        foreach (var c in new Control[] { _peers, _manual, _code, _get, _change, _qr }) c.Enabled = false;
         _show.Visible = false;
+        _thumb.Visible = false;
         _bar.Value = 0;
         SetStatus(L.F("Łączenie z {0}…", from));
         string? part = null, final = null;
@@ -271,7 +313,7 @@ internal sealed class ReceiveForm : Form
                 _bar.Value = total == 0 ? 1000 : (int)Math.Clamp(b * 1000 / total, 0, 1000);
                 SetStatus(L.F("Pobieranie: {0}… {1} z {2}", Path.GetFileName(final), Ui.Size(b), Ui.Size(total)));
             });
-            var res = await Task.Run(() => LanReceiver.ReceiveAsync(ep, code, (name, size) =>
+            Stream Open(string name, long size)
             {
                 try
                 {
@@ -282,21 +324,49 @@ internal sealed class ReceiveForm : Form
                 catch { /* dysk sieciowy itp. – nie sprawdzamy */ }
                 total = size;
                 final = UniquePath(Path.Combine(dir, name));
-                part = final + ".paker-part";
-                return new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16);
-            }, progress, _transfer.Token));
+                part = Path.Combine(dir, ".paker-" + Guid.NewGuid().ToString("N") + ".part");
+                return new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16);
+            }
+            var token = _transfer.Token;
+            Task<bool> Confirm(string text)
+            {
+                var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                BeginInvoke(() => { try { tcs.TrySetResult(!token.IsCancellationRequested && MessageBox.Show(this, text, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes); } catch (Exception ex) { tcs.TrySetException(ex); } });
+                return tcs.Task.WaitAsync(token);
+            }
+            Task Commit(string? expected, CancellationToken ct)
+            {
+                ct.ThrowIfCancellationRequested();
+                var digest = expected ?? LanSavedFile.Digest(part!, ct);
+                using (var saved = new FileStream(part!, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) saved.Flush(true);
+                var target = UniquePath(final!);
+                File.Move(part!, target);
+                part = null;
+                try { LanSavedFile.Check(target, digest, ct); }
+                catch { try { File.Delete(target); } catch { } throw; }
+                final = target;
+                return Task.CompletedTask;
+            }
+            var res = await Task.Run(() => LanReceiver.ReceiveVerifiedAsync(ep, code,
+                (offer, ct) => Confirm(L.F("Odebrać {0} ({1}) od {2}?", offer.FileName, Ui.Size(offer.Size), offer.Sender)),
+                offer => Open(offer.FileName, offer.Size), (_, digest, ct) => Commit(digest, ct), progress, token));
+            if (qrToken == null && res.Status == LanReceiveStatus.ProtocolUnavailable && await Confirm(L.T("Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?")))
+                res = await Task.Run(() => LanReceiver.ReceiveAsync(ep, code, Open, progress, token, () => Commit(null, token)));
 
             switch (res.Status)
             {
                 case LanReceiveStatus.Ok:
-                    File.Move(part!, final = UniquePath(final!));
-                    part = null;
+                    _thumb.Visible = res.Verified && res.SenderConfirmed;
                     _lastFile = final;
                     _bar.Value = 1000;
-                    SetStatus(L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: true);
+                    SetStatus((res.Verified && res.SenderConfirmed ? L.T("Przesłano pomyślnie") + " • 100%" : L.T("Zapisano lokalnie – brak pełnego potwierdzenia nadawcy")) + "\n" + L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: res.Verified && res.SenderConfirmed);
                     _show.Visible = true;
                     _code.Text = "";
                     try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
+                    break;
+                case LanReceiveStatus.Declined:
+                case LanReceiveStatus.ProtocolUnavailable:
+                    SetStatus(L.T("Odbiór anulowany."));
                     break;
                 case LanReceiveStatus.WrongCode when res.AttemptsLeft > 0:
                     SetStatus(L.F("Zły kod. Pozostałe próby: {0}", res.AttemptsLeft), true);
@@ -322,7 +392,7 @@ internal sealed class ReceiveForm : Form
             _transfer = null;
             if (!IsDisposed)
             {
-                foreach (var c in new Control[] { _peers, _manual, _code, _get, _change }) c.Enabled = true;
+                foreach (var c in new Control[] { _peers, _manual, _code, _get, _change, _qr }) c.Enabled = true;
                 _code.Focus();
             }
         }

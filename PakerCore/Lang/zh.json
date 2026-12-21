@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  从其他设备接收",
   "📤  Wyślij na inne urządzenie": "📤  发送到其他设备",
   "💻  Wyślij na inne urządzenie": "💻  发送到其他设备"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "无法验证已保存文件的完整性。",
+  "Odczytaj QR ze zdjęcia": "从图片读取二维码",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "未识别到适用于此网络的有效二维码。",
+  "Odebrać {0} ({1}) od {2}?": "从 {2} 接收 {0}（{1}）？",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Paker 版本较旧。是否在没有远程完整性验证的情况下接收？",
+  "Przesłano pomyślnie": "传输成功",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "已保存到本地 – 缺少发送方完整确认",
+  "Odbiór anulowany.": "接收已取消。",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "在另一台设备上打开 Paker，选择接收文件，然后扫描二维码或输入代码：",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "接收方版本较旧 – 保存未经验证。",
+  "📷  Zeskanuj QR aparatem": "📷  用相机扫描二维码",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  从图片读取二维码",
+  "Kod QR": "二维码",
+  "Odbierz": "接收",
+  "OK": "确定"
 }
