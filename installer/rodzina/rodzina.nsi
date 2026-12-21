@@ -1,4 +1,4 @@
-; Zbiorczy instalator rodziny Paker – NSIS 3, kodowanie UTF-8
+﻿; Zbiorczy instalator rodziny Paker – NSIS 3, kodowanie UTF-8
 ; Zawiera trzy gotowe instalatory i uruchamia je po cichu (/S) w kolejności zaznaczonej przez użytkownika.
 ;
 ; Budowanie (Linux lub Windows), w tym katalogu:
@@ -8,7 +8,7 @@ Unicode true
 ManifestDPIAware true
 
 !ifndef VERSION
-  !define VERSION "1.0.0"
+  !define VERSION "1.8.17"
 !endif
 !ifndef SETUPS
   !define SETUPS "."
