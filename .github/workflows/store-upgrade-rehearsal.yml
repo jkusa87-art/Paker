@@ -1,0 +1,100 @@
+name: Store MSIX upgrade rehearsal
+on:
+  push:
+    branches: [store-provenance-v1.8.19]
+    paths: ['.github/workflows/store-upgrade-rehearsal.yml']
+permissions:
+  contents: read
+concurrency:
+  group: store-upgrade-rehearsal
+  cancel-in-progress: false
+jobs:
+  upgrade:
+    if: github.repository == 'jkusa87-art/Paker' && github.ref == 'refs/heads/store-provenance-v1.8.19'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download and verify exact stable packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $work = Join-Path $env:RUNNER_TEMP 'paker-msix-upgrade'
+          New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
+          $env:WORK = $work
+          "WORK=$work" >> $env:GITHUB_ENV
+          $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'Paker-Store-upgrade-test' }
+          foreach ($v in @('1.8.5','1.8.19')) {
+            $name = "Paker-$v-Store.msix"
+            $release = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/jkusa87-art/Paker/releases/tags/v$v"
+            if ($release.draft -or $release.prerelease -or $release.tag_name -cne "v$v") { throw 'Not a stable release' }
+            $asset = @($release.assets | Where-Object name -CEQ $name)
+            if ($asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Missing unique asset digest' }
+            $url = "https://github.com/jkusa87-art/Paker/releases/download/v$v/$name"
+            if ($asset[0].browser_download_url -cne $url) { throw 'Unexpected download URL' }
+            $path = Join-Path $work $name
+            Invoke-WebRequest -Uri $url -OutFile $path
+            $hash = (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -cne $asset[0].digest.Substring(7)) { throw 'Asset digest mismatch' }
+            if ($v -eq '1.8.19' -and $hash -cne 'b1136191dfcb45871419f1e231d70843173c21d18b4b08d2be4bd61639cc2894') { throw 'Candidate differs from audited artifact' }
+            $zip = [IO.Compression.ZipFile]::OpenRead($path)
+            try {
+              $entries = @($zip.Entries | Where-Object FullName -IEQ 'AppxManifest.xml')
+              if ($entries.Count -ne 1 -or $entries[0].Length -gt 1000000) { throw 'Invalid manifest' }
+              $reader = [IO.StreamReader]::new($entries[0].Open())
+              try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+              $identity = $manifest.Package.Identity
+              if ($identity.Name -cne 'JacekKusa.Paker' -or $identity.Publisher -cne 'CN=40E89852-A1EC-4C78-9613-D5CF88CF9602' -or $identity.Version -cne "$v.0" -or $identity.ProcessorArchitecture -cne 'x64') { throw 'Identity/version/architecture mismatch' }
+              if ($manifest.Package.Applications.Application.Id -cne 'Paker') { throw 'Application identity mismatch' }
+            } finally { $zip.Dispose() }
+            Write-Host "Verified GitHub release $v SHA256=$hash"
+          }
+      - name: Test-only signing and actual MSIX install then update
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $identity = 'JacekKusa.Paker'
+          $publisher = 'CN=40E89852-A1EC-4C78-9613-D5CF88CF9602'
+          $work = $env:WORK
+          if (Get-AppxPackage -Name $identity) { throw 'Runner already has Paker installed' }
+          $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          if (-not $tool) { throw 'SignTool not found' }
+          $cert = $null
+          try {
+            $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}') -NotAfter (Get-Date).AddDays(1)
+            $cer = Join-Path $work 'test-only.cer'
+            Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+            Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+            foreach ($v in @('1.8.5','1.8.19')) {
+              $original = Join-Path $work "Paker-$v-Store.msix"
+              $copy = Join-Path $work "test-only-$v.msix"
+              Copy-Item $original $copy
+              & $tool.FullName sign /fd SHA256 /s My /sha1 $cert.Thumbprint $copy
+              if ($LASTEXITCODE -ne 0) { throw 'Test signature failed' }
+              & $tool.FullName verify /pa /v $copy
+              if ($LASTEXITCODE -ne 0) { throw 'Test signature verification failed' }
+            }
+            Add-AppxPackage -Path (Join-Path $work 'test-only-1.8.5.msix') -ErrorAction Stop
+            $old = @(Get-AppxPackage -Name $identity)
+            if ($old.Count -ne 1 -or [string]$old[0].Version -ne '1.8.5.0' -or $old[0].Publisher -cne $publisher) { throw 'Baseline installation mismatch' }
+            $family = $old[0].PackageFamilyName
+            $data = Join-Path $env:LOCALAPPDATA "Packages\$family\LocalState"
+            New-Item -ItemType Directory -Force -Path $data | Out-Null
+            $sentinel = Join-Path $data 'paker-upgrade-test.txt'
+            $value = [Guid]::NewGuid().ToString()
+            [IO.File]::WriteAllText($sentinel,$value)
+            Add-AppxPackage -Path (Join-Path $work 'test-only-1.8.19.msix') -ErrorAction Stop
+            $new = @(Get-AppxPackage -Name $identity)
+            if ($new.Count -ne 1 -or [string]$new[0].Version -ne '1.8.19.0' -or $new[0].PackageFamilyName -cne $family -or $new[0].Publisher -cne $publisher) { throw 'Updated installation mismatch' }
+            if ((Get-Content -Raw $sentinel) -cne $value) { throw 'App LocalState lost during update' }
+            if (-not (Test-Path (Join-Path $new[0].InstallLocation 'Paker.exe')) -or -not (Test-Path (Join-Path $new[0].InstallLocation 'PakerShell.dll'))) { throw 'Missing installed binaries' }
+            Write-Host 'UPGRADE_REHEARSAL_OK: 1.8.5.0 -> 1.8.19.0, family and LocalState preserved; test certificate only.'
+            Write-Host 'Baseline is the GitHub release, not the exact Store-signed package. No production signature or Store submission tested.'
+          } finally {
+            Get-AppxPackage -Name $identity | Remove-AppxPackage -ErrorAction Continue
+            if ($cert) {
+              Remove-Item "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+            }
+            Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
+          }
