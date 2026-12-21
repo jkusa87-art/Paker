@@ -5,6 +5,9 @@ using System.Security.Cryptography;
 using System.Text;
 using Paker.Core;
 
+if (args is ["--send", var inviteFile]) { await AndroidUiHost.Send(inviteFile); return; }
+if (args is ["--receive", var pin]) { await AndroidUiHost.Receive(pin); return; }
+
 // A fresh synthetic invitation, never connected to a listening host and never
 // logged. Android emulator receives this PNG as its real camera output, not as
 // a scanner result or as an injected application message.

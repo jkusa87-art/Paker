@@ -55,9 +55,13 @@ try:
         assert marker in logs, "Missing camera callback marker: " + marker
     # The generated invitation is not associated with a real transfer. Cancel
     # before dialing; no session token, QR screenshot or UI dump is uploaded.
-    tap(lookup("Cancel"))
+    shell("input", "keyevent", "4")
     lookup("Receive from another device")
     print("PASS camera-output PNG decoded through emulator preview; expected endpoint shown; cancelled")
+except Exception:
+    for marker in ("CAMERA_PREVIEW_STARTED", "CAMERA_FRAME_RECEIVED", "CAMERA_PREVIEW_STOPPED"):
+        print(marker, marker in adb("logcat", "-d", "-s", TAG + ":I"))
+    raise
 finally:
     shell("rm", "-f", "/sdcard/paker-camera-fixture.xml")
     shell("am", "force-stop", PKG)
