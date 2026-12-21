@@ -17,3 +17,20 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - run: dotnet run --configuration Release --project tests/LanTransferSafety/LanTransferSafety.csproj
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: dotnet workload install android
+      - name: Build Android release configuration (test signing only)
+        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o test-apk -p:RuntimeIdentifiers=android-x64 -p:AndroidPackageFormat=apk
+      - name: Require APK
+        run: test -n "$(find test-apk -name '*-Signed.apk' -size +0c -print -quit)"

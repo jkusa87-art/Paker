@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Přijmout z jiného zařízení",
   "📤  Wyślij na inne urządzenie": "📤  Odeslat do jiného zařízení",
   "💻  Wyślij na inne urządzenie": "💻  Odeslat do jiného zařízení"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "Integritu uloženého souboru se nepodařilo ověřit.",
+  "Odczytaj QR ze zdjęcia": "Načíst QR z obrázku",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "Nebyl rozpoznán platný QR kód pro tuto síť.",
+  "Odebrać {0} ({1}) od {2}?": "Přijmout {0} ({1}) od {2}?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Starší verze Pakeru. Přijmout bez vzdáleného ověření integrity?",
+  "Przesłano pomyślnie": "Přenos proběhl úspěšně",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Uloženo místně – chybí úplné potvrzení odesílatele",
+  "Odbiór anulowany.": "Příjem zrušen.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "Na druhém zařízení otevřete Paker, vyberte Přijmout soubor a naskenujte QR nebo zadejte kód:",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Starší verze příjemce – uložení neověřeno.",
+  "📷  Zeskanuj QR aparatem": "📷  Skenovat QR fotoaparátem",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  Načíst QR z obrázku",
+  "Kod QR": "QR kód",
+  "Odbierz": "Přijmout",
+  "OK": "OK"
 }

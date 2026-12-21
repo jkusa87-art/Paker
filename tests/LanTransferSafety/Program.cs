@@ -72,6 +72,55 @@ try
             commitDestination: () => { Check(sender.State != LanSendState.Done, "legacy premature ACK"); return Task.CompletedTask; });
         Check(result.Status == LanReceiveStatus.Ok && !result.Verified && !sender.IntegrityVerified, "legacy falsely verified");
     }
+    // Real socket: corrupted digest and truncated payload must not reach final save.
+    foreach (bool truncated in new[] { false, true })
+    {
+        var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try
+        {
+            var endpoint = (IPEndPoint)listener.LocalEndpoint;
+            var peer = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync(timeout.Token);
+                var stream = client.GetStream();
+                using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, false, 1024, true);
+                await reader.ReadLineAsync(timeout.Token);
+                var offer = System.Text.Encoding.UTF8.GetBytes("OFFER 4 " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("test.bin")) + " " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("test")) + "\n");
+                await stream.WriteAsync(offer, timeout.Token);
+                Check(await reader.ReadLineAsync(timeout.Token) == "ACCEPT", "offer not accepted");
+                await stream.WriteAsync(truncated ? new byte[] { 1, 2 } : new byte[] { 1, 2, 3, 4 }, timeout.Token);
+                if (!truncated) await stream.WriteAsync(System.Text.Encoding.ASCII.GetBytes("SHA256 " + new string('0', 64) + "\n"), timeout.Token);
+            });
+            bool committed = false;
+            try
+            {
+                await LanReceiver.ReceiveVerifiedAsync(endpoint, "123", (_, _) => Task.FromResult(true), _ => new MemoryStream(),
+                    (_, _, _) => { committed = true; return Task.CompletedTask; }, ct: timeout.Token);
+                throw new Exception("corrupted or truncated transfer accepted");
+            }
+            catch (IOException) { }
+            await peer;
+            Check(!committed, "failed transfer reached final commit");
+        }
+        finally { listener.Stop(); }
+    }
+    using (var sender = new LanSender(source))
+    {
+        sender.Start(0, 0);
+        string? actualQr = sender.GetQrPayload();
+        if (LanQr.TryParse(actualQr, out var actual))
+        {
+            var ep = new IPEndPoint(IPAddress.Loopback, sender.Port);
+            var first = await LanReceiver.ReceiveVerifiedAsync(ep, actual!.Token, (_, _) => Task.FromResult(false), _ => throw new Exception(), (_, _, _) => throw new Exception(), ct: timeout.Token);
+            Check(first.Status == LanReceiveStatus.Declined, "QR decline");
+            var stopAt = DateTime.UtcNow.AddSeconds(3);
+            while (sender.State == LanSendState.Sending && DateTime.UtcNow < stopAt) await Task.Delay(20, timeout.Token);
+            var replay = await LanReceiver.ReceiveVerifiedAsync(ep, actual.Token, (_, _) => throw new Exception("replayed QR accepted"), _ => throw new Exception(), (_, _, _) => throw new Exception(), ct: timeout.Token);
+            Check(replay.Status == LanReceiveStatus.Gone && sender.GetQrPayload() == null, "QR replay");
+        }
+        else Console.WriteLine("QR replay socket check skipped: no private interface");
+    }
     string target = Path.Combine(root, "verify.bin");
     File.WriteAllBytes(target, bytes);
     string digest = LanSavedFile.Digest(target, timeout.Token);

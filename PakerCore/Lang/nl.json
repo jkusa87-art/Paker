@@ -480,4 +480,20 @@
   "📥  Odbierz z innego urządzenia": "📥  Van ander apparaat ontvangen",
   "📤  Wyślij na inne urządzenie": "📤  Naar ander apparaat sturen",
   "💻  Wyślij na inne urządzenie": "💻  Naar ander apparaat sturen"
+,
+  "Nie można potwierdzić integralności zapisanego pliku.": "De integriteit van het opgeslagen bestand kon niet worden gecontroleerd.",
+  "Odczytaj QR ze zdjęcia": "QR uit afbeelding lezen",
+  "Nie rozpoznano ważnego kodu QR z tej sieci.": "Geen geldige QR-code voor dit netwerk gevonden.",
+  "Odebrać {0} ({1}) od {2}?": "{0} ({1}) van {2} ontvangen?",
+  "Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?": "Oudere Paker-versie. Ontvangen zonder integriteitscontrole op afstand?",
+  "Przesłano pomyślnie": "Overdracht geslaagd",
+  "Zapisano lokalnie – brak pełnego potwierdzenia nadawcy": "Lokaal opgeslagen – volledige bevestiging van afzender ontbreekt",
+  "Odbiór anulowany.": "Ontvangst geannuleerd.",
+  "Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:": "Open Paker op het andere apparaat, kies Bestand ontvangen en scan de QR-code of voer de code in:",
+  "Odbiorca starszej wersji – brak weryfikacji zapisu.": "Oudere ontvangerversie – opslag niet geverifieerd.",
+  "📷  Zeskanuj QR aparatem": "📷  QR scannen met camera",
+  "🖼  Odczytaj QR ze zdjęcia": "🖼  QR uit afbeelding lezen",
+  "Kod QR": "QR-code",
+  "Odbierz": "Ontvangen",
+  "OK": "OK"
 }

@@ -249,6 +249,7 @@ public sealed class LanSender : IDisposable
     private TcpClient? _activeClient;
     private readonly string _qrToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
     public bool IntegrityVerified { get; private set; }
+    public bool LastTransferFailed { get; private set; }
     private long _sent;
     private long _lastRaise;
 
@@ -395,6 +396,7 @@ public sealed class LanSender : IDisposable
                         State = LanSendState.Sending;
                         if (qr) _qrUsed = true;
                         IntegrityVerified = false;
+                        LastTransferFailed = false;
                         _activeClient = c;
                         Receiver = (c.Client.RemoteEndPoint as IPEndPoint)?.Address.ToString();
                         Interlocked.Exchange(ref _sent, 0);
@@ -463,7 +465,7 @@ public sealed class LanSender : IDisposable
                         }
                         else if (_stopped) State = LanSendState.Stopped;
                         else if (DateTime.UtcNow >= ExpiresUtc) State = LanSendState.Expired;
-                        else State = LanSendState.Waiting; // przerwane – można spróbować jeszcze raz tym samym kodem
+                        else { State = LanSendState.Waiting; LastTransferFailed = true; } // przerwane – można spróbować jeszcze raz tym samym kodem
                     }
                     if (_activeClient == c) _activeClient = null;
                     finished = State != LanSendState.Waiting;
