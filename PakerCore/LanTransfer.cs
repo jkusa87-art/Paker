@@ -29,6 +29,7 @@ namespace Paker.Core;
 public static class LanProtocol
 {
     public const string Magic = "PAKER1";
+    public const string VerifiedMagic = "PAKER2";
     public const int DiscoveryPort = 47321;
     public const int TcpPort = 47322;
     public const int MaxAttempts = 3;
@@ -244,6 +245,10 @@ public sealed class LanSender : IDisposable
     private UdpClient? _udp;
     private Timer? _timer;
     private volatile bool _stopped;
+    private bool _qrUsed;
+    private TcpClient? _activeClient;
+    private readonly string _qrToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+    public bool IntegrityVerified { get; private set; }
     private long _sent;
     private long _lastRaise;
 
@@ -260,6 +265,15 @@ public sealed class LanSender : IDisposable
     /// <summary>Czy telefon znajdzie komputer automatycznie (port UDP był wolny).</summary>
     public bool DiscoveryAvailable { get; private set; }
     public long BytesSent => Interlocked.Read(ref _sent);
+
+    public string? GetQrPayload()
+    {
+        lock (_gate)
+        {
+            if (_qrUsed || _stopped || State != LanSendState.Waiting || DateTime.UtcNow >= ExpiresUtc || Port <= 0) return null;
+            return LanQr.Create(LanProtocol.LocalAddresses(), Port, _qrToken, ExpiresUtc);
+        }
+    }
 
     public event Action? Changed;
 
@@ -358,23 +372,33 @@ public sealed class LanSender : IDisposable
                 c.ReceiveTimeout = 15000; // kto nic nie wysyła – rozłączamy (bez zużywania prób)
                 c.SendTimeout = 30000;
                 var s = c.GetStream();
-                var line = LanProtocol.ReadLine(s, 64);
+                var line = LanProtocol.ReadLine(s, 128);
                 if (line == null) return;
                 var parts = line.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length != 2 || parts[0] != LanProtocol.Magic) return; // obcy program – nie liczymy jako próby
+                if (parts.Length != 2 || (parts[0] != LanProtocol.Magic && parts[0] != LanProtocol.VerifiedMagic)) return;
+                bool verified = parts[0] == LanProtocol.VerifiedMagic;
+                string secret = parts[1].Trim();
+                bool qr = verified && LanQr.IsToken(secret);
+                if (verified && !LanQr.IsLocalPeer((c.Client.RemoteEndPoint as IPEndPoint)?.Address)) return;
+                bool valid = qr
+                    ? CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(secret), Encoding.ASCII.GetBytes(_qrToken))
+                    : LanProtocol.IsValidCode(secret) && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(secret), Encoding.ASCII.GetBytes(Code));
 
                 string reply;
                 bool send = false, locked = false;
                 lock (_gate)
                 {
                     if (State == LanSendState.Sending) reply = "BUSY";
-                    else if (State != LanSendState.Waiting || _stopped) reply = "GONE";
-                    else if (CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(parts[1].Trim()), Encoding.ASCII.GetBytes(Code)))
+                    else if (State != LanSendState.Waiting || _stopped || DateTime.UtcNow >= ExpiresUtc || (qr && _qrUsed)) reply = "GONE";
+                    else if (valid)
                     {
                         State = LanSendState.Sending;
+                        if (qr) _qrUsed = true;
+                        IntegrityVerified = false;
+                        _activeClient = c;
                         Receiver = (c.Client.RemoteEndPoint as IPEndPoint)?.Address.ToString();
                         Interlocked.Exchange(ref _sent, 0);
-                        reply = $"OK {FileSize} {FileName}";
+                        reply = verified ? $"OFFER {FileSize.ToString(System.Globalization.CultureInfo.InvariantCulture)} {Convert.ToBase64String(Encoding.UTF8.GetBytes(FileName))} {Convert.ToBase64String(Encoding.UTF8.GetBytes(DeviceName))}" : $"OK {FileSize} {FileName}";
                         send = true;
                     }
                     else
@@ -390,8 +414,15 @@ public sealed class LanSender : IDisposable
                 if (!send) return;
 
                 bool ok = false;
+                string? hash = null;
                 try
                 {
+                    if (verified)
+                    {
+                        c.ReceiveTimeout = 60000;
+                        if (LanProtocol.ReadLine(s, 32) != "ACCEPT") throw new IOException("declined");
+                    }
+                    using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                     using (var f = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16))
                     {
                         var buf = new byte[1 << 16];
@@ -401,6 +432,7 @@ public sealed class LanSender : IDisposable
                             if (_stopped) throw new OperationCanceledException();
                             int n = f.Read(buf, 0, (int)Math.Min(buf.Length, left));
                             if (n <= 0) throw new IOException("file changed");
+                            if (verified) digest.AppendData(buf, 0, n);
                             s.Write(buf, 0, n);
                             left -= n;
                             Interlocked.Add(ref _sent, n);
@@ -408,9 +440,14 @@ public sealed class LanSender : IDisposable
                         }
                     }
                     s.Flush();
-                    // potwierdzenie – telefon zapisał cały plik
-                    c.ReceiveTimeout = 60000;
-                    ok = LanProtocol.ReadLine(s, 16)?.Trim() == LanProtocol.Ack;
+                    c.ReceiveTimeout = verified ? 300000 : 60000;
+                    if (verified)
+                    {
+                        hash = Convert.ToHexString(digest.GetHashAndReset());
+                        s.Write(LanProtocol.Line("SHA256 " + hash)); s.Flush();
+                        ok = LanProtocol.ReadLine(s, 96) == "VERIFIED " + hash;
+                    }
+                    else ok = LanProtocol.ReadLine(s, 16)?.Trim() == LanProtocol.Ack;
                 }
                 catch { ok = false; }
 
@@ -419,12 +456,21 @@ public sealed class LanSender : IDisposable
                 {
                     if (State == LanSendState.Sending)
                     {
-                        if (ok) State = LanSendState.Done;
+                        if (ok)
+                        {
+                            IntegrityVerified = verified;
+                            State = LanSendState.Done;
+                        }
                         else if (_stopped) State = LanSendState.Stopped;
                         else if (DateTime.UtcNow >= ExpiresUtc) State = LanSendState.Expired;
                         else State = LanSendState.Waiting; // przerwane – można spróbować jeszcze raz tym samym kodem
                     }
+                    if (_activeClient == c) _activeClient = null;
                     finished = State != LanSendState.Waiting;
+                }
+                if (ok && verified && State == LanSendState.Done)
+                {
+                    try { s.Write(LanProtocol.Line("DONE")); s.Flush(); } catch { }
                 }
                 if (finished) StopNetwork();
                 Raise(force: true);
@@ -452,6 +498,7 @@ public sealed class LanSender : IDisposable
             if (State is LanSendState.Waiting or LanSendState.Sending) { State = LanSendState.Stopped; changed = true; }
         }
         _stopped = true;
+        try { _activeClient?.Close(); } catch { }
         StopNetwork();
         if (changed) Raise(force: true);
     }
@@ -478,9 +525,10 @@ public sealed class LanSender : IDisposable
 /// <summary>Komputer z Pakerem znaleziony w sieci.</summary>
 public sealed record LanPeer(IPEndPoint EndPoint, string Name);
 
-public enum LanReceiveStatus { Ok, WrongCode, Gone, Busy }
+public enum LanReceiveStatus { Ok, WrongCode, Gone, Busy, Declined, ProtocolUnavailable }
 
-public sealed record LanReceiveResult(LanReceiveStatus Status, int AttemptsLeft = 0, string? FileName = null, long Size = 0);
+public sealed record LanReceiveResult(LanReceiveStatus Status, int AttemptsLeft = 0, string? FileName = null, long Size = 0, bool Verified = false, bool SenderConfirmed = false);
+public sealed record LanOffer(string FileName, long Size, string Sender);
 
 /// <summary>Strona telefonu: wyszukiwanie komputerów i pobieranie pliku.</summary>
 public static class LanReceiver
@@ -534,7 +582,7 @@ public static class LanReceiver
     /// <paramref name="openDestination"/> (nazwa pliku, rozmiar). <paramref name="progress"/> dostaje liczbę pobranych bajtów.
     /// </summary>
     public static async Task<LanReceiveResult> ReceiveAsync(IPEndPoint endPoint, string code, Func<string, long, Stream> openDestination,
-        IProgress<long>? progress = null, CancellationToken ct = default)
+        IProgress<long>? progress = null, CancellationToken ct = default, Func<Task>? commitDestination = null)
     {
         using var c = new TcpClient(AddressFamily.InterNetwork) { NoDelay = true };
         try
@@ -601,7 +649,80 @@ public static class LanReceiver
         }
         finally { await dest.DisposeAsync().ConfigureAwait(false); }
 
+        if (commitDestination != null) await commitDestination().ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
         try { await s.WriteAsync(LanProtocol.Line(LanProtocol.Ack), ct).ConfigureAwait(false); await s.FlushAsync(ct).ConfigureAwait(false); } catch { }
         return new LanReceiveResult(LanReceiveStatus.Ok, 0, name, total);
+    }
+
+    // The verified protocol never reports success merely after writing a temporary stream.
+    // commitDestination must finish the final save and verify the actual destination before returning.
+    public static async Task<LanReceiveResult> ReceiveVerifiedAsync(IPEndPoint endPoint, string secret,
+        Func<LanOffer, CancellationToken, Task<bool>> accept,
+        Func<LanOffer, Stream> openDestination,
+        Func<LanOffer, string, CancellationToken, Task> commitDestination,
+        IProgress<long>? progress = null, CancellationToken ct = default)
+    {
+        if ((!LanProtocol.IsValidCode(secret) && !LanQr.IsToken(secret)) || !LanQr.IsLocalPeer(endPoint.Address))
+            throw new IOException("Invalid local transfer endpoint or credential");
+        using var c = new TcpClient(AddressFamily.InterNetwork) { NoDelay = true };
+        using (var connect = CancellationTokenSource.CreateLinkedTokenSource(ct))
+        {
+            connect.CancelAfter(TimeSpan.FromSeconds(6));
+            await c.ConnectAsync(endPoint, connect.Token).ConfigureAwait(false);
+        }
+        var stream = c.GetStream();
+        await stream.WriteAsync(LanProtocol.Line(LanProtocol.VerifiedMagic + " " + secret), ct).ConfigureAwait(false);
+        async Task<string?> ReadTimed(int max, int seconds)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(seconds));
+            return await LanProtocol.ReadLineAsync(stream, max, timeout.Token).ConfigureAwait(false);
+        }
+        var line = await ReadTimed(2048, 15).ConfigureAwait(false);
+        if (line == null) return new LanReceiveResult(LanReceiveStatus.ProtocolUnavailable);
+        var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) throw new IOException("Invalid transfer response");
+        switch (parts[0])
+        {
+            case "BAD": return new LanReceiveResult(LanReceiveStatus.WrongCode, parts.Length == 2 && int.TryParse(parts[1], out var left) ? left : 0);
+            case "GONE": return new LanReceiveResult(LanReceiveStatus.Gone);
+            case "BUSY": return new LanReceiveResult(LanReceiveStatus.Busy);
+        }
+        if (parts.Length != 4 || parts[0] != "OFFER" || !long.TryParse(parts[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var total) || total < 0)
+            throw new IOException("Invalid transfer offer");
+        string Decode(string x) => new UTF8Encoding(false, true).GetString(Convert.FromBase64String(x));
+        var offer = new LanOffer(LanProtocol.SafeFileName(Decode(parts[2])), total, LanProtocol.CleanDeviceName(Decode(parts[3])));
+        if (!await accept(offer, ct).ConfigureAwait(false))
+        {
+            await stream.WriteAsync(LanProtocol.Line("DECLINE"), ct).ConfigureAwait(false);
+            return new LanReceiveResult(LanReceiveStatus.Declined);
+        }
+        await stream.WriteAsync(LanProtocol.Line("ACCEPT"), ct).ConfigureAwait(false);
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        await using (var dest = openDestination(offer))
+        {
+            long got = 0;
+            var buffer = new byte[1 << 16];
+            while (got < total)
+            {
+                using var idle = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                idle.CancelAfter(TimeSpan.FromSeconds(30));
+                int n = await stream.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, total - got)), idle.Token).ConfigureAwait(false);
+                if (n <= 0) throw new IOException("Transfer interrupted");
+                digest.AppendData(buffer, 0, n);
+                await dest.WriteAsync(buffer.AsMemory(0, n), ct).ConfigureAwait(false);
+                got += n; progress?.Report(got);
+            }
+            await dest.FlushAsync(ct).ConfigureAwait(false);
+        }
+        string expected = Convert.ToHexString(digest.GetHashAndReset());
+        if (await ReadTimed(96, 30).ConfigureAwait(false) != "SHA256 " + expected) throw new IOException("Transfer integrity check failed");
+        await commitDestination(offer, expected, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        await stream.WriteAsync(LanProtocol.Line("VERIFIED " + expected), ct).ConfigureAwait(false);
+        bool confirmed = false;
+        try { confirmed = await ReadTimed(16, 15).ConfigureAwait(false) == "DONE"; } catch (IOException) { } catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+        return new LanReceiveResult(LanReceiveStatus.Ok, 0, offer.FileName, total, true, confirmed);
     }
 }
