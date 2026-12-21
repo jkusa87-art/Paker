@@ -30,6 +30,11 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
     private long _nextFrame;
 #if DEBUG && LAN_TRANSFER_TEST
     private bool _frameLogged;
+    // Activated only by run-as on a disposable CI debug build configured with
+    // a synthetic camera image. Samples stay private and are never uploaded.
+    private string? _probeFile;
+    private long _probeAt;
+    private int _probeWritten;
 #endif
 
     protected override void OnCreate(Bundle? state)
@@ -178,7 +183,14 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
             _torch.Enabled = actual.SupportedFlashModes?.Contains("torch") == true;
             FitPreview();
 #if DEBUG && LAN_TRANSFER_TEST
-            Android.Util.Log.Info("PAKER_LAN_TEST", "CAMERA_PREVIEW_STARTED");
+            Android.Util.Log.Info("PAKER_LAN_TEST", $"CAMERA_PREVIEW_STARTED {_width}x{_height}");
+            var privateDir = FilesDir!.AbsolutePath;
+            if (System.IO.File.Exists(System.IO.Path.Combine(privateDir, "ci-camera-probe.enabled")))
+            {
+                _probeFile = System.IO.Path.Combine(privateDir, "ci-camera-frame.bin");
+                _probeAt = SystemClock.ElapsedRealtime() + 3000;
+                _probeWritten = 0;
+            }
 #endif
         }
         catch { Fail("camera"); }
@@ -218,10 +230,43 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
         int generation = _generation;
         var luma = new byte[w * h];
         Buffer.BlockCopy(data, 0, luma, 0, luma.Length);
+#if DEBUG && LAN_TRANSFER_TEST
+        // Explicit run-as probe on a disposable CI emulator. Copy the full
+        // buffer before the Camera callback returns: camera buffer ownership
+        // and any row padding must be observed, not inferred from luma alone.
+        string? probePath = null;
+        byte[]? probeRaw = null;
+        if (_probeFile != null && now >= _probeAt &&
+            Interlocked.CompareExchange(ref _probeWritten, 1, 0) == 0)
+        {
+            if (data.Length <= 4_000_000)
+            {
+                probePath = _probeFile;
+                probeRaw = new byte[data.Length];
+                Buffer.BlockCopy(data, 0, probeRaw, 0, data.Length);
+            }
+            else Android.Util.Log.Warn("PAKER_LAN_TEST", "CAMERA_PRIVATE_DIAGNOSTIC_SIZE_LIMIT");
+        }
+#endif
         _ = Task.Run(() =>
         {
             string? found = null;
-            try { found = LanQrImage.DecodeLuma(luma, w, h); }
+            try
+            {
+                found = LanQrImage.DecodeLuma(luma, w, h);
+#if DEBUG && LAN_TRANSFER_TEST
+                if (probePath != null && probeRaw != null)
+                {
+                    try
+                    {
+                        using var file = new BinaryWriter(System.IO.File.Create(probePath));
+                        file.Write(w); file.Write(h); file.Write(probeRaw);
+                        Android.Util.Log.Info("PAKER_LAN_TEST", "CAMERA_PRIVATE_DIAGNOSTIC_READY");
+                    }
+                    catch { Android.Util.Log.Warn("PAKER_LAN_TEST", "CAMERA_PRIVATE_DIAGNOSTIC_UNAVAILABLE"); }
+                }
+#endif
+            }
             catch { }
             finally { Interlocked.Exchange(ref _decoding, 0); }
             if (found == null) return;

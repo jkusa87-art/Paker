@@ -1,0 +1,121 @@
+name: LAN visual and camera evidence
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows-dialogs:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select .NET 8 SDK explicitly
+        shell: pwsh
+        run: |
+          $sdk = (dotnet --list-sdks | Where-Object { $_ -match '^8\.' } | Select-Object -Last 1).Split(' ')[0]
+          if (-not $sdk) { throw "Missing .NET 8 SDK" }
+          @{sdk=@{version=$sdk;rollForward="disable"}} | ConvertTo-Json -Compress | Set-Content global.json
+          if ((dotnet --version) -ne $sdk) { throw "Wrong .NET SDK" }
+      - name: Transfer on loopback and render both real success forms
+        shell: pwsh
+        run: dotnet run --configuration Release --project tests/LanVisualProof/LanVisualProof.csproj -- "$env:RUNNER_TEMP\paker-lan-ui-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-lan-success-synthetic-only
+          path: ${{ runner.temp }}/paker-lan-ui-evidence/*.png
+          if-no-files-found: warn
+  android-camera-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The previously tested imagefile/videofile backends failed to present
+    # decodable QR data; keep the same production callback/confirmation/cancel
+    # gate and exercise it against a different, documented virtual scene source.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Select .NET 10 SDK
+        run: |
+          set -euo pipefail
+          SDK=$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)
+          test -n "$SDK"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$SDK" > global.json
+          test "$(dotnet --version)" = "$SDK"
+      - run: dotnet workload install android
+      - name: Build isolated debug test APK and fixture generator
+        run: |
+          dotnet publish PakerAndroid/PakerAndroid.csproj -c Debug -o test-camera -p:LanTransferTest=true -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
+          dotnet build -c Release tests/LanQrCameraFixture/LanQrCameraFixture.csproj
+      - name: Grant runner user access to emulator acceleration
+        run: |
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          # Generate AFTER SDK/image setup but immediately before emulator start,
+          # since the application rejects invitations older than ten minutes.
+          pre-emulator-launch-script: bash tests/LanTransferSafety/android-camera-input.sh virtualscene
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back virtualscene -camera-front none
+          script: bash tests/LanTransferSafety/android-camera-image.sh
+      - name: Restore unmodified emulator scene resources
+        if: always()
+        run: bash tests/LanTransferSafety/android-camera-input.sh restore-virtualscene
+  android-dialogs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Select .NET 10 SDK
+        run: |
+          set -euo pipefail
+          SDK=$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)
+          test -n "$SDK"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$SDK" > global.json
+          test "$(dotnet --version)" = "$SDK"
+      - run: dotnet workload install android
+      - name: Build isolated debug test APK and host helper
+        run: |
+          dotnet publish PakerAndroid/PakerAndroid.csproj -c Debug -o test-visual -p:LanTransferTest=true -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
+          dotnet build -c Release tests/LanQrCameraFixture/LanQrCameraFixture.csproj
+      - name: Grant runner user access to emulator acceleration
+        run: |
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash tests/LanTransferSafety/android-visual.sh ${{ runner.temp }}/paker-android-ui-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-lan-success-synthetic-only
+          path: ${{ runner.temp }}/paker-android-ui-evidence/*.png
+          if-no-files-found: warn

@@ -19,7 +19,9 @@ internal sealed class ReceiveForm : Form
     private readonly ListBox _peers;
     private readonly Label _searching, _status;
     private readonly ProgressBar _bar;
-    private readonly Button _get, _show, _close, _change, _qr;
+    private readonly Button _get, _show, _close, _change, _qr, _again;
+    private readonly Control[] _entryControls;
+    private bool _verifiedSummary;
     private readonly PictureBox _thumb;
     private readonly CancellationTokenSource _life = new();
     private CancellationTokenSource? _transfer;
@@ -93,6 +95,9 @@ internal sealed class ReceiveForm : Form
         _bar = new ProgressBar { Height = 14, Maximum = 1000, Visible = false, Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4) };
 
         _show = new Button { Text = L.T("Pokaż w folderze"), AutoSize = true, MinimumSize = new Size(140, 32), Visible = false, Anchor = AnchorStyles.Left, Margin = new Padding(0) };
+        // A verified transfer has a compact completion view, but a user may
+        // still receive another file without reopening the application.
+        _again = new Button { Text = L.T("Odbierz z innego urządzenia"), AutoSize = true, Visible = false, Anchor = AnchorStyles.None, Margin = new Padding(0, 4, 0, 0) };
         _close = new Button { Text = L.T("Zamknij"), DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(110, 32), Anchor = AnchorStyles.Right, Margin = new Padding(0) };
 
         // 3 kolumny: opis | pole | przycisk
@@ -127,9 +132,11 @@ internal sealed class ReceiveForm : Form
         table.Controls.Add(_change, 2, row);
         row++;
         Full(_qr);
+        _entryControls = table.Controls.Cast<Control>().ToArray();
         Full(_thumb);
         Full(_status);
         Full(_bar);
+        Full(_again);
         var buttons = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Dock = DockStyle.Fill, Margin = new Padding(0, 10, 0, 0) };
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -153,6 +160,7 @@ internal sealed class ReceiveForm : Form
         _qr.Click += async (_, _) => await ScanQrPhoto();
         _change.Click += (_, _) => ChangeFolder();
         _show.Click += (_, _) => { if (_lastFile != null) Ui.OpenInExplorer(_lastFile); };
+        _again.Click += (_, _) => RestoreReceiveEntry();
         _close.Click += (_, _) => _transfer?.Cancel();
         Shown += (_, _) => { _searching.BackColor = _peers.BackColor; _searching.ForeColor = Theme.IsDark ? Color.Gray : Color.DimGray; Activate(); _code.Focus(); _ = DiscoverLoop(); };
         FormClosing += (_, _) => { _life.Cancel(); _transfer?.Cancel(); };
@@ -202,13 +210,13 @@ internal sealed class ReceiveForm : Form
         var token = _life.Token;
         while (!token.IsCancellationRequested)
         {
-            if (!_busy)
+            if (!_busy && !_verifiedSummary)
             {
                 try
                 {
                     var found = await LanReceiver.DiscoverAsync(TimeSpan.FromSeconds(2), token);
                     if (token.IsCancellationRequested) return;
-                    UpdatePeers(found);
+                    if (!_verifiedSummary) UpdatePeers(found);
                 }
                 catch (OperationCanceledException) { return; }
                 catch { }
@@ -285,7 +293,7 @@ internal sealed class ReceiveForm : Form
 
     private async Task Download(IPEndPoint? qrEndpoint = null, string? qrToken = null)
     {
-        if (_busy) return;
+        if (_busy || _verifiedSummary) return;
         IPEndPoint ep; string from;
         if (qrEndpoint != null) { ep = qrEndpoint; from = ep.Address.ToString(); }
         else if (!TargetEndPoint(out ep, out from)) return;
@@ -362,6 +370,7 @@ internal sealed class ReceiveForm : Form
                     SetStatus((res.Verified && res.SenderConfirmed ? L.T("Przesłano pomyślnie") + " • 100%" : L.T("Zapisano lokalnie – brak pełnego potwierdzenia nadawcy")) + "\n" + L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: res.Verified && res.SenderConfirmed);
                     _show.Visible = true;
                     _code.Text = "";
+                    if (res.Verified && res.SenderConfirmed) SetVerifiedSummary(true);
                     try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
                     break;
                 case LanReceiveStatus.Declined:
@@ -393,9 +402,45 @@ internal sealed class ReceiveForm : Form
             if (!IsDisposed)
             {
                 foreach (var c in new Control[] { _peers, _manual, _code, _get, _change, _qr }) c.Enabled = true;
-                _code.Focus();
+                if (!_verifiedSummary) _code.Focus();
+                else _close.Focus();
             }
         }
+    }
+
+    private void SetVerifiedSummary(bool show)
+    {
+        _verifiedSummary = show;
+        var table = _status.Parent!;
+        SuspendLayout();
+        table.SuspendLayout();
+        try
+        {
+            // Avoid an input form + success icon taller than the viewport at
+            // high DPI. Only authenticated, fully acknowledged completion uses
+            // this summary. Legacy/nonverified results keep the original form.
+            foreach (var control in _entryControls) control.Visible = !show;
+            _again.Visible = show;
+            AcceptButton = show ? _close : _get;
+            int width = (int)Math.Round((show ? 380 : 488) * DeviceDpi / 96d);
+            _status.MinimumSize = Size.Empty;
+            _status.MaximumSize = new Size(width, 0);
+            _status.MinimumSize = new Size(width, 0);
+        }
+        finally { table.ResumeLayout(true); ResumeLayout(true); }
+        PerformLayout();
+    }
+
+    private void RestoreReceiveEntry()
+    {
+        if (_busy || !_verifiedSummary) return;
+        _lastFile = null;
+        _thumb.Visible = false;
+        _show.Visible = false;
+        _status.Text = "";
+        _bar.Value = 0;
+        SetVerifiedSummary(false);
+        _code.Focus();
     }
 
     private static string UniquePath(string path)
