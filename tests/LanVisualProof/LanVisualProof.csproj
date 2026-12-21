@@ -5,11 +5,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>false</SelfContained>
+    <SelfContained>true</SelfContained>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Paker/Paker.csproj" AdditionalProperties="SelfContained=false;PublishSingleFile=false" />
+    <ProjectReference Include="../../Paker/Paker.csproj" />
   </ItemGroup>
 </Project>
