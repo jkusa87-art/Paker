@@ -31,6 +31,16 @@ jobs:
   android-camera-image:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Compare the documented emulator camera sources without changing the app
+    # or the real preview/callback/confirmation/cancel assertions.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - camera-mode: imagefile
+            camera-file: paker-ci-camera.png
+          - camera-mode: videofile
+            camera-file: paker-ci-camera.mp4
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -66,8 +76,8 @@ jobs:
           disable-animations: true
           # Generate AFTER SDK/image setup but immediately before emulator start,
           # since the application rejects invitations older than ten minutes.
-          pre-emulator-launch-script: dotnet run --no-build -c Release --project tests/LanQrCameraFixture/LanQrCameraFixture.csproj -- ${{ runner.temp }}/paker-ci-camera.png
-          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back imagefile:${{ runner.temp }}/paker-ci-camera.png -camera-front none
+          pre-emulator-launch-script: bash tests/LanTransferSafety/android-camera-input.sh ${{ matrix.camera-mode }}
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back ${{ matrix.camera-mode }}:${{ runner.temp }}/${{ matrix.camera-file }} -camera-front none
           script: bash tests/LanTransferSafety/android-camera-image.sh
   android-dialogs:
     runs-on: ubuntu-latest
