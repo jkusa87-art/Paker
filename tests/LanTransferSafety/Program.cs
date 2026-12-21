@@ -20,6 +20,18 @@ try
     Check(!LanQr.TryParse(qr!.Replace("192.168.10.8", "8.8.8.8"), out _, now), "public endpoint accepted");
     Check(!LanQr.TryParse(qr.Replace("192.168.10.8", "127.0.0.1"), out _, now), "loopback QR accepted");
     Check(!LanQr.TryParse(qr.Replace("192.168.10.8", "192.168.010.8"), out _, now), "noncanonical address accepted");
+    Check(qr!.StartsWith(LanQr.LinkPrefix, StringComparison.Ordinal), "QR must be dispatchable");
+    string legacy = "PAKER2|" + now.AddMinutes(5).ToUnixTimeSeconds() + "|" + token + "|192.168.10.8:47322";
+    Check(LanQr.TryParse(legacy, out var old, now) && old!.Token == token, "old PAKER2 accepted");
+    Check(LanQrImage.Decode(LanQrImage.Render(legacy, 300), 300, 300)?.Token == token, "old QR image accepted");
+    foreach (var bad in new[] {
+        qr + "?x=1", qr + "#fragment", qr + "/", qr.Replace("://receive/", "://attacker@receive/"),
+        qr.Replace("://receive/", "://receive:443/"), qr.Replace("://receive/", "://other/"),
+        qr.Replace("paker-transfer:", "https:"), qr.Replace("/v1/", "/v2/"),
+        qr.Replace("192.168.10.8", "%31%39%32.168.10.8"),
+        qr.Replace("192.168.10.8:47322", "192.168.10.8:47322,192.168.10.8:47322"),
+        new string('A', 4096) })
+        Check(!LanQr.TryParse(bad, out _, now), "malformed URI accepted");
     var image = LanQrImage.Render(qr!, 300);
     var decoded = LanQrImage.Decode(image, 300, 300);
     Check(decoded?.Token == token && decoded.EndPoints.Count == 1, "real QR pixel round trip");
@@ -27,6 +39,33 @@ try
     for (int y = 0; y < 300; y++) for (int x = 0; x < 300; x++) rotated[x * 300 + 299 - y] = image[y * 300 + x];
     Check(LanQrImage.Decode(rotated, 300, 300)?.Token == token, "rotated QR image");
     Check(LanQrImage.Decode(new int[300 * 300], 300, 300) == null, "blank image recognized");
+    // Actual luminance frames, not a mock decoder: screen QR offset within a
+    // larger camera frame with a mild light gradient, and a rotated view.
+    const int fw = 960, fh = 720;
+    byte[] frame = new byte[fw * fh];
+    Array.Fill(frame, (byte)220);
+    for (int y = 0; y < 300; y++) for (int x = 0; x < 300; x++)
+    {
+        int gray = image[y * 300 + x] & 255;
+        frame[(y + 201) * fw + x + 401] = (byte)(gray == 0 ? 17 + x / 24 : 231 - y / 30);
+    }
+    Check(LanQr.TryParse(LanQrImage.DecodeLuma(frame, fw, fh), out var frameInvite) && frameInvite!.Token == token, "live frame QR");
+    var frame90 = new byte[frame.Length];
+    for (int y = 0; y < fh; y++) for (int x = 0; x < fw; x++) frame90[x * fh + fh - y - 1] = frame[y * fw + x];
+    Check(LanQr.TryParse(LanQrImage.DecodeLuma(frame90, fh, fw), out var rotatedInvite) && rotatedInvite!.Token == token, "rotated live frame QR");
+    Check(LanQrImage.DecodeLuma(new byte[fw * fh], fw, fh) == null, "blank luma frame");
+    Check(LanQrImage.DecodeLuma(new byte[8], fw, fh) == null, "short frame");
+    Check(LanQrImage.DecodeLuma(new byte[8], int.MaxValue, int.MaxValue) == null, "oversized frame");
+    var mark = LanSuccessMark.Render(128);
+    Check(mark.Length == 128 * 128 && mark[0] == 0 && mark.Any(p => ((uint)p >> 24) is > 0 and < 255), "transparent antialiased mark");
+    Check(mark.Any(p => (uint)p >> 24 == 255) && mark.Where(p => (uint)p >> 24 == 255).All(p => ((p >> 16) & 255) > ((p >> 8) & 255) && ((p >> 8) & 255) > (p & 255)), "orange success mark");
+    const string scannerInstruction = "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.";
+    foreach (var language in L.Languages)
+    {
+        L.Init(language.Code);
+        Check(!string.IsNullOrWhiteSpace(L.T(scannerInstruction)) && (language.Code == "pl" || L.T(scannerInstruction) != scannerInstruction), "scanner translation " + language.Code);
+    }
+    L.Init("pl");
     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
     using (var sender = new LanSender(source))
     {

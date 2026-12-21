@@ -249,7 +249,7 @@ internal sealed class ReceiveForm : Form
     private void SetStatus(string text, bool error = false, bool ok = false)
     {
         _status.Text = text;
-        _status.ForeColor = error ? Color.Firebrick : ok ? Color.SeaGreen : (Theme.IsDark ? Theme.Text : SystemColors.ControlText);
+        _status.ForeColor = error ? Color.Firebrick : (Theme.IsDark ? Theme.Text : SystemColors.ControlText);
     }
 
     // ───────── pobieranie ─────────

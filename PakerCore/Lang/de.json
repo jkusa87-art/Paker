@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  QR aus Bild lesen",
   "Kod QR": "QR-Code",
   "Odbierz": "Empfangen",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Richte die Kamera auf den QR-Code. Er wird automatisch erkannt.",
+  "Latarka": "Taschenlampe",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Ungültiger oder abgelaufener Paker-QR-Code.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "Das Gerät ist nicht im selben lokalen Netzwerk.",
+  "Połączyć się z urządzeniem {0}?": "Mit Gerät {0} verbinden?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Kamerazugriff verweigert. Wähle ein Bild oder gib den Code ein.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Kamera nicht verfügbar. Wähle ein Bild oder gib den Code ein.",
+  "Nie znaleziono kodu QR na zdjęciu.": "Kein QR-Code im Bild gefunden.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Bild konnte nicht gelesen werden. Erneut versuchen oder Code eingeben.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Beende den aktuellen Vorgang und versuche es erneut."
 }

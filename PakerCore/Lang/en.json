@@ -496,5 +496,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  Read QR from an image",
   "Kod QR": "QR code",
   "Odbierz": "Receive",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Point the camera at the QR code. It will be detected automatically.",
+  "Latarka": "Torch",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Invalid or expired Paker QR code.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "The device is not on the same local network.",
+  "Połączyć się z urządzeniem {0}?": "Connect to device {0}?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Camera permission denied. Choose an image or enter the code.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Camera unavailable. Choose an image or enter the code.",
+  "Nie znaleziono kodu QR na zdjęciu.": "No QR code found in the image.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Cannot read the image. Try again or enter the code.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Finish the current operation and try again."
 }

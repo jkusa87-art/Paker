@@ -106,7 +106,7 @@ internal sealed class SendForm : Form
         _hint = Lbl();
         _hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:");
         _code = Lbl(); _code.Font = new Font("Segoe UI", 44f, FontStyle.Bold); _code.ForeColor = Ui.Accent; _code.Margin = new Padding(0, 6, 0, 6);
-        _qr = new PictureBox { Size = new Size(200, 200), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.None, Visible = false, Margin = new Padding(0, 4, 0, 4) };
+        _qr = new PictureBox { Size = new Size(248, 248), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.None, Visible = false, Margin = new Padding(0, 4, 0, 4) };
         _thumb = new PictureBox { Size = new Size(132, 132), Anchor = AnchorStyles.None, SizeMode = PictureBoxSizeMode.Zoom, Visible = false };
         var mark = new Bitmap(128, 128); var markPixels = LanSuccessMark.Render(128);
         for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) mark.SetPixel(x, y, Color.FromArgb(markPixels[y * 128 + x]));
@@ -187,7 +187,7 @@ internal sealed class SendForm : Form
             {
                 try
                 {
-                    const int size = 240;
+                    const int size = 372;
                     var pixels = LanQrImage.Render(payload, size);
                     var bitmap = new Bitmap(size, size);
                     for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) bitmap.SetPixel(x, y, Color.FromArgb(pixels[y * size + x]));
@@ -200,7 +200,7 @@ internal sealed class SendForm : Form
         bool verifiedSuccess = st == LanSendState.Done && s.IntegrityVerified;
         _thumb.Visible = verifiedSuccess; _code.Visible = !verifiedSuccess; _hint.Visible = !verifiedSuccess;
         _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
-        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done && s.IntegrityVerified ? Color.SeaGreen : Color.Gray);
+        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done && s.IntegrityVerified ? Ui.Accent : Color.Gray);
 
         switch (st)
         {
@@ -220,7 +220,7 @@ internal sealed class SendForm : Form
                 break;
             case LanSendState.Done:
                 _status.Text = s.IntegrityVerified ? L.T("Przesłano pomyślnie") + " • 100%" : L.T("Odbiorca starszej wersji – brak weryfikacji zapisu.");
-                _status.ForeColor = s.IntegrityVerified ? Color.SeaGreen : ForeColorOf(this);
+                _status.ForeColor = ForeColorOf(this);
                 break;
             case LanSendState.Expired:
                 _status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");

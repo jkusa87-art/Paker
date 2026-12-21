@@ -8,6 +8,9 @@
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
     </provider>
   </application>
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
   <uses-permission android:name="android.permission.INTERNET" />
   <!-- „Pobierz plik” z komputera w tej samej sieci Wi-Fi -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
