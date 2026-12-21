@@ -61,7 +61,7 @@ Version: $VERSION
 Section: utils
 Priority: optional
 Architecture: amd64
-Maintainer: Jacek Kusa <j.kusa87@gmail.com>
+Maintainer: PakerSoft <j.kusa87@gmail.com>
 Installed-Size: $SIZE
 Depends: libc6, libgcc-s1, libstdc++6, zlib1g, libicu76 | libicu75 | libicu74 | libicu73 | libicu72 | libicu71 | libicu70 | libicu67 | libicu66, libfontconfig1, libx11-6, libice6, libsm6
 Recommends: xdg-utils
