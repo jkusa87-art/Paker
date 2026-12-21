@@ -65,7 +65,7 @@ jobs:
           test "$(dotnet --version)" = "$SDK"
       - run: dotnet workload install android
       - name: Compile isolated Android debug probe
-        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Debug -o test-native -p:LanTransferTest=true -p:AndroidPackageFormat=apk
+        run: dotnet publish PakerAndroid/PakerAndroid.csproj -c Debug -o test-native -p:LanTransferTest=true -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
       - name: Grant runner user access to emulator acceleration
         run: |
           test -e /dev/kvm
