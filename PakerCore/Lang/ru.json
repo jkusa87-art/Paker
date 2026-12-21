@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  Считать QR с изображения",
   "Kod QR": "QR-код",
   "Odbierz": "Получить",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Наведите камеру на QR-код. Он будет распознан автоматически.",
+  "Latarka": "Фонарик",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Недействительный или просроченный QR-код Paker.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "Устройство не находится в той же локальной сети.",
+  "Połączyć się z urządzeniem {0}?": "Подключиться к устройству {0}?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Доступ к камере запрещён. Выберите изображение или введите код.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Камера недоступна. Выберите изображение или введите код.",
+  "Nie znaleziono kodu QR na zdjęciu.": "На изображении не найден QR-код.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Не удалось прочитать изображение. Попробуйте снова или введите код.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Завершите текущую операцию и попробуйте снова."
 }

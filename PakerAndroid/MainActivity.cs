@@ -23,6 +23,9 @@ namespace Paker.Droid;
         "application/x-bzip2", "application/x-xz", "application/zstd", "application/x-lzip", "application/java-archive",
         "application/vnd.comicbook+zip", "application/vnd.comicbook-rar", "application/octet-stream",
     })]
+// Only the dedicated local-transfer URI, no broad web/HTTP filter.
+[IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
+    DataScheme = LanQr.LinkScheme, DataHost = LanQr.LinkHost, DataPathPrefix = "/v1/")]
 // „Udostępnij” → Spakuj w Pakerze
 [IntentFilter(new[] { Intent.ActionSend, Intent.ActionSendMultiple }, Categories = new[] { Intent.CategoryDefault },
     DataMimeType = "*/*", Label = "@string/pack_with_paker")]
@@ -353,9 +356,22 @@ public partial class MainActivity : Activity
     private async Task HandleIntent(Intent? intent)
     {
         if (intent == null) return;
+        bool transferLink = intent.Action == Intent.ActionView && intent.Data?.Scheme == LanQr.LinkScheme;
+        if (_handlingIntent || _lanReceiving || _lanSharing || _runningWork != 0 || _pending.Count != 0)
+        {
+            if (transferLink) Toast.MakeText(this, L.T("Zakończ bieżącą operację i spróbuj ponownie."), ToastLength.Long)?.Show();
+            return;
+        }
+        _handlingIntent = true;
         try
         {
-            if (intent.Action == Intent.ActionView && intent.Data != null)
+            if (transferLink)
+            {
+                // Consume before an await or activity recreation; never re-run a saved invitation.
+                Intent = new Intent(this, typeof(MainActivity));
+                await ReceiveLanLink(intent.Data!.ToString());
+            }
+            else if (intent.Action == Intent.ActionView && intent.Data != null)
                 await OpenArchiveUri(intent.Data);
             else if (intent.Action == Intent.ActionSend)
             {
@@ -373,6 +389,7 @@ public partial class MainActivity : Activity
         }
         finally
         {
+            _handlingIntent = false;
             Intent = new Intent(this, typeof(MainActivity)); // nie powtarzaj akcji po powrocie
         }
     }
@@ -390,6 +407,13 @@ public partial class MainActivity : Activity
 
     /// <summary>Uruchamia operację z oknem postępu; gdy potrzebne hasło – pyta i ponawia.</summary>
     private async Task<(bool ok, T? result)> Run<T>(string title, Func<string?, Busy, CancellationToken, T> work, bool usePassword = true, bool indeterminate = false, LiftMode lift = LiftMode.Steady)
+    {
+        _runningWork++;
+        try { return await RunCore(title, work, usePassword, indeterminate, lift); }
+        finally { _runningWork--; }
+    }
+
+    private async Task<(bool ok, T? result)> RunCore<T>(string title, Func<string?, Busy, CancellationToken, T> work, bool usePassword, bool indeterminate, LiftMode lift)
     {
         bool wrong = false;
         while (true)

@@ -83,6 +83,14 @@ public partial class MainActivity
     /// <summary>Okno z kodem – działa, dopóki komputer nie pobierze pliku, kod nie wygaśnie albo użytkownik nie zakończy.</summary>
     private async Task ShareOnNetwork(string file, string name)
     {
+        if (_lanSharing || _lanReceiving) return;
+        _lanSharing = true;
+        try { await ShareOnNetworkCore(file, name); }
+        finally { _lanSharing = false; }
+    }
+
+    private async Task ShareOnNetworkCore(string file, string name)
+    {
         // Wiele telefonów odfiltrowuje pakiety rozgłoszeniowe (wyszukiwanie z komputera), gdy nie ma tej blokady.
         WifiManager.MulticastLock? mlock = null;
         try
@@ -108,7 +116,7 @@ public partial class MainActivity
         code.SetTextColor(Orange);
         code.LetterSpacing = 0.25f;
         var qr = new ImageView(this) { Visibility = ViewStates.Gone };
-        qr.LayoutParameters = new LinearLayout.LayoutParams(Dp(200), Dp(200)) { Gravity = GravityFlags.Center };
+        qr.LayoutParameters = new LinearLayout.LayoutParams(Dp(248), Dp(248)) { Gravity = GravityFlags.Center };
         Bitmap? qrBitmap = null; string? qrPayload = null;
         var thumb = new ImageView(this) { Visibility = ViewStates.Gone };
         thumb.LayoutParameters = new LinearLayout.LayoutParams(Dp(132), Dp(132)) { Gravity = GravityFlags.Center };
@@ -177,7 +185,7 @@ public partial class MainActivity
                     qr.SetImageDrawable(null); qrBitmap?.Dispose(); qrBitmap = null; qrPayload = payload;
                     if (payload != null)
                     {
-                        try { const int size = 240; qrBitmap = Bitmap.CreateBitmap(LanQrImage.Render(payload, size), size, size, Bitmap.Config.Argb8888!); qr.SetImageBitmap(qrBitmap); }
+                        try { const int size = 372; qrBitmap = Bitmap.CreateBitmap(LanQrImage.Render(payload, size), size, size, Bitmap.Config.Argb8888!); qr.SetImageBitmap(qrBitmap); }
                         catch { qrPayload = null; }
                     }
                 }
@@ -186,12 +194,12 @@ public partial class MainActivity
                 thumb.Visibility = verifiedSuccess ? ViewStates.Visible : ViewStates.Gone;
                 code.Visibility = howTo.Visibility = verifiedSuccess ? ViewStates.Gone : ViewStates.Visible;
                 code.Text = active ? s.Code : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
-                code.SetTextColor(active ? Orange : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.Gray);
+                code.SetTextColor(active ? Orange : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#E8711C") : Color.Gray);
                 bar.Visibility = st == LanSendState.Sending ? ViewStates.Visible : ViewStates.Gone;
                 neutral.Visibility = st is LanSendState.Expired or LanSendState.Locked || st == LanSendState.Waiting && s.LastTransferFailed ? ViewStates.Visible : ViewStates.Gone;
                 negative.Text = active ? L.T("Zakończ") : L.T("Zamknij");
                 status.SetTextColor(st is LanSendState.Locked || (st == LanSendState.Waiting && (s.LastTransferFailed || s.AttemptsLeft < LanProtocol.MaxAttempts))
-                    ? Color.ParseColor("#B22222") : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.DarkGray);
+                    ? Color.ParseColor(Dark ? "#FF9A92" : "#B22222") : Color.ParseColor(Dark ? "#F0F0F0" : "#333333"));
                 switch (st)
                 {
                     case LanSendState.Waiting:

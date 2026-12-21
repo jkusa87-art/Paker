@@ -11,16 +11,33 @@ public partial class MainActivity
 {
     private const string PrefLastAddress = "lastPcAddress";
 
-    private async Task ReceiveFromComputer()
+    private bool _lanReceiving;
+    private bool _lanSharing;
+    private int _runningWork;
+    private bool _handlingIntent;
+
+    private async Task<bool> CheckReceiveStorage()
     {
-        // Android 9 i starsze: zapis do Pobranych wymaga zgody
         if (!OperatingSystem.IsAndroidVersionAtLeast(29) &&
             CheckSelfPermission(Android.Manifest.Permission.WriteExternalStorage) != Permission.Granted)
         {
             RequestPermissions(new[] { Android.Manifest.Permission.WriteExternalStorage }, 1);
             await Dialogs.Info(this, L.T("Uprawnienia"), L.T("Zezwól Pakerowi na zapis plików i spróbuj ponownie."));
-            return;
+            return false;
         }
+        return true;
+    }
+
+    private async Task ReceiveFromComputer()
+    {
+        if (_lanReceiving || _lanSharing || _runningWork != 0 || _handlingIntent || _pending.Count != 0) return;
+        _lanReceiving = true;
+        try { if (await CheckReceiveStorage()) await ReceiveFromComputerCore(); }
+        finally { _lanReceiving = false; }
+    }
+
+    private async Task ReceiveFromComputerCore()
+    {
 
         while (true)
         {
@@ -47,13 +64,8 @@ public partial class MainActivity
             if (c == peers.Count + 1 || c == peers.Count + 2)
             {
                 var invitation = await ReadLanQr(c == peers.Count + 1);
-                var endpoint = invitation?.EndPoints.FirstOrDefault(e => LanQr.IsLocalPeer(e.Address));
-                if (endpoint == null || invitation == null)
-                {
-                    await Dialogs.Info(this, L.T("Kod QR"), L.T("Nie rozpoznano ważnego kodu QR z tej sieci."));
-                    continue;
-                }
-                await DownloadFrom(endpoint, endpoint.Address.ToString(), invitation.Token);
+                if (invitation == null) continue;
+                await ReceiveInvitation(invitation);
                 return;
             }
 
@@ -74,57 +86,127 @@ public partial class MainActivity
         }
     }
 
+    // Same confirmation path for internal scanner, gallery and an external URI.
+    // The local subnet and expiry are checked again after the user confirms.
+    private async Task ReceiveInvitation(LanQrInvitation invitation)
+    {
+        var endpoint = invitation.EndPoints.FirstOrDefault(e => LanQr.IsLocalPeer(e.Address));
+        if (endpoint == null)
+        {
+            await Dialogs.Info(this, L.T("Kod QR"), L.T("Urządzenie nie jest w tej samej sieci lokalnej."));
+            return;
+        }
+        if (invitation.Expires <= DateTimeOffset.UtcNow)
+        {
+            await Dialogs.Info(this, L.T("Kod QR"), L.T("Nieprawidłowy lub wygasły kod QR Pakera."));
+            return;
+        }
+        // Do not dial a network endpoint or reveal a token merely because
+        // another app handed us a URI. The file offer has its own confirmation.
+        if (!await Dialogs.Confirm(this, L.T("Kod QR"), L.F("Połączyć się z urządzeniem {0}?", endpoint.Address),
+                L.T("Odbierz"), L.T("Anuluj"))) return;
+        if (invitation.Expires <= DateTimeOffset.UtcNow || !LanQr.IsLocalPeer(endpoint.Address))
+        {
+            await Dialogs.Info(this, L.T("Kod QR"), L.T("Nieprawidłowy lub wygasły kod QR Pakera."));
+            return;
+        }
+        await DownloadFrom(endpoint, endpoint.Address.ToString(), invitation.Token);
+    }
+
+    private async Task ReceiveLanLink(string payload)
+    {
+        if (!LanQr.TryParse(payload, out var invitation) || invitation == null)
+        {
+            await Dialogs.Info(this, L.T("Kod QR"), L.T("Nieprawidłowy lub wygasły kod QR Pakera."));
+            return;
+        }
+        _lanReceiving = true;
+        try { if (await CheckReceiveStorage()) await ReceiveInvitation(invitation); }
+        finally { _lanReceiving = false; }
+    }
+
     private async Task<LanQrInvitation?> ReadLanQr(bool camera)
     {
-        string? path = null;
-        Android.Net.Uri? uri = null;
         try
         {
+            string? payload;
             if (camera)
             {
-                var dir = System.IO.Path.Combine(CacheRoot, "qr");
-                Directory.CreateDirectory(dir);
-                path = System.IO.Path.Combine(dir, Guid.NewGuid().ToString("N") + ".jpg");
-                using (File.Create(path)) { }
-                uri = Storage.ProviderUri(this, path);
-                var intent = new Intent(Android.Provider.MediaStore.ActionImageCapture);
-                intent.PutExtra(Android.Provider.MediaStore.ExtraOutput, uri);
-                intent.ClipData = ClipData.NewRawUri("QR", uri);
-                intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission);
-                if (await StartForResult(intent, allowEmptyResult: true) == null) return null;
-                if (new FileInfo(path).Length == 0) return null;
+                var response = await StartForResult(new Intent(this, typeof(LanQrScanActivity)));
+                if (response == null) return null; // user canceled, no error toast
+                var error = response.GetStringExtra(LanQrScanActivity.ErrorKey);
+                if (error != null)
+                {
+                    await Dialogs.Info(this, L.T("Kod QR"), L.T(error == "permission"
+                        ? "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod."
+                        : "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod."));
+                    return null;
+                }
+                payload = response.GetStringExtra(LanQrScanActivity.PayloadKey);
             }
             else
             {
-                var intent = new Intent(Intent.ActionOpenDocument);
+                using var intent = new Intent(Intent.ActionOpenDocument);
                 intent.AddCategory(Intent.CategoryOpenable);
                 intent.SetType("image/*");
-                uri = (await StartForResult(intent))?.Data;
+                var uri = (await StartForResult(intent))?.Data;
                 if (uri == null) return null;
+                payload = await Task.Run(() => DecodeQrPhoto(uri));
             }
-            var imageUri = uri!;
-            return await Task.Run(() =>
-            {
-                using var bounds = new Android.Graphics.BitmapFactory.Options { InJustDecodeBounds = true };
-                using (var input = ContentResolver!.OpenInputStream(imageUri)) Android.Graphics.BitmapFactory.DecodeStream(input, null, bounds);
-                if (bounds.OutWidth <= 0 || bounds.OutHeight <= 0) return null;
-                int sample = 1;
-                while (Math.Max(bounds.OutWidth, bounds.OutHeight) / sample > 1800) sample *= 2;
-                using var options = new Android.Graphics.BitmapFactory.Options { InSampleSize = sample };
-                using var stream = ContentResolver!.OpenInputStream(imageUri);
-                using var bitmap = Android.Graphics.BitmapFactory.DecodeStream(stream, null, options);
-                if (bitmap == null || (long)bitmap.Width * bitmap.Height > 4_000_000) return null;
-                var pixels = new int[bitmap.Width * bitmap.Height];
-                bitmap.GetPixels(pixels, 0, bitmap.Width, 0, 0, bitmap.Width, bitmap.Height);
-                return LanQrImage.Decode(pixels, bitmap.Width, bitmap.Height);
-            });
+            if (LanQr.TryParse(payload, out var invitation)) return invitation;
+            await Dialogs.Info(this, L.T("Kod QR"), L.T(payload == null
+                ? "Nie znaleziono kodu QR na zdjęciu."
+                : "Nieprawidłowy lub wygasły kod QR Pakera."));
         }
-        catch { return null; }
-        finally
+        catch
         {
-            if (camera && uri != null) try { RevokeUriPermission(uri, ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission); } catch { }
-            if (path != null) try { File.Delete(path); } catch { }
+            // Never leak session payload or image metadata in a diagnostic.
+            await Dialogs.Info(this, L.T("Kod QR"), L.T("Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod."));
         }
+        return null;
+    }
+
+    private string? DecodeQrPhoto(Android.Net.Uri imageUri)
+    {
+        using var bounds = new Android.Graphics.BitmapFactory.Options { InJustDecodeBounds = true };
+        using (var input = ContentResolver!.OpenInputStream(imageUri))
+            Android.Graphics.BitmapFactory.DecodeStream(input, null, bounds);
+        if (bounds.OutWidth <= 0 || bounds.OutHeight <= 0 || bounds.OutWidth > 24000 || bounds.OutHeight > 24000 ||
+            (long)bounds.OutWidth * bounds.OutHeight > 100_000_000) throw new IOException("Image bounds");
+
+        string? Read(Android.Graphics.Bitmap? bitmap)
+        {
+            if (bitmap == null || (long)bitmap.Width * bitmap.Height > 4_000_000) return null;
+            var pixels = new int[bitmap.Width * bitmap.Height];
+            bitmap.GetPixels(pixels, 0, bitmap.Width, 0, 0, bitmap.Width, bitmap.Height);
+            return LanQrImage.DecodeText(pixels, bitmap.Width, bitmap.Height);
+        }
+
+        int sample = 1;
+        while ((long)((bounds.OutWidth + sample - 1) / sample) * ((bounds.OutHeight + sample - 1) / sample) > 4_000_000) sample *= 2;
+        using (var options = new Android.Graphics.BitmapFactory.Options { InSampleSize = sample })
+        using (var stream = ContentResolver!.OpenInputStream(imageUri))
+        using (var bitmap = Android.Graphics.BitmapFactory.DecodeStream(stream, null, options))
+        {
+            var found = Read(bitmap);
+            if (found != null) return found;
+        }
+
+        // If a QR is small on a high-resolution photo of a monitor, the first
+        // pass may have erased its modules. Retry a bounded central crop at
+        // higher resolution, not an unbounded allocation of the original photo.
+        if (sample <= 1) return null;
+#pragma warning disable CS0618
+        using var regionStream = ContentResolver!.OpenInputStream(imageUri);
+        using var decoder = Android.Graphics.BitmapRegionDecoder.NewInstance(regionStream!, false);
+#pragma warning restore CS0618
+        if (decoder == null) return null;
+        int w = Math.Min(1900, bounds.OutWidth), h = Math.Min(1900, bounds.OutHeight);
+        int x = (bounds.OutWidth - w) / 2, y = (bounds.OutHeight - h) / 2;
+        using var rect = new Android.Graphics.Rect(x, y, x + w, y + h);
+        using var cropOptions = new Android.Graphics.BitmapFactory.Options { InSampleSize = 1 };
+        using var crop = decoder.DecodeRegion(rect, cropOptions);
+        return Read(crop);
     }
 
     private async Task DownloadFrom(IPEndPoint ep, string pcName, string? qrToken = null)

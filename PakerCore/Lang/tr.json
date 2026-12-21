@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  Görüntüden QR oku",
   "Kod QR": "QR kodu",
   "Odbierz": "Al",
-  "OK": "Tamam"
+  "OK": "Tamam",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Kamerayı QR koduna yöneltin. Kod otomatik olarak algılanır.",
+  "Latarka": "El feneri",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Geçersiz veya süresi dolmuş Paker QR kodu.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "Cihaz aynı yerel ağda değil.",
+  "Połączyć się z urządzeniem {0}?": "{0} cihazına bağlanılsın mı?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Kamera izni reddedildi. Bir resim seçin veya kodu girin.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Kamera kullanılamıyor. Bir resim seçin veya kodu girin.",
+  "Nie znaleziono kodu QR na zdjęciu.": "Resimde QR kodu bulunamadı.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Resim okunamadı. Tekrar deneyin veya kodu girin.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Geçerli işlemi tamamlayıp tekrar deneyin."
 }

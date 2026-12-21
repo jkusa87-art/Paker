@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  Lire le QR depuis une image",
   "Kod QR": "Code QR",
   "Odbierz": "Recevoir",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Dirigez la caméra vers le code QR. Il sera détecté automatiquement.",
+  "Latarka": "Lampe",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Code QR Paker invalide ou expiré.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "L’appareil n’est pas sur le même réseau local.",
+  "Połączyć się z urządzeniem {0}?": "Se connecter à l’appareil {0} ?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Accès à la caméra refusé. Choisissez une image ou saisissez le code.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Caméra indisponible. Choisissez une image ou saisissez le code.",
+  "Nie znaleziono kodu QR na zdjęciu.": "Aucun code QR trouvé dans l’image.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Impossible de lire l’image. Réessayez ou saisissez le code.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Terminez l’opération en cours et réessayez."
 }

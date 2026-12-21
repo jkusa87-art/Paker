@@ -495,5 +495,15 @@
   "🖼  Odczytaj QR ze zdjęcia": "🖼  Načítať QR z obrázka",
   "Kod QR": "QR kód",
   "Odbierz": "Prijať",
-  "OK": "OK"
+  "OK": "OK",
+  "Skieruj aparat na kod QR. Odczyt nastąpi automatycznie.": "Namierte fotoaparát na QR kód. Rozpozná sa automaticky.",
+  "Latarka": "Svietidlo",
+  "Nieprawidłowy lub wygasły kod QR Pakera.": "Neplatný alebo vypršaný QR kód Pakeru.",
+  "Urządzenie nie jest w tej samej sieci lokalnej.": "Zariadenie nie je v rovnakej miestnej sieti.",
+  "Połączyć się z urządzeniem {0}?": "Pripojiť sa k zariadeniu {0}?",
+  "Brak zgody na aparat. Możesz wybrać zdjęcie lub wpisać kod.": "Prístup k fotoaparátu odmietnutý. Vyberte obrázok alebo zadajte kód.",
+  "Aparat niedostępny. Możesz wybrać zdjęcie lub wpisać kod.": "Fotoaparát nie je dostupný. Vyberte obrázok alebo zadajte kód.",
+  "Nie znaleziono kodu QR na zdjęciu.": "Na obrázku sa nenašiel QR kód.",
+  "Nie można odczytać obrazu. Spróbuj ponownie lub wpisz kod.": "Obrázok sa nedá načítať. Skúste znova alebo zadajte kód.",
+  "Zakończ bieżącą operację i spróbuj ponownie.": "Dokončite aktuálnu operáciu a skúste znova."
 }
