@@ -7,6 +7,21 @@ using Paker.Core;
 
 if (args is ["--send", var inviteFile]) { await AndroidUiHost.Send(inviteFile); return; }
 if (args is ["--receive", var pin]) { await AndroidUiHost.Receive(pin); return; }
+if (args is ["--verify-video-frame", var videoFramePath, var videoReferencePath])
+{
+    var videoFrame = ReadFrame(videoFramePath, true);
+    var videoReference = ReadFrame(videoReferencePath);
+    if (videoFrame.W != videoReference.W || videoFrame.H != videoReference.H ||
+        videoFrame.Pixels.Length != (long)videoFrame.W*videoFrame.H*3/2)
+        throw new InvalidDataException("Unexpected decoded fixture video dimensions");
+    var videoCode = LanQrImage.DecodeLuma(
+        videoFrame.Pixels.AsSpan(0, videoFrame.W*videoFrame.H).ToArray(), videoFrame.W, videoFrame.H);
+    var originalCode = LanQrImage.DecodeLuma(videoReference.Pixels, videoReference.W, videoReference.H);
+    if (videoCode != originalCode || !LanQr.TryParse(videoCode, out _))
+        throw new InvalidDataException("Video encoding changed the test QR");
+    Console.WriteLine("Fixture video frame preserves exact valid invitation");
+    return;
+}
 if (args is ["--inspect-frame", var framePath, var referencePath])
 {
     // Private runner diagnostic. Never write image pixels, URL, endpoint or
