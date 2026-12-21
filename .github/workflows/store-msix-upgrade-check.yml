@@ -1,0 +1,82 @@
+name: Store MSIX upgrade compatibility 1.8.5 to 1.8.19
+on:
+  push:
+    branches: [store-msix-upgrade-v1.8.5-to-v1.8.19]
+    paths: ['.github/workflows/store-msix-upgrade-check.yml']
+permissions: {}
+jobs:
+  upgrade:
+    if: github.repository == 'jkusa87-art/Paker' && github.ref == 'refs/heads/store-msix-upgrade-v1.8.5-to-v1.8.19'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Verify release bytes and install test-signed copies on disposable runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'paker-msix-upgrade'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $identity = 'JacekKusa.Paker'
+          $publisher = 'CN=40E89852-A1EC-4C78-9613-D5CF88CF9602'
+          $cases = @(
+            @{Version='1.8.5'; Hash='32b873bb059976176d54362fc81af1c6b8498ff5659f19176fcdfb8156bd1ae5'},
+            @{Version='1.8.19'; Hash='b1136191dfcb45871419f1e231d70843173c21d18b4b08d2be4bd61639cc2894'}
+          )
+          $cert = $null
+          try {
+            if (Get-AppxPackage -Name $identity) { throw 'Runner already contains Paker' }
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+            if (-not $signtool) { throw 'Windows SDK signtool unavailable' }
+            $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $publisher -CertStoreLocation 'Cert:\CurrentUser\My' -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(1)
+            $cer = Join-Path $root 'temporary-test.cer'
+            Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+            Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+            $installedFamily = $null
+            $marker = $null
+            foreach ($case in $cases) {
+              $v = $case.Version
+              $name = "Paker-$v-Store.msix"
+              $original = Join-Path $root $name
+              Invoke-WebRequest -Uri "https://github.com/jkusa87-art/Paker/releases/download/v$v/$name" -OutFile $original -MaximumRedirection 5
+              if ((Get-FileHash $original -Algorithm SHA256).Hash.ToLowerInvariant() -ne $case.Hash) { throw "Original digest mismatch: $v" }
+              $zip = [IO.Compression.ZipFile]::OpenRead($original)
+              try {
+                $entry = $zip.GetEntry('AppxManifest.xml')
+                if (-not $entry -or $entry.Length -gt 1000000) { throw 'Missing or oversized manifest' }
+                $reader = [IO.StreamReader]::new($entry.Open())
+                try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+                $id = $manifest.Package.Identity
+                if ($id.Name -cne $identity -or $id.Publisher -cne $publisher -or $id.Version -ne "$v.0" -or $id.ProcessorArchitecture -ne 'x64') { throw 'Manifest mismatch' }
+              } finally { $zip.Dispose() }
+              $copy = Join-Path $root "test-$v.msix"
+              Copy-Item $original $copy
+              & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copy
+              if ($LASTEXITCODE -ne 0) { throw "Test signing failed: $v" }
+              & $signtool.FullName verify /pa $copy
+              if ($LASTEXITCODE -ne 0) { throw "Test signature verification failed: $v" }
+              Add-AppxPackage -Path $copy -ErrorAction Stop
+              $installed = @(Get-AppxPackage -Name $identity)
+              if ($installed.Count -ne 1 -or $installed[0].Version.ToString() -ne "$v.0" -or $installed[0].Architecture.ToString() -ne 'X64' -or $installed[0].Publisher -cne $publisher) { throw "Registration mismatch: $v" }
+              if (-not (Test-Path (Join-Path $installed[0].InstallLocation 'Paker.exe'))) { throw 'Missing installed executable' }
+              if (-not $installedFamily) {
+                $installedFamily = $installed[0].PackageFamilyName
+                $localState = Join-Path $env:LOCALAPPDATA "Packages\$installedFamily\LocalState"
+                New-Item -ItemType Directory -Path $localState -Force | Out-Null
+                $marker = Join-Path $localState 'upgrade-ci-marker.txt'
+                Set-Content -LiteralPath $marker -Value 'paker-upgrade-test' -NoNewline
+              } else {
+                if ($installed[0].PackageFamilyName -cne $installedFamily) { throw 'Package family changed' }
+                if ((Get-Content -LiteralPath $marker -Raw) -cne 'paker-upgrade-test') { throw 'Application data not retained' }
+              }
+              if ((Get-FileHash $original -Algorithm SHA256).Hash.ToLowerInvariant() -ne $case.Hash) { throw 'Original package changed' }
+              Write-Host "VERIFIED install $v x64; original release untouched"
+            }
+            Write-Host 'UPGRADE VERIFIED: same package family, newer version and retained LocalState'
+          } finally {
+            Get-AppxPackage -Name $identity | Remove-AppxPackage -ErrorAction SilentlyContinue
+            if ($cert) {
+              Remove-Item "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+              Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+            }
+            Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+          }
