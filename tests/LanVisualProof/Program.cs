@@ -109,7 +109,21 @@ internal static class Program
             Check(File.ReadAllBytes(Path.Combine(destination, Path.GetFileName(file))).SequenceEqual(bytes), "Final destination bytes differ");
             Check(!Field<PictureBox>(send, "_qr").Visible && !Field<Label>(send, "_code").Visible && !Field<Label>(send, "_hint").Visible,
                 "Sender QR/PIN/announcement still visible after success");
-            Check(Field<Label>(send, "_status").Text.Contains("100%") && Field<Label>(receive, "_status").Text.Contains("100%"), "Success percentage missing");
+            // Both Visible flags can change during synchronous layout/redraw before
+            // the rest of the same view update. Require the final texts to settle.
+            var sendStatus = Field<Label>(send, "_status");
+            var receiveStatus = Field<Label>(receive, "_status");
+            try
+            {
+                PumpUntil(() => sendStatus.Text.Contains("100%") && receiveStatus.Text.Contains("100%") &&
+                    Field<Button>(receive, "_show").Visible, "Success percentage or Open folder missing");
+            }
+            catch (TimeoutException)
+            {
+                Console.WriteLine("Synthetic sender status: " + sendStatus.Text);
+                Console.WriteLine("Synthetic receiver status: " + receiveStatus.Text);
+                throw;
+            }
             Check(Field<Label>(send, "_info").Text.Contains(Path.GetFileName(file)) && Field<Label>(receive, "_status").Text.Contains(Path.GetFileName(file)), "Filename missing");
             Check(Field<Button>(receive, "_show").Visible, "Open folder button missing");
 
