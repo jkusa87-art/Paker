@@ -53,10 +53,14 @@ if (args is ["--inspect-frame", var framePath, var referencePath])
 if (args.Length != 1) throw new ArgumentException("Supply a PNG output path");
 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 var payload = LanQr.Create(new[] { IPAddress.Parse("10.0.2.2") }, 47322, token, DateTime.UtcNow.AddMinutes(9))!;
-// Actual previous sample was 1280x720, with dark/light luma present but
-// ZXing was unable to decode the scaled square image. Use the actual preview
-// aspect and size, reducing distortion from the emulator's image scaler.
-const int side = 512, width = 1280, height = 720;
+// The imagefile camera fixture is rendered through the emulator's sensor
+// orientation. On the 1280x720 camera callback, a 1280x720 source with a
+// 407x407 dark QR extent instead produced 723x229 dark pixels: exactly the
+// horizontal and vertical scale of rotating the source and then stretching
+// 720x1280 to 1280x720. Use the sensor-oriented portrait source so that a
+// quarter turn preserves square QR modules at the actual callback size.
+// This only changes CI's synthetic camera input, never production decoding.
+const int side = 512, width = 720, height = 1280;
 var pixels = LanQrImage.Render(payload, side);
 var luma = new byte[width * height];
 Array.Fill(luma, (byte)255);
@@ -64,6 +68,20 @@ for (int y = 0; y < side; y++) for (int x = 0; x < side; x++)
     luma[(y + (height - side) / 2) * width + x + (width - side) / 2] = (byte)(pixels[y * side + x] & 255);
 if (!LanQr.TryParse(LanQrImage.DecodeLuma(luma, width, height), out var invite) || invite!.Token != token)
     throw new InvalidOperationException("Fixture is not a valid camera image");
+// Validate the expected sensor orientation independently before launching
+// Android. This host-side check cannot replace the actual Activity callback.
+foreach (bool clockwise in new[] { true, false })
+{
+    var landscape = new byte[luma.Length];
+    for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
+    {
+        int u = clockwise ? height - 1 - y : y;
+        int v = clockwise ? x : width - 1 - x;
+        landscape[v * height + u] = luma[y * width + x];
+    }
+    if (!LanQr.TryParse(LanQrImage.DecodeLuma(landscape, height, width), out var rotated) || rotated!.Token != token)
+        throw new InvalidOperationException("Sensor-oriented fixture is not a valid camera image");
+}
 // Local runner-only reference for objective frame diagnostics, never uploaded.
 using (var reference = new BinaryWriter(File.Create(args[0] + ".luma.bin")))
 {
