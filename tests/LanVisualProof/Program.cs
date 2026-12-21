@@ -22,6 +22,10 @@ internal static class Program
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        // The shipping GUI runs a WinForms message loop. Install its context
+        // explicitly in this STA harness so awaited form continuations cannot
+        // race the test on a pool thread before the final UI cleanup.
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         L.Init("en");
         if (args.Length != 1) throw new ArgumentException("Supply screenshot output directory");
         string evidence = Path.GetFullPath(args[0]);
@@ -54,6 +58,8 @@ internal static class Program
             null, new object[] { fileOrFolder }, null)!;
     private static T Field<T>(Form form, string name) where T : class
         => (T)form.GetType().GetField(name, Instance)!.GetValue(form)!;
+    private static bool Busy(Form form)
+        => (bool)form.GetType().GetField("_busy", Instance)!.GetValue(form)!;
     private static void Check(bool ok, string detail)
     { if (!ok) throw new InvalidOperationException(detail); }
     private static void PumpUntil(Func<bool> ready, string detail)
@@ -116,12 +122,16 @@ internal static class Program
             try
             {
                 PumpUntil(() => sendStatus.Text.Contains("100%") && receiveStatus.Text.Contains("100%") &&
-                    Field<Button>(receive, "_show").Visible, "Success percentage or Open folder missing");
+                    Field<Button>(receive, "_show").Visible && !Busy(receive) &&
+                    Field<TextBox>(receive, "_code").Text.Length == 0 && !Field<ProgressBar>(receive, "_bar").Visible &&
+                    Field<Button>(receive, "_get").Enabled, "Final receiver cleanup, success percentage or Open folder missing");
             }
             catch (TimeoutException)
             {
                 Console.WriteLine("Synthetic sender status: " + sendStatus.Text);
                 Console.WriteLine("Synthetic receiver status: " + receiveStatus.Text);
+                Console.WriteLine("Receiver busy=" + Busy(receive) + ", pin length=" + Field<TextBox>(receive, "_code").Text.Length +
+                    ", progress visible=" + Field<ProgressBar>(receive, "_bar").Visible);
                 throw;
             }
             Check(Field<Label>(send, "_info").Text.Contains(Path.GetFileName(file)) && Field<Label>(receive, "_status").Text.Contains(Path.GetFileName(file)), "Filename missing");
