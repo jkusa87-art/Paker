@@ -163,13 +163,13 @@ public partial class MainActivity
             {
                 var st = s.State;
                 bool active = st is LanSendState.Waiting or LanSendState.Sending;
-                code.Text = active ? s.Code : "—";
-                code.SetTextColor(active ? Orange : st == LanSendState.Done ? Color.ParseColor("#2E8B57") : Color.Gray);
+                code.Text = active ? s.Code : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
+                code.SetTextColor(active ? Orange : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.Gray);
                 bar.Visibility = st == LanSendState.Sending ? ViewStates.Visible : ViewStates.Gone;
                 neutral.Visibility = st is LanSendState.Expired or LanSendState.Locked ? ViewStates.Visible : ViewStates.Gone;
                 negative.Text = active ? L.T("Zakończ") : L.T("Zamknij");
                 status.SetTextColor(st is LanSendState.Locked || (st == LanSendState.Waiting && s.AttemptsLeft < LanProtocol.MaxAttempts)
-                    ? Color.ParseColor("#B22222") : st == LanSendState.Done ? Color.ParseColor("#2E8B57") : Color.DarkGray);
+                    ? Color.ParseColor("#B22222") : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#2E8B57") : Color.DarkGray);
                 switch (st)
                 {
                     case LanSendState.Waiting:
@@ -183,7 +183,7 @@ public partial class MainActivity
                         status.Text = L.F("Wysyłanie do {0}… {1} z {2}", s.Receiver ?? "", Ui.Size(s.BytesSent), Ui.Size(s.FileSize));
                         break;
                     case LanSendState.Done:
-                        status.Text = L.T("Gotowe! Drugie urządzenie odebrało plik.");
+                        status.Text = s.IntegrityVerified ? L.T("Przesłano pomyślnie") : L.T("Odbiorca starszej wersji – brak weryfikacji zapisu.");
                         break;
                     case LanSendState.Expired:
                         status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");

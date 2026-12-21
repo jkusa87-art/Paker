@@ -271,7 +271,7 @@ internal sealed class ReceiveForm : Form
                 _bar.Value = total == 0 ? 1000 : (int)Math.Clamp(b * 1000 / total, 0, 1000);
                 SetStatus(L.F("Pobieranie: {0}… {1} z {2}", Path.GetFileName(final), Ui.Size(b), Ui.Size(total)));
             });
-            var res = await Task.Run(() => LanReceiver.ReceiveAsync(ep, code, (name, size) =>
+            Stream Open(string name, long size)
             {
                 try
                 {
@@ -282,21 +282,47 @@ internal sealed class ReceiveForm : Form
                 catch { /* dysk sieciowy itp. – nie sprawdzamy */ }
                 total = size;
                 final = UniquePath(Path.Combine(dir, name));
-                part = final + ".paker-part";
-                return new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16);
-            }, progress, _transfer.Token));
+                part = Path.Combine(dir, ".paker-" + Guid.NewGuid().ToString("N") + ".part");
+                return new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16);
+            }
+            var token = _transfer.Token;
+            Task<bool> Confirm(string text)
+            {
+                var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                BeginInvoke(() => { try { tcs.TrySetResult(!token.IsCancellationRequested && MessageBox.Show(this, text, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes); } catch (Exception ex) { tcs.TrySetException(ex); } });
+                return tcs.Task.WaitAsync(token);
+            }
+            Task Commit(string? expected, CancellationToken ct)
+            {
+                ct.ThrowIfCancellationRequested();
+                var digest = expected ?? LanSavedFile.Digest(part!, ct);
+                var target = UniquePath(final!);
+                File.Move(part!, target);
+                part = null;
+                try { LanSavedFile.Check(target, digest, ct); }
+                catch { try { File.Delete(target); } catch { } throw; }
+                final = target;
+                return Task.CompletedTask;
+            }
+            var res = await Task.Run(() => LanReceiver.ReceiveVerifiedAsync(ep, code,
+                (offer, ct) => Confirm(L.F("Odebrać {0} ({1}) od {2}?", offer.FileName, Ui.Size(offer.Size), offer.Sender)),
+                offer => Open(offer.FileName, offer.Size), (_, digest, ct) => Commit(digest, ct), progress, token));
+            if (res.Status == LanReceiveStatus.ProtocolUnavailable && await Confirm(L.T("Starsza wersja Pakera. Odebrać bez zdalnej weryfikacji integralności?")))
+                res = await Task.Run(() => LanReceiver.ReceiveAsync(ep, code, Open, progress, token, () => Commit(null, token)));
 
             switch (res.Status)
             {
                 case LanReceiveStatus.Ok:
-                    File.Move(part!, final = UniquePath(final!));
-                    part = null;
                     _lastFile = final;
                     _bar.Value = 1000;
-                    SetStatus(L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: true);
+                    SetStatus((res.Verified && res.SenderConfirmed ? "👍 " + L.T("Przesłano pomyślnie") : L.T("Zapisano lokalnie – brak pełnego potwierdzenia nadawcy")) + "\n" + L.F("Odebrano: {0} ({1})", Path.GetFileName(final), Ui.Size(res.Size)) + "\n" + L.F("Zapisano w: {0}", dir), ok: res.Verified && res.SenderConfirmed);
                     _show.Visible = true;
                     _code.Text = "";
                     try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
+                    break;
+                case LanReceiveStatus.Declined:
+                case LanReceiveStatus.ProtocolUnavailable:
+                    SetStatus(L.T("Odbiór anulowany."));
                     break;
                 case LanReceiveStatus.WrongCode when res.AttemptsLeft > 0:
                     SetStatus(L.F("Zły kod. Pozostałe próby: {0}", res.AttemptsLeft), true);
