@@ -6,6 +6,7 @@ import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
+from android_ui_diag import diagnose, environment
 
 PKG = "io.github.jkusa87art.paker"
 TAG = "PAKER_LAN_TEST"
@@ -40,6 +41,7 @@ def tap(node):
 
 
 try:
+    environment()
     shell("pm", "grant", PKG, "android.permission.CAMERA")
     shell("am", "force-stop", PKG)
     adb("logcat", "-c")
@@ -59,6 +61,7 @@ try:
     lookup("Receive from another device")
     print("PASS camera-output PNG decoded through emulator preview; expected endpoint shown; cancelled")
 except Exception:
+    diagnose("/sdcard/paker-camera-fixture.xml")
     for marker in ("CAMERA_PREVIEW_STARTED", "CAMERA_FRAME_RECEIVED", "CAMERA_PREVIEW_STOPPED"):
         print(marker, marker in adb("logcat", "-d", "-s", TAG + ":I"))
     raise

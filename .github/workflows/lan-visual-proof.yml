@@ -67,7 +67,7 @@ jobs:
           # Generate AFTER SDK/image setup but immediately before emulator start,
           # since the application rejects invitations older than ten minutes.
           pre-emulator-launch-script: dotnet run --no-build -c Release --project tests/LanQrCameraFixture/LanQrCameraFixture.csproj -- ${{ runner.temp }}/paker-ci-camera.png
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back imagefile:${{ runner.temp }}/paker-ci-camera.png -camera-front none
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back imagefile:${{ runner.temp }}/paker-ci-camera.png -camera-front none
           script: bash tests/LanTransferSafety/android-camera-image.sh
   android-dialogs:
     runs-on: ubuntu-latest
@@ -105,7 +105,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tests/LanTransferSafety/android-visual.sh ${{ runner.temp }}/paker-android-ui-evidence
       - uses: actions/upload-artifact@v4
         if: always()

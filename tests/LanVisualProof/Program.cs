@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.ExceptionServices;
 using Microsoft.Win32;
 using Paker.Core;
 
@@ -34,22 +35,34 @@ internal static class Program
         Directory.CreateDirectory(root);
         using var settings = Registry.CurrentUser.CreateSubKey(RegistryPath);
         object? previous = settings.GetValue("Theme");
-        try
+        Exception? failure = null;
+        using var context = new ApplicationContext();
+        using var starter = new System.Windows.Forms.Timer { Interval = 20 };
+        starter.Tick += async (_, _) =>
         {
-            foreach (var dark in new[] { false, true })
+            starter.Stop();
+            try
             {
-                Current.SetValue(null, Enum.ToObject(Current.PropertyType, dark ? 2 : 1));
-                Theme.GetMethod("InitProcess")!.Invoke(null, null);
-                foreach (var dpi in new[] { 96, 120, 144, 168, 192 })
-                    TransferAndRender(root, evidence, dark, dpi);
+                foreach (var dark in new[] { false, true })
+                {
+                    Current.SetValue(null, Enum.ToObject(Current.PropertyType, dark ? 2 : 1));
+                    Theme.GetMethod("InitProcess")!.Invoke(null, null);
+                    foreach (var dpi in new[] { 96, 120, 144, 168, 192 })
+                        await TransferAndRender(root, evidence, dark, dpi);
+                }
             }
-        }
+            catch (Exception ex) { failure = ex; }
+            finally { context.ExitThread(); }
+        };
+        starter.Start();
+        try { Application.Run(context); }
         finally
         {
             if (previous == null) settings.DeleteValue("Theme", false);
             else settings.SetValue("Theme", previous);
             Directory.Delete(root, true);
         }
+        if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
         Console.WriteLine("PASS real loopback dialogs, two app themes, five synthetic scales");
     }
 
@@ -62,19 +75,18 @@ internal static class Program
         => (bool)form.GetType().GetField("_busy", Instance)!.GetValue(form)!;
     private static void Check(bool ok, string detail)
     { if (!ok) throw new InvalidOperationException(detail); }
-    private static void PumpUntil(Func<bool> ready, string detail)
+    private static async Task PumpUntil(Func<bool> ready, string detail)
     {
         var time = Stopwatch.StartNew();
         while (!ready())
         {
             if (time.Elapsed > TimeSpan.FromSeconds(30)) throw new TimeoutException(detail);
-            Application.DoEvents();
-            Thread.Sleep(20);
+            await Task.Delay(20);
         }
-        Application.DoEvents();
+        await Task.Delay(100);
     }
 
-    private static void TransferAndRender(string root, string evidence, bool dark, int dpi)
+    private static async Task TransferAndRender(string root, string evidence, bool dark, int dpi)
     {
         string id = (dark ? "dark" : "light") + "-scale" + dpi;
         string pair = Path.Combine(root, id), destination = Path.Combine(pair, "received");
@@ -88,7 +100,7 @@ internal static class Program
         {
             send.Show();
             receive.Show();
-            PumpUntil(() => Field<LanSender>(send, "_sender") != null, "LAN sender did not start");
+            await PumpUntil(() => Field<LanSender>(send, "_sender") != null, "LAN sender did not start");
             var sender = Field<LanSender>(send, "_sender");
             Check(sender.State == LanSendState.Waiting && !Field<PictureBox>(send, "_thumb").Visible &&
                 !Field<PictureBox>(receive, "_thumb").Visible, "Success visible before transfer");
@@ -108,7 +120,7 @@ internal static class Program
             confirm.Start();
             Field<TextBox>(receive, "_manual").Text = "127.0.0.1:" + sender.Port;
             Field<TextBox>(receive, "_code").Text = sender.Code;
-            PumpUntil(() => Field<PictureBox>(send, "_thumb").Visible && Field<PictureBox>(receive, "_thumb").Visible,
+            await PumpUntil(() => Field<PictureBox>(send, "_thumb").Visible && Field<PictureBox>(receive, "_thumb").Visible,
                 "Verified success UI did not appear on both forms");
             confirm.Stop();
             Check(approved && sender.IntegrityVerified && sender.State == LanSendState.Done, "Missing real confirmed transfer");
@@ -121,7 +133,7 @@ internal static class Program
             var receiveStatus = Field<Label>(receive, "_status");
             try
             {
-                PumpUntil(() => sendStatus.Text.Contains("100%") && receiveStatus.Text.Contains("100%") &&
+                await PumpUntil(() => sendStatus.Text.Contains("100%") && receiveStatus.Text.Contains("100%") &&
                     Field<Button>(receive, "_show").Visible && !Busy(receive) &&
                     Field<TextBox>(receive, "_code").Text.Length == 0 && !Field<ProgressBar>(receive, "_bar").Visible &&
                     Field<Button>(receive, "_get").Enabled, "Final receiver cleanup, success percentage or Open folder missing");
@@ -137,26 +149,45 @@ internal static class Program
             Check(Field<Label>(send, "_info").Text.Contains(Path.GetFileName(file)) && Field<Label>(receive, "_status").Text.Contains(Path.GetFileName(file)), "Filename missing");
             Check(Field<Button>(receive, "_show").Visible, "Open folder button missing");
 
-            ValidateAndRender(send, evidence, id + "-sender", dark, dpi,
+            await ValidateAndRender(send, evidence, id + "-sender", dark, dpi,
                 Field<PictureBox>(send, "_thumb"), Field<Label>(send, "_info"), Field<Label>(send, "_status"), Field<Button>(send, "_close"));
-            ValidateAndRender(receive, evidence, id + "-receiver", dark, dpi,
+            await ValidateAndRender(receive, evidence, id + "-receiver", dark, dpi,
                 Field<PictureBox>(receive, "_thumb"), Field<Label>(receive, "_status"), Field<Button>(receive, "_show"), Field<Button>(receive, "_close"));
             Console.WriteLine("PASS " + id + " sender and receiver (actual DeviceDpi=" + send.DeviceDpi + ")");
         }
-        finally { receive.Close(); send.Close(); Application.DoEvents(); }
+        finally { receive.Close(); send.Close(); await Task.Delay(50); }
     }
 
-    private static void ValidateAndRender(Form form, string evidence, string id, bool dark, int dpi, PictureBox mark, params Control[] others)
+    private static async Task ValidateAndRender(Form form, string evidence, string id, bool dark, int dpi, PictureBox mark, params Control[] others)
     {
         // Explicit factor from the actual runner DPI: do not claim monitor DPI was changed.
         float factor = dpi / (float)form.DeviceDpi;
         if (Math.Abs(factor - 1f) > .001f) form.Scale(new SizeF(factor, factor));
         form.PerformLayout();
-        Application.DoEvents();
+        // Use the ordinary WinForms dispatcher to complete asynchronous layout,
+        // handle creation and WM_PAINT. Activate each existing form rather than
+        // capturing an obscured window. A native screen crop is diagnostic where
+        // the runner has enough pixels to display the entire form.
+        form.Location = Screen.PrimaryScreen!.WorkingArea.Location;
+        form.BringToFront();
+        form.Activate();
+        form.Invalidate(true);
+        form.Refresh();
+        await Task.Delay(350);
         // Both models have acknowledged the completed synthetic transfer. Record
         // the actual form even if subsequent geometry/pixel assertions fail, to
         // distinguish a real clipped control from a test/layout issue.
         form.Refresh();
+        Rectangle markOnScreen = mark.RectangleToScreen(mark.ClientRectangle);
+        bool nativeCapture = GetForegroundWindow() == form.Handle && Screen.PrimaryScreen!.Bounds.Contains(form.Bounds);
+        if (nativeCapture)
+        {
+            using var screen = new Bitmap(form.Width, form.Height);
+            using var g = Graphics.FromImage(screen);
+            g.CopyFromScreen(form.Location, Point.Empty, form.Size);
+            screen.Save(Path.Combine(evidence, id + "-screen.png"), ImageFormat.Png);
+        }
+        Console.WriteLine($"{id} native screen capture={nativeCapture}, form={form.Bounds}, screen={Screen.PrimaryScreen!.Bounds}");
         using (var image = new Bitmap(form.Width, form.Height))
         {
             form.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
@@ -178,13 +209,21 @@ internal static class Program
 
         // Read pixels from the real PictureBox after theme and layout.
         using var icon = new Bitmap(mark.Width, mark.Height);
-        mark.DrawToBitmap(icon, new Rectangle(Point.Empty, icon.Size));
+        if (nativeCapture)
+        {
+            using var graphics = Graphics.FromImage(icon);
+            graphics.CopyFromScreen(markOnScreen.Location, Point.Empty, icon.Size);
+        }
+        else mark.DrawToBitmap(icon, new Rectangle(Point.Empty, icon.Size));
+        Check(mark.Image != null, id + ": success image not assigned");
         int orange = 0;
         for (int y = 0; y < icon.Height; y++) for (int x = 0; x < icon.Width; x++)
         {
             var p = icon.GetPixel(x, y);
             if (p.R >= 150 && p.R - p.G >= 45 && p.G - p.B >= 25) orange++;
         }
+        Console.WriteLine($"{id} painted orange fraction={(double)orange / (icon.Width * icon.Height):F3}, image={mark.Image!.Size}");
+        icon.Save(Path.Combine(evidence, id + "-mark.png"), ImageFormat.Png);
         Check(orange > icon.Width * icon.Height * .28 && orange < icon.Width * icon.Height * .8,
             id + ": painted icon is missing, clipped, or not orange");
         var corner = icon.GetPixel(0, 0);
@@ -192,6 +231,7 @@ internal static class Program
 
     }
 
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string name);
     [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint command);
     [DllImport("user32.dll")] private static extern IntPtr GetDlgItem(IntPtr dialog, int id);

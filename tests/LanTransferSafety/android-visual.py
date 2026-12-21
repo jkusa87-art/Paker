@@ -9,6 +9,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from android_ui_diag import diagnose, environment
 
 PKG = "io.github.jkusa87art.paker"
 HOST = ["dotnet", "run", "--no-build", "-c", "Release", "--project",
@@ -148,6 +149,7 @@ def receiver_test(id, dark, density):
 
 
 try:
+    environment()
     adb("forward", "tcp:47324", "tcp:47322")
     shell("wm", "size", "1080x1920")
     for dark in (False, True):
@@ -155,6 +157,9 @@ try:
             id = ("dark" if dark else "light") + "-density" + str(density)
             sender_test(id, dark, density)
             receiver_test(id, dark, density)
+except Exception:
+    diagnose("/sdcard/paker-visual.xml")
+    raise
 finally:
     shell("am", "force-stop", PKG)
     shell("wm", "density", "reset")

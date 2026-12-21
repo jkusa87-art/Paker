@@ -4,6 +4,7 @@ import secrets
 import subprocess
 import time
 import xml.etree.ElementTree as ET
+from android_ui_diag import diagnose, environment
 
 PKG = "io.github.jkusa87art.paker"
 TAG = "PAKER_LAN_TEST"
@@ -28,6 +29,7 @@ def find(predicate, seconds=25):
         except (ET.ParseError, subprocess.SubprocessError):
             pass
         time.sleep(1)
+    diagnose("/sdcard/paker-qr-test.xml")
     raise AssertionError("Required UI control/message not visible")
 
 def lookup(text):
@@ -57,6 +59,7 @@ def wait_log(marker):
     raise AssertionError("Missing scanner lifecycle log: " + marker)
 
 # Clean install in this isolated emulator, default English language.
+environment()
 shell("am", "force-stop", PKG)
 launch_uri(int(time.time()) - 60)
 lookup("Invalid or expired Paker QR code.")
