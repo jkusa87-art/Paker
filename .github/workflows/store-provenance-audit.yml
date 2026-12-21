@@ -1,0 +1,66 @@
+name: Store MSIX provenance audit 1.8.19
+on:
+  push:
+    branches: [store-provenance-v1.8.19]
+    paths: ['.github/workflows/store-provenance-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'jkusa87-art/Paker' && github.ref == 'refs/heads/store-provenance-v1.8.19'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: jkusa87-art/Paker
+    steps:
+      - name: Compare exact release bytes with original successful build artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=f9ee7fa5a89f19ff75b9194678d7bd4d4f73e362
+          run=50861343880
+          tag=v1.8.19
+          file=Paker-1.8.19-Store.msix
+          expected=b1136191dfcb45871419f1e231d70843173c21d18b4b08d2be4bd61639cc2894
+          gh api "repos/$GH_REPO/commits/$tag" --jq .sha | grep -Fx "$sha"
+          gh api "repos/$GH_REPO/actions/runs/$run" > run.json
+          jq -e --arg sha "$sha" '.head_sha == $sha and .head_branch == "wydaj-v1.8.19" and .event == "push" and .path == ".github/workflows/wydanie.yml" and .status == "completed" and .conclusion == "success" and .head_repository.full_name == "jkusa87-art/Paker"' run.json >/dev/null
+          gh api "repos/$GH_REPO/actions/artifacts/17463589997" > artifact.json
+          jq -e --arg sha "$sha" '.name == "ready-1" and .expired == false and .workflow_run.id == 50861343880 and .workflow_run.head_sha == $sha and .digest == "sha256:11b870234b09d4ac891b7442ac5c7c8f748214a3528312f8d0e4c4d5d557007d"' artifact.json >/dev/null
+          gh api "repos/$GH_REPO/actions/artifacts/17463589997/zip" > artifact.zip
+          echo "11b870234b09d4ac891b7442ac5c7c8f748214a3528312f8d0e4c4d5d557007d  artifact.zip" | sha256sum -c
+          gh release view "$tag" --json isDraft,isPrerelease,tagName | jq -e --arg tag "$tag" '.tagName == $tag and (.isDraft|not) and (.isPrerelease|not)' >/dev/null
+          gh release download "$tag" --pattern "$file" --dir release
+          export FILE="$file" EXPECTED="$expected"
+          python3 - <<'PY'
+          import hashlib, os, zipfile, xml.etree.ElementTree as ET
+          from pathlib import Path
+          file = os.environ["FILE"]
+          expected = os.environ["EXPECTED"]
+          release = Path("release") / file
+          with release.open("rb") as stream:
+              assert hashlib.file_digest(stream, "sha256").hexdigest() == expected
+          with zipfile.ZipFile("artifact.zip") as archive:
+              matches = [x for x in archive.infolist() if x.filename == file]
+              assert len(matches) == 1 and matches[0].file_size == release.stat().st_size
+              with archive.open(matches[0]) as stream:
+                  assert hashlib.file_digest(stream, "sha256").hexdigest() == expected
+          with zipfile.ZipFile(release) as package:
+              matches = [x for x in package.infolist() if x.filename.casefold() == "appxmanifest.xml"]
+              assert len(matches) == 1 and matches[0].file_size < 1000000
+              assert "AppxBlockMap.xml" in package.namelist()
+              root = ET.fromstring(package.read(matches[0]))
+              ns = "{http://schemas.microsoft.com/appx/manifest/foundation/windows10}"
+              identity = root.findall(ns + "Identity")
+              assert len(identity) == 1
+              a = identity[0].attrib
+              assert a["Name"] == "JacekKusa.Paker"
+              assert a["Publisher"] == "CN=40E89852-A1EC-4C78-9613-D5CF88CF9602"
+              assert a["Version"] == "1.8.19.0" and a["ProcessorArchitecture"].lower() == "x64"
+              assert not a.get("ResourceId")
+          print("PROVENANCE VERIFIED: original CI artifact and stable release have identical MSIX SHA256", expected)
+          print("IDENTITY VERIFIED: JacekKusa.Paker 1.8.19.0 x64")
+          print("No package executed, no submission changed. Windows functional and upgrade tests remain separate gates.")
+          PY
