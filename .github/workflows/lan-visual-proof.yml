@@ -12,9 +12,16 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Select .NET 8 SDK explicitly
+        shell: pwsh
+        run: |
+          $sdk = (dotnet --list-sdks | Where-Object { $_ -match '^8\.' } | Select-Object -Last 1).Split(' ')[0]
+          if (-not $sdk) { throw "Missing .NET 8 SDK" }
+          @{sdk=@{version=$sdk;rollForward="disable"}} | ConvertTo-Json -Compress | Set-Content global.json
+          if ((dotnet --version) -ne $sdk) { throw "Wrong .NET SDK" }
       - name: Transfer on loopback and render both real success forms
         shell: pwsh
-        run: dotnet run --configuration Release --project tests/LanVisualProof/LanVisualProof.csproj --property:SelfContained=false --property:PublishSingleFile=false -- "$env:RUNNER_TEMP\paker-lan-ui-evidence"
+        run: dotnet run --configuration Release --project tests/LanVisualProof/LanVisualProof.csproj -- "$env:RUNNER_TEMP\paker-lan-ui-evidence"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
