@@ -71,7 +71,8 @@ if (args is ["--inspect-frame", var framePath, var referencePath])
 // A fresh synthetic invitation, never connected to a listening host and never
 // logged. Android emulator receives this PNG as its real camera output, not as
 // a scanner result or as an injected application message.
-if (args.Length != 1) throw new ArgumentException("Supply a PNG output path");
+bool poster = args.Length == 2 && args[1] == "--poster";
+if (args.Length != 1 && !poster) throw new ArgumentException("Supply a PNG output path (optionally --poster)");
 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 var payload = LanQr.Create(new[] { IPAddress.Parse("10.0.2.2") }, 47322, token, DateTime.UtcNow.AddMinutes(9))!;
 // A sensor-oriented portrait source. A previous 1280x720 fixture and this
@@ -79,7 +80,11 @@ var payload = LanQr.Create(new[] { IPAddress.Parse("10.0.2.2") }, 47322, token, 
 // extents; the simple rotate/stretch hypothesis is not proved. Keep this
 // source fixed while comparing actual raw buffer size/strides independently.
 // This only changes CI's synthetic camera input, never production decoding.
-const int side = 512, width = 720, height = 1280;
+const int side = 512, width = 720;
+// For the explicitly square virtual-scene poster, keep the same geometry
+// of the synthetic code and white border on a square texture. File/video
+// probes retain their existing sensor-oriented portrait source.
+int height = poster ? 720 : 1280;
 var pixels = LanQrImage.Render(payload, side);
 var luma = new byte[width * height];
 Array.Fill(luma, (byte)255);
