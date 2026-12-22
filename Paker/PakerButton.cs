@@ -22,7 +22,8 @@ internal class PakerButton : Button
     public override Size GetPreferredSize(Size proposed)
     {
         var s = TextRenderer.MeasureText(Text, Font); int u = LogicalToDeviceUnits(10);
-        return new Size(s.Width + 2 * u + Padding.Horizontal + (Picture == null ? 0 : LogicalToDeviceUnits(28)), Math.Max(s.Height + u, LogicalToDeviceUnits(32)));
+        // z uwzględnieniem MinimumSize – inaczej panel układa przyciski ciaśniej, niż są szerokie, i jeden zasłania drugi
+        return new Size(Math.Max(MinimumSize.Width, s.Width + 2 * u + Padding.Horizontal + (Picture == null ? 0 : LogicalToDeviceUnits(28))), Math.Max(MinimumSize.Height, Math.Max(s.Height + u, LogicalToDeviceUnits(32))));
     }
 
     public static GraphicsPath Round(RectangleF r, float d)

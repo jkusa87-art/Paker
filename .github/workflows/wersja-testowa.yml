@@ -34,6 +34,9 @@ jobs:
           dotnet publish Paker/Paker.csproj -c Release -o publish -p:PublishSingleFile=false -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
           dotnet publish Paker/Paker.csproj -c Release -o portable -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
 
+      - name: Zrzuty okien
+        run: ./tests/zrzuty.ps1 -Exe (Resolve-Path publish\Paker.exe) -Out zrzuty
+
       - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Rozszerzenie menu Eksploratora (PakerShell.dll)
