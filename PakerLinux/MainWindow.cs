@@ -197,7 +197,7 @@ internal sealed class MainWindow : Window
         var langCode = Settings.Current.Language;
         var shown = langCode == "auto" ? L.Language : langCode;
         var langMenu = new MenuItem { Header = L.T("Język"), Icon = new PakerGlyph("flag:" + shown, 18) };
-        var codes = new List<(string Code, string Name)> { ("auto", L.T("Automatycznie")) };
+        var codes = new List<(string Code, string Name)> { ("auto", L.T("Język systemu")) };
         codes.AddRange(L.Languages);
         foreach (var (code, name) in codes)
         {
@@ -279,7 +279,7 @@ internal sealed class MainWindow : Window
 
         var tools = new MenuItem { Header = "_" + Clean(L.T("&Narzędzia")) };
         var lang = new MenuItem { Header = L.T("Język") };
-        var codes = new List<(string, string)> { ("auto", L.T("Automatycznie")) };
+        var codes = new List<(string, string)> { ("auto", L.T("Język systemu")) };
         codes.AddRange(L.Languages);
         foreach (var (code, name) in codes)
         {

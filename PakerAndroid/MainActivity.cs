@@ -299,7 +299,7 @@ public partial class MainActivity : Activity
         links.Add((L.T("O programie"), () => HandleMenu(7)));
         var prefs = GetSharedPreferences("paker", FileCreationMode.Private)!;
         PakerSettings.Show(this, Dark, L.T("Ustawienia"), L.T("Zamknij"), new[] { L.T("System"), L.T("Jasny"), L.T("Ciemny") }, ThemePref,
-            L.T("Język"), L.T("Automatycznie"), L.Languages, prefs.GetString("lang", "auto") ?? "auto", links,
+            L.T("Język"), L.T("Język systemu"), L.Languages, prefs.GetString("lang", "auto") ?? "auto", links,
             t => { prefs.Edit()!.PutString("theme", t)!.Apply(); Recreate(); },
             code => { prefs.Edit()!.PutString("lang", code)!.Apply(); L.Init(code); Recreate(); });
     }

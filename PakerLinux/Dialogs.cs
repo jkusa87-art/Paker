@@ -137,7 +137,7 @@ internal sealed class FirstRunWindow : Window
 
         var lang = new ComboBox { Width = 330 };
         var codes = new List<string> { "auto" };
-        lang.Items.Add(L.T("Automatycznie"));
+        lang.Items.Add(L.T("Język systemu"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); lang.Items.Add(name); }
         lang.SelectedIndex = Math.Max(0, codes.IndexOf(Settings.Current.Language));
 

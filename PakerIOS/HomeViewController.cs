@@ -109,7 +109,7 @@ public class HomeViewController : UIViewController
 
     private async Task ChooseLanguage()
     {
-        var names = new[] { L.T("Automatycznie") }.Concat(L.Languages.Select(l => l.Name)).ToArray();
+        var names = new[] { L.T("Język systemu") }.Concat(L.Languages.Select(l => l.Name)).ToArray();
         var c = await Ui.Choose(this, L.Language == "en" ? "Language" : L.T("Język") + " / Language", null, names);
         if (c < 0) return;
         var code = c == 0 ? "auto" : L.Languages[c - 1].Code;

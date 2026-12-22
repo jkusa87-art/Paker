@@ -55,7 +55,7 @@ internal sealed class FirstRunForm : Form
         var langLbl = new Label { Text = L.T("Język:"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 12, 6) };
         _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330, Margin = new Padding(0, 4, 0, 4) };
         var codes = new List<string> { "auto" };
-        _lang.Items.Add(L.T("Automatycznie"));
+        _lang.Items.Add(L.T("Język systemu"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); _lang.Items.Add(name); }
         _codes = codes.ToArray();
         _lang.SelectedIndex = Math.Max(0, Array.IndexOf(_codes, currentLang));

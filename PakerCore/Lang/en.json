@@ -329,7 +329,7 @@
   "Archiwa": "Archives",
   "Wszystkie pliki": "All files",
   "Język": "Language",
-  "Automatycznie": "Automatic",
+  "Język systemu": "System language",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "The language will change after restarting Paker. Restart now?",
   "Paker jest teraz programem domyślnym dla: {0}.": "Paker is now the default program for: {0}.",
   "Przekaż opinię / sugestię…": "Send feedback / suggestion…",

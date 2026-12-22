@@ -50,7 +50,7 @@ internal sealed class SettingsForm : Form
         Icons();
         var head = new Label { Text = L.T("Język"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 12, 0, 4) };
         p.Controls.Add(head, 0, 1); p.SetColumnSpan(head, 6);
-        var codes = new[] { ("auto", L.T("Automatycznie")) }.Concat(L.Languages.Select(x => (x.Code, x.Name))).ToList();
+        var codes = new[] { ("auto", L.T("Język systemu")) }.Concat(L.Languages.Select(x => (x.Code, x.Name))).ToList();
         Group(codes.Select(c => new PakerButton { Text = c.Item2, Picture = PakerFlags.Circle(c.Item1, 44, Theme.SubText, Theme.Text) }), 2, 2, Math.Max(0, codes.FindIndex(c => c.Item1 == language)), k => onLanguage(codes[k].Item1));
         var site = new LinkLabel { Text = L.T("Strona programu"), AutoSize = true, Margin = new Padding(3, 12, 0, 0) };
         site.LinkClicked += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://pakersoft.com/") { UseShellExecute = true }); } catch { } };

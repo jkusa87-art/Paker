@@ -328,7 +328,7 @@
   "Archiwa": "Archive",
   "Wszystkie pliki": "Alle Dateien",
   "Język": "Sprache",
-  "Automatycznie": "Automatisch",
+  "Język systemu": "Systemsprache",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "Die Sprache wird nach einem Neustart von Paker geändert. Jetzt neu starten?",
   "Paker jest teraz programem domyślnym dla: {0}.": "Paker ist jetzt das Standardprogramm für: {0}.",
   "Przekaż opinię / sugestię…": "Feedback / Vorschlag senden…",

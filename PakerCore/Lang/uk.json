@@ -328,7 +328,7 @@
   "Archiwa": "Архіви",
   "Wszystkie pliki": "Усі файли",
   "Język": "Мова",
-  "Automatycznie": "Автоматично",
+  "Język systemu": "Мова системи",
   "Język zostanie zmieniony po ponownym uruchomieniu Pakera. Uruchomić ponownie teraz?": "Мову буде змінено після перезапуску Paker. Перезапустити зараз?",
   "Paker jest teraz programem domyślnym dla: {0}.": "Тепер Paker є програмою за замовчуванням для: {0}.",
   "Przekaż opinię / sugestię…": "Надіслати відгук / пропозицію…",

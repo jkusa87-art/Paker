@@ -361,7 +361,7 @@ internal sealed class MainForm : Form
             it.Click += (_, _) => ChangeLanguage(code);
             m.DropDownItems.Add(it);
         }
-        Add("auto", L.T("Automatycznie"));
+        Add("auto", L.T("Język systemu"));
         m.DropDownItems.Add(new ToolStripSeparator());
         foreach (var (code, name) in L.Languages) Add(code, name);
         return m;
