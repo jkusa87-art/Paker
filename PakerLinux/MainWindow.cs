@@ -338,7 +338,7 @@ internal sealed class MainWindow : Window
         var help = new MenuItem { Header = "_" + Clean(L.T("Pomo&c")) };
         help.Items.Add(Item("Sprawdź aktualizacje…", () => Updater.CheckInteractive(this)));
         help.Items.Add(Item("Strona programu", () => { Desktop.OpenUrl("https://jkusa87-art.github.io/"); return Task.CompletedTask; }));
-        help.Items.Add(Item("Przekaż opinię / sugestię…", () => { Desktop.OpenUrl($"https://github.com/{Updater.Repo}/issues"); return Task.CompletedTask; }));
+        help.Items.Add(Item("Przekaż opinię / sugestię…", () => { Desktop.OpenUrl($"https://pakersoft.com/feedback/index.html#app=paker&platform=Linux&version={Updater.Current}&lang={L.Language}"); return Task.CompletedTask; }));
         help.Items.Add(new Separator());
         help.Items.Add(Item("O programie", ShowAbout));
 

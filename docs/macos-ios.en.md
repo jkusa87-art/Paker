@@ -4,7 +4,7 @@
 
 > **Why the extra steps?** Paker is free and has no (paid) Apple Developer account, so Apple does not
 > “sign” these versions. It is the same program as on Windows and Android – the system just doesn't know the publisher
-> and you have to confirm once that you want to run it. Report problems in [Issues](../../../issues).
+> and you have to confirm once that you want to run it. Report problems to pakersoft@gmail.com.
 
 ---
 

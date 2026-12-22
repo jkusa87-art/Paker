@@ -4,7 +4,7 @@
 
 > **Dlaczego są dodatkowe kroki?** Paker jest darmowy i nie ma (płatnego) konta Apple Developer, więc Apple nie
 > „podpisuje” tych wersji. Program jest ten sam co na Windows i Androidzie – system po prostu nie zna wydawcy
-> i trzeba mu raz potwierdzić, że chcesz go uruchomić. Problemy zgłaszaj w [Issues](../../../issues).
+> i trzeba mu raz potwierdzić, że chcesz go uruchomić. Problemy zgłaszaj na pakersoft@gmail.com.
 
 ---
 
