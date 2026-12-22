@@ -182,7 +182,7 @@ internal sealed class MainWindow : Window
     private Control Need(Control c) { _needArchive.Add(c); return c; }
     private Control NeedModify(Control c) { _needModify.Add(c); return c; }
 
-    // ───────────────────────── pasek w prawym rogu: ustawienia, tryb, język (od prawej) ─────────────────────────
+    // ───────────────────────── prawy róg: ustawienia, a w nich tryb i język ─────────────────────────
 
     private Control BuildCornerBar()
     {
@@ -196,9 +196,7 @@ internal sealed class MainWindow : Window
 
         var langCode = Settings.Current.Language;
         var shown = langCode == "auto" ? L.Language : langCode;
-        var langBtn = Round(new PakerGlyph("flag:" + shown, 22), L.T("Język"));
-        Tip(langBtn, L.T("Język"));
-        var langMenu = new ContextMenu();
+        var langMenu = new MenuItem { Header = L.T("Język"), Icon = new PakerGlyph("flag:" + shown, 18) };
         var codes = new List<(string Code, string Name)> { ("auto", L.T("Automatycznie (język systemu)")) };
         codes.AddRange(L.Languages);
         foreach (var (code, name) in codes)
@@ -215,24 +213,19 @@ internal sealed class MainWindow : Window
             };
             langMenu.Items.Add(mi);
         }
-        langBtn.Click += (_, _) => langMenu.Open(langBtn);
-
-        string[] order = { "system", "light", "dark" };
-        var cur = Settings.Current.Theme;
-        var kind = cur == "light" ? "theme-light" : cur == "dark" ? "theme-dark" : "theme-auto";
-        var themeBtn = Round(new PakerGlyph(kind, 22), "");
-        Tip(themeBtn, cur == "dark" ? L.T("Ciemny") : cur == "light" ? L.T("Jasny") : L.T("Jak system"));
-        themeBtn.Click += (_, _) =>
-        {
-            var next = order[(Math.Max(0, Array.IndexOf(order, Settings.Current.Theme)) + 1) % order.Length];
-            Settings.Current.Theme = next; Settings.Save(); App.ApplyTheme();
-            themeBtn.Content = new PakerGlyph(next == "light" ? "theme-light" : next == "dark" ? "theme-dark" : "theme-auto", 22);
-            Tip(themeBtn, next == "dark" ? L.T("Ciemny") : next == "light" ? L.T("Jasny") : L.T("Jak system"));
-        };
 
         var gearBtn = Round(new PakerGlyph("gear", 22), L.T("Ustawienia"));
         Tip(gearBtn, L.T("Ustawienia"));
         var gearMenu = new ContextMenu();
+        var modes = new List<MenuItem>();
+        foreach (var (key, name, glyph) in new[] { ("system", "Jak system", "theme-auto"), ("light", "Jasny", "theme-light"), ("dark", "Ciemny", "theme-dark") })
+        {
+            var ti = new MenuItem { Header = L.T(name), Icon = new PakerGlyph(glyph, 18), Tag = key };
+            ti.Click += (_, _) => { Settings.Current.Theme = key; Settings.Save(); App.ApplyTheme(); Mark(); };
+            modes.Add(ti); gearMenu.Items.Add(ti);
+        }
+        void Mark() { foreach (var m in modes) m.FontWeight = (Settings.Current.Theme is "light" or "dark" ? Settings.Current.Theme : "system") == (string)m.Tag! ? FontWeight.Bold : FontWeight.Normal; }
+        Mark(); gearMenu.Items.Add(langMenu); gearMenu.Items.Add(new Separator());
         var fm = new MenuItem { Header = L.T("Polecenia Pakera w menu menedżera plików"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = Desktop.FileManagerMenuInstalled, IsVisible = Desktop.HasDesktopIntegration };
         fm.Click += async (_, _) =>
         {
@@ -247,7 +240,7 @@ internal sealed class MainWindow : Window
         gearMenu.Items.Add(upd); gearMenu.Items.Add(site); gearMenu.Items.Add(about);
         gearBtn.Click += (_, _) => gearMenu.Open(gearBtn);
 
-        return new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = { langBtn, themeBtn, gearBtn } };
+        return new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = { gearBtn } };
     }
 
     // ───────────────────────── menu ─────────────────────────

@@ -235,14 +235,7 @@ public partial class MainActivity : Activity
             menu.Add(0, 4, 0, L.T("Zamknij archiwum"));
         }
         // Na ekranie startowym te same czynności są dużymi przyciskami, więc menu „⋮” się nie pojawia.
-        // standard Paker: w prawym rogu od prawej ustawienia, tryb, język
-        var lang = menu.Add(0, 8, 90, L.Language == "en" ? "Language" : L.T("Język") + " / Language")!;
-        lang.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Circle(L.Language, 96, Color.White)));
-        lang.SetShowAsAction(ShowAsAction.Always);
-        var th = ThemePref;
-        var theme = menu.Add(0, 13, 91, th == "dark" ? L.T("Ciemny") : th == "light" ? L.T("Jasny") : L.T("Jak system"))!;
-        theme.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Theme(th, 96, Color.White)));
-        theme.SetShowAsAction(ShowAsAction.Always);
+        // standard Paker: w prawym górnym rogu tylko ustawienia; tryb i język są w środku
         var gear = menu.Add(0, 14, 92, L.T("Ustawienia"))!;
         gear.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Gear(96, Color.White)));
         gear.SetShowAsAction(ShowAsAction.Always);
@@ -263,9 +256,7 @@ public partial class MainActivity : Activity
 #if !PLAY_STORE
             case 6: AndroidUpdater.CheckManually(this); break;
 #endif
-            case 8: _ = ChooseLanguage(); break;
-            case 13: CycleTheme(); break;
-            case 14: _ = ShowSettings(); break;
+            case 14: ShowSettings(); break;
             case 9: _ = ReceiveFromComputer(); break;
             case 10: if (_arcPath != null) _ = ShareOnNetwork(_arcPath, _arcName); break;
             case 11: _ = PickFilesToSend(); break;
@@ -298,34 +289,19 @@ public partial class MainActivity : Activity
     }
 #pragma warning restore CS0672, CA1422
 
-    private void CycleTheme()
+    private void ShowSettings()
     {
-        var next = ThemePref == "auto" ? "light" : ThemePref == "light" ? "dark" : "auto";
-        GetSharedPreferences("paker", FileCreationMode.Private)!.Edit()!.PutString("theme", next)!.Apply();
-        Recreate();
-    }
-
-    private async Task ShowSettings()
-    {
-        var items = new List<(string Name, int Id)> { (L.T("Jak przesyłać pliki między urządzeniami"), 12) };
+        var links = new List<(string, Action)> { (L.T("Jak przesyłać pliki między urządzeniami"), () => HandleMenu(12)) };
 #if !PLAY_STORE
-        items.Add((L.T("Sprawdź aktualizacje"), 6));
+        links.Add((L.T("Sprawdź aktualizacje"), () => HandleMenu(6)));
 #endif
-        items.Add((L.T("O programie"), 7));
-        var c = await Dialogs.Choose(this, L.T("Ustawienia"), items.Select(i => i.Name).ToArray());
-        if (c < 0) return;
-        HandleMenu(items[c].Id);
-    }
-
-    private async Task ChooseLanguage()
-    {
-        var names = new[] { L.T("Automatycznie (język systemu)") }.Concat(L.Languages.Select(l => l.Name)).ToArray();
-        var c = await Dialogs.Choose(this, L.Language == "en" ? "Language" : L.T("Język") + " / Language", names);
-        if (c < 0) return;
-        var code = c == 0 ? "auto" : L.Languages[c - 1].Code;
-        GetSharedPreferences("paker", FileCreationMode.Private)!.Edit()!.PutString("lang", code)!.Apply();
-        L.Init(code);
-        Recreate();
+        links.Add((L.T("Strona programu"), () => { try { StartActivity(new Intent(Intent.ActionView, AUri.Parse("https://pakersoft.com/"))); } catch { } }));
+        links.Add((L.T("O programie"), () => HandleMenu(7)));
+        var prefs = GetSharedPreferences("paker", FileCreationMode.Private)!;
+        PakerSettings.Show(this, Dark, L.T("Ustawienia"), L.T("Zamknij"), new[] { L.T("Jak system"), L.T("Jasny"), L.T("Ciemny") }, ThemePref,
+            L.T("Język"), L.T("Automatycznie (język systemu)"), L.Languages, prefs.GetString("lang", "auto") ?? "auto", links,
+            t => { prefs.Edit()!.PutString("theme", t)!.Apply(); Recreate(); },
+            code => { prefs.Edit()!.PutString("lang", code)!.Apply(); L.Init(code); Recreate(); });
     }
 
     // ───────────────────────── wyniki innych ekranów ─────────────────────────

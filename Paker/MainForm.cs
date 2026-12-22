@@ -85,49 +85,44 @@ internal sealed class MainForm : Form
         mHelp.DropDownItems.Add(Item(L.T("O programie"), Keys.F1, (_, _) => About()));
         menu.Items.AddRange(new ToolStripItem[] { mFile, mCmd, mTools, mHelp });
 
-        // okrągłe przyciski w prawym rogu (od prawej): ustawienia, motyw, język – jak w pozostałych programach Paker
+        // jeden okrągły przycisk w prawym rogu: ustawienia, a w nich tryb i język – standard programów Paker
         {
             var px = LogicalToDeviceUnits(24);
             var cur = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Settings")?.GetValue("Language") as string ?? "auto";
-            var langBtn = new PakerRoundButton(px + 8) { Picture = PakerFlags.Circle(L.Language, px * 2, Theme.SubText, Theme.Text), Margin = new Padding(0, 0, 6, 0) };
-            var themeBtn = new PakerRoundButton(px + 8) { Margin = new Padding(0, 0, 6, 0) };
             var gearBtn = new PakerRoundButton(px + 8) { Margin = Padding.Empty };
             var tip = new ToolTip();
-            tip.SetToolTip(langBtn, L.Language);
             tip.SetToolTip(gearBtn, L.T("Ustawienia"));
             void Refresh()
             {
-                var key = Theme.Current == Theme.Mode.Dark ? "dark" : Theme.Current == Theme.Mode.Light ? "light" : "auto";
-                themeBtn.Picture = PakerFlags.ThemeIcon(key, px * 2, Theme.Text); themeBtn.Invalidate();
                 gearBtn.Picture = PakerFlags.GearIcon(px * 2, Theme.Text); gearBtn.Invalidate();
-                tip.SetToolTip(themeBtn, Theme.Current == Theme.Mode.Dark ? L.T("Ciemny") : Theme.Current == Theme.Mode.Light ? L.T("Jasny") : L.T("Jak system"));
             }
             Refresh();
-            langBtn.Click += (_, _) =>
+            void AddAppearance(ContextMenuStrip gm)
             {
-                var fm = new ContextMenuStrip { ShowImageMargin = true, ImageScalingSize = new Size(22, 22) };
+                foreach (var (mode, key, name) in new[] { (Theme.Mode.System, "auto", "Jak system"), (Theme.Mode.Light, "light", "Jasny"), (Theme.Mode.Dark, "dark", "Ciemny") })
+                {
+                    var ti = new ToolStripMenuItem(L.T(name), PakerFlags.ThemeIcon(key, 44, Theme.Text)) { Checked = Theme.Current == mode };
+                    ti.Click += (_, _) => { Theme.Current = mode; Theme.Switch(this); Refresh(); };
+                    gm.Items.Add(ti);
+                }
+                gm.Items.Add(new ToolStripSeparator());
+                var fm = new ToolStripMenuItem(L.T("Język"), PakerFlags.Circle(L.Language, 44, Theme.SubText, Theme.Text));
                 var auto = new ToolStripMenuItem(L.T("Automatycznie (język systemu)"), PakerFlags.Circle("auto", 44, Theme.SubText, Theme.Text)) { Checked = cur == "auto" };
                 auto.Click += (_, _) => ChangeLanguage("auto");
-                fm.Items.Add(auto);
+                fm.DropDownItems.Add(auto);
                 foreach (var (code, name) in L.Languages)
                 {
                     var c = code;
                     var it = new ToolStripMenuItem(name, PakerFlags.Circle(c, 44, Theme.SubText, Theme.Text)) { Checked = cur == c };
                     it.Click += (_, _) => ChangeLanguage(c);
-                    fm.Items.Add(it);
+                    fm.DropDownItems.Add(it);
                 }
-                fm.Closed += (_, _) => BeginInvoke(new Action(fm.Dispose));
-                fm.Show(langBtn, new Point(0, langBtn.Height));
-            };
-            themeBtn.Click += (_, _) =>
-            {
-                Theme.Current = Theme.Current == Theme.Mode.System ? Theme.Mode.Light : Theme.Current == Theme.Mode.Light ? Theme.Mode.Dark : Theme.Mode.System;
-                Theme.Switch(this);
-                Refresh();
-            };
+                gm.Items.Add(fm); gm.Items.Add(new ToolStripSeparator());
+            }
             gearBtn.Click += (_, _) =>
             {
-                var gm = new ContextMenuStrip();
+                var gm = new ContextMenuStrip { ImageScalingSize = new Size(22, 22) };
+                AddAppearance(gm);
                 var simple = new ToolStripMenuItem(L.T("Prosty widok (większe przyciski)")) { Checked = Settings.SimpleView, CheckOnClick = true };
                 simple.CheckedChanged += (_, _) => { Settings.SimpleView = simple.Checked; ApplySimpleView(simple.Checked); };
                 gm.Items.Add(simple);
@@ -140,7 +135,7 @@ internal sealed class MainForm : Form
                 gm.Show(gearBtn, new Point(0, gearBtn.Height));
             };
             var panel = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = new Padding(0, 2, 6, 2) };
-            panel.Controls.Add(langBtn); panel.Controls.Add(themeBtn); panel.Controls.Add(gearBtn);
+            panel.Controls.Add(gearBtn);
             menu.Items.Add(new ToolStripControlHost(panel) { Alignment = ToolStripItemAlignment.Right, Margin = Padding.Empty });
         }
 
