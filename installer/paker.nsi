@@ -36,6 +36,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !insertmacro un.GetFileName
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
+!include "skroty.nsh"
 
 !define MUI_ICON "paker.ico"
 !define MUI_UNICON "paker.ico"
@@ -299,6 +300,7 @@ Section "Uninstall"
     ExecShellWait "runas" "$SYSDIR\netsh.exe" 'advfirewall firewall delete rule name="${FWRULE}"' SW_HIDE
     fw_skip:
   ${EndIf}
+  !insertmacro PakerUsunSkroty "$INSTDIR\Paker.exe" current
   Delete "$SMPROGRAMS\Paker.lnk"
   Delete "$DESKTOP\Paker.lnk"
   ; Całość usuwamy tylko z folderu o nazwie „Paker”; w innym miejscu (starsza instalacja) – wyłącznie pliki programu.

@@ -12,7 +12,7 @@ namespace Paker.Droid;
 
 internal static class PakerFeed
 {
-    public const string Site = "https://jkusa87-art.github.io/";
+    public const string Site = "https://pakersoft.com/";
 
     public sealed class Item
     {
@@ -91,7 +91,7 @@ internal static class PakerFeed
     // obrazki tylko z naszej strony: ścieżka względem niej
     private static string Own(string url)
     {
-        if (url.StartsWith(Site, StringComparison.Ordinal)) url = url.Substring(Site.Length);
+        foreach (var home in new[] { Site, "https://jkusa87-art.github.io/" }) if (url.StartsWith(home, StringComparison.Ordinal)) url = url.Substring(home.Length);
         return url.Contains("://") || url.Contains("..") ? "" : url.TrimStart('/');
     }
 }

@@ -242,7 +242,7 @@ internal sealed class MainWindow : Window
         };
         gearMenu.Items.Add(fm);
         var upd = new MenuItem { Header = L.T("Sprawdź aktualizacje…") }; upd.Click += async (_, _) => await Updater.CheckInteractive(this);
-        var site = new MenuItem { Header = L.T("Strona programu") }; site.Click += (_, _) => Desktop.OpenUrl("https://jkusa87-art.github.io/");
+        var site = new MenuItem { Header = L.T("Strona programu") }; site.Click += (_, _) => Desktop.OpenUrl("https://pakersoft.com/");
         var about = new MenuItem { Header = L.T("O programie") }; about.Click += async (_, _) => await ShowAbout();
         gearMenu.Items.Add(upd); gearMenu.Items.Add(site); gearMenu.Items.Add(about);
         gearBtn.Click += (_, _) => gearMenu.Open(gearBtn);
@@ -337,7 +337,7 @@ internal sealed class MainWindow : Window
 
         var help = new MenuItem { Header = "_" + Clean(L.T("Pomo&c")) };
         help.Items.Add(Item("Sprawdź aktualizacje…", () => Updater.CheckInteractive(this)));
-        help.Items.Add(Item("Strona programu", () => { Desktop.OpenUrl("https://jkusa87-art.github.io/"); return Task.CompletedTask; }));
+        help.Items.Add(Item("Strona programu", () => { Desktop.OpenUrl("https://pakersoft.com/"); return Task.CompletedTask; }));
         help.Items.Add(Item("Przekaż opinię / sugestię…", () => { Desktop.OpenUrl($"https://pakersoft.com/feedback/index.html#app=paker&platform=Linux&version={Updater.Current}&lang={L.Language}"); return Task.CompletedTask; }));
         help.Items.Add(new Separator());
         help.Items.Add(Item("O programie", ShowAbout));

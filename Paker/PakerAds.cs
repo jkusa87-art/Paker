@@ -8,7 +8,7 @@ namespace Paker;
 
 internal static class PakerAds
 {
-    private const string Site = "https://jkusa87-art.github.io/";
+    private const string Site = "https://pakersoft.com/";
 
     private static readonly (string Id, string Title, string Pl, string En)[] Items =
     {
