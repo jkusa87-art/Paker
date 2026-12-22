@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using System.Diagnostics;
 using Paker.Core;
+using Paker.Core.Assistant;
 
 namespace Paker;
 
@@ -18,6 +19,7 @@ internal sealed class MainForm : Form
     private NotifyIcon? _tray;
 
     private ArchiveContents? _archive;
+    private long _archiveRevision;
     private string? _password;
     private string _folder = ""; // bieżący folder w archiwum ("" = korzeń)
     private Dictionary<string, List<ArchiveItem>> _children = new(StringComparer.OrdinalIgnoreCase);
@@ -71,6 +73,7 @@ internal sealed class MainForm : Form
         if (!AppEnv.IsPackaged)
             mTools.DropDownItems.Add(Item(L.T("Ustawienia integracji z Windows…"), Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
         var mHelp = new ToolStripMenuItem(L.T("Pomo&c"));
+        mHelp.DropDownItems.Add(Item(AssistantWords.For(L.Language).Title, Keys.None, (_, _) => ShowAssistant()));
         if (!AppEnv.IsPackaged)
         {
             mHelp.DropDownItems.Add(Item(L.T("Sprawdź aktualizacje…"), Keys.None, (_, _) => Updater.CheckManually(this)));
@@ -89,15 +92,19 @@ internal sealed class MainForm : Form
         {
             var px = LogicalToDeviceUnits(24);
             var cur = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Paker\Settings")?.GetValue("Language") as string ?? "auto";
+            var assistantBtn = new PakerRoundButton(px + 8) { Margin = new Padding(0, 0, 6, 0), AccessibleName = AssistantWords.For(L.Language).Title };
+            assistantBtn.Click += (_, _) => ShowAssistant();
             var langBtn = new PakerRoundButton(px + 8) { Picture = PakerFlags.Circle(L.Language, px * 2, Theme.SubText, Theme.Text), Margin = new Padding(0, 0, 6, 0) };
             var themeBtn = new PakerRoundButton(px + 8) { Margin = new Padding(0, 0, 6, 0) };
             var gearBtn = new PakerRoundButton(px + 8) { Margin = Padding.Empty };
             var tip = new ToolTip();
+            tip.SetToolTip(assistantBtn, AssistantWords.For(L.Language).Title);
             tip.SetToolTip(langBtn, L.Language);
             tip.SetToolTip(gearBtn, L.T("Ustawienia"));
             void Refresh()
             {
                 var key = Theme.Current == Theme.Mode.Dark ? "dark" : Theme.Current == Theme.Mode.Light ? "light" : "auto";
+                assistantBtn.Picture?.Dispose(); assistantBtn.Picture = Ui.Glyph('\uE8BD', px * 2, Theme.Text); assistantBtn.Invalidate();
                 themeBtn.Picture = PakerFlags.ThemeIcon(key, px * 2, Theme.Text); themeBtn.Invalidate();
                 gearBtn.Picture = PakerFlags.GearIcon(px * 2, Theme.Text); gearBtn.Invalidate();
                 tip.SetToolTip(themeBtn, Theme.Current == Theme.Mode.Dark ? L.T("Ciemny") : Theme.Current == Theme.Mode.Light ? L.T("Jasny") : L.T("Jak system"));
@@ -140,7 +147,7 @@ internal sealed class MainForm : Form
                 gm.Show(gearBtn, new Point(0, gearBtn.Height));
             };
             var panel = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = new Padding(0, 2, 6, 2) };
-            panel.Controls.Add(langBtn); panel.Controls.Add(themeBtn); panel.Controls.Add(gearBtn);
+            panel.Controls.Add(assistantBtn); panel.Controls.Add(langBtn); panel.Controls.Add(themeBtn); panel.Controls.Add(gearBtn);
             menu.Items.Add(new ToolStripControlHost(panel) { Alignment = ToolStripItemAlignment.Right, Margin = Padding.Empty });
         }
 
@@ -493,6 +500,22 @@ internal sealed class MainForm : Form
 
     // ───────────────────────── otwieranie ─────────────────────────
 
+    private void ShowAssistant()
+    {
+        var revision = _archiveRevision;
+        var controller = ArchiveAssistant.Create(() => _archiveRevision, () => _archive != null);
+        using var form = new AssistantForm(controller, () => _archive != null);
+        if (form.ShowDialog(this) != DialogResult.OK || revision != _archiveRevision) return;
+        // The assistant can only route to existing native handlers. ExtractDialog retains
+        // destination selection, conflict policy and the existing extraction safety checks.
+        switch (form.RequestedAction)
+        {
+            case "archive.open": OpenDialog(); break;
+            case "archive.test" when _archive != null: TestArchive(); break;
+            case "archive.extract" when _archive != null: ExtractDialog(false); break;
+        }
+    }
+
     private void OpenDialog()
     {
         using var d = new OpenFileDialog
@@ -512,6 +535,7 @@ internal sealed class MainForm : Form
         if (!ok || result == null) return false;
 
         _archive = result;
+        _archiveRevision++;
         LoadComment();
         _password = pw;
         _children = BuildTree(result.Items);
@@ -540,6 +564,7 @@ internal sealed class MainForm : Form
     private void CloseArchive()
     {
         _archive = null;
+        _archiveRevision++;
         _comment = null;
         _noteExpanded = false;
         _notePane.SetSaved("");
