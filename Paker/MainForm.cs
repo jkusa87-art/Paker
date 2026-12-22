@@ -97,7 +97,7 @@ internal sealed class MainForm : Form
                 gearBtn.Picture = PakerFlags.GearIcon(px * 2, Theme.Text); gearBtn.Invalidate();
             }
             Refresh();
-            gearBtn.AccessibleName = L.T("Ustawienia"); gearBtn.AccessibleRole = AccessibleRole.PushButton;
+            gearBtn.Text = gearBtn.AccessibleName = L.T("Ustawienia"); gearBtn.AccessibleRole = AccessibleRole.PushButton;
             gearBtn.Click += (_, _) =>
             {
                 using var f = new SettingsForm(cur, mode => { Theme.Current = mode; Theme.Switch(this); Refresh(); }, ChangeLanguage,
