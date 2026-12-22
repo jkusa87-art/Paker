@@ -298,8 +298,8 @@ public partial class MainActivity : Activity
         links.Add((L.T("Strona programu"), () => { try { StartActivity(new Intent(Intent.ActionView, AUri.Parse("https://pakersoft.com/"))); } catch { } }));
         links.Add((L.T("O programie"), () => HandleMenu(7)));
         var prefs = GetSharedPreferences("paker", FileCreationMode.Private)!;
-        PakerSettings.Show(this, Dark, L.T("Ustawienia"), L.T("Zamknij"), new[] { L.T("Jak system"), L.T("Jasny"), L.T("Ciemny") }, ThemePref,
-            L.T("Język"), L.T("Automatycznie (język systemu)"), L.Languages, prefs.GetString("lang", "auto") ?? "auto", links,
+        PakerSettings.Show(this, Dark, L.T("Ustawienia"), L.T("Zamknij"), new[] { L.T("System"), L.T("Jasny"), L.T("Ciemny") }, ThemePref,
+            L.T("Język"), L.T("Automatycznie"), L.Languages, prefs.GetString("lang", "auto") ?? "auto", links,
             t => { prefs.Edit()!.PutString("theme", t)!.Apply(); Recreate(); },
             code => { prefs.Edit()!.PutString("lang", code)!.Apply(); L.Init(code); Recreate(); });
     }

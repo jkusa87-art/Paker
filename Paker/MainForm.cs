@@ -328,7 +328,7 @@ internal sealed class MainForm : Form
         }
         Add(L.T("Jasny"), Theme.Mode.Light);
         Add(L.T("Ciemny"), Theme.Mode.Dark);
-        Add(L.T("Jak system"), Theme.Mode.System);
+        Add(L.T("System"), Theme.Mode.System);
 
         m.DropDownItems.Add(new ToolStripSeparator());
         var simple = new ToolStripMenuItem(L.T("Prosty widok (większe przyciski)")) { Checked = Settings.SimpleView, CheckOnClick = true };
@@ -361,7 +361,7 @@ internal sealed class MainForm : Form
             it.Click += (_, _) => ChangeLanguage(code);
             m.DropDownItems.Add(it);
         }
-        Add("auto", L.T("Automatycznie (język systemu)"));
+        Add("auto", L.T("Automatycznie"));
         m.DropDownItems.Add(new ToolStripSeparator());
         foreach (var (code, name) in L.Languages) Add(code, name);
         return m;

@@ -55,7 +55,7 @@ internal sealed class FirstRunForm : Form
         var langLbl = new Label { Text = L.T("Język:"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 12, 6) };
         _lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330, Margin = new Padding(0, 4, 0, 4) };
         var codes = new List<string> { "auto" };
-        _lang.Items.Add(L.T("Automatycznie (język systemu)"));
+        _lang.Items.Add(L.T("Automatycznie"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); _lang.Items.Add(name); }
         _codes = codes.ToArray();
         _lang.SelectedIndex = Math.Max(0, Array.IndexOf(_codes, currentLang));
@@ -64,7 +64,7 @@ internal sealed class FirstRunForm : Form
         var themeLbl = new Label { Text = L.T("Wygląd:"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 12, 6) };
         _light = new RadioButton { Text = L.T("Jasny"), AutoSize = true, Margin = new Padding(0, 0, 18, 0) };
         _dark = new RadioButton { Text = L.T("Ciemny"), AutoSize = true, Margin = new Padding(0, 0, 18, 0) };
-        _system = new RadioButton { Text = L.T("Jak system"), AutoSize = true, Margin = new Padding(0, 0, 4, 0) };
+        _system = new RadioButton { Text = L.T("System"), AutoSize = true, Margin = new Padding(0, 0, 4, 0) };
         var themeRow = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, Margin = new Padding(0, 4, 0, 4) };
         themeRow.Controls.AddRange(new Control[] { _light, _dark, _system });
         switch (Theme.Current)

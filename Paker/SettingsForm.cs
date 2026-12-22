@@ -1,3 +1,5 @@
+using Paker.Core;
+
 namespace Paker;
 
 /// <summary>Standardowe okno ustawień Paker: zakładka „Ustawienia” (tryb i język) i „Ustawienia programu”. Zmiany działają od razu.</summary>
@@ -41,14 +43,14 @@ internal sealed class SettingsForm : Form
             }
             return l;
         }
-        var modes = new[] { (Theme.Mode.System, "auto", L.T("Jak system")), (Theme.Mode.Light, "light", L.T("Jasny")), (Theme.Mode.Dark, "dark", L.T("Ciemny")) };
+        var modes = new[] { (Theme.Mode.System, "auto", L.T("System")), (Theme.Mode.Light, "light", L.T("Jasny")), (Theme.Mode.Dark, "dark", L.T("Ciemny")) };
         List<PakerButton>? themes = null;
         void Icons() { for (int k = 0; k < 3; k++) { themes![k].Picture = PakerFlags.ThemeIcon(modes[k].Item2, 44, Theme.Text); themes[k].Invalidate(); } }
         themes = Group(modes.Select(m => new PakerButton { Text = m.Item3 }), 3, 0, Array.FindIndex(modes, m => m.Item1 == Theme.Current), k => { onTheme(modes[k].Item1); Icons(); Invalidate(true); });
         Icons();
         var head = new Label { Text = L.T("Język"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 12, 0, 4) };
         p.Controls.Add(head, 0, 1); p.SetColumnSpan(head, 6);
-        var codes = new[] { ("auto", L.T("Automatycznie (język systemu)")) }.Concat(L.Languages.Select(x => (x.Code, x.Name))).ToList();
+        var codes = new[] { ("auto", L.T("Automatycznie")) }.Concat(L.Languages.Select(x => (x.Code, x.Name))).ToList();
         Group(codes.Select(c => new PakerButton { Text = c.Item2, Picture = PakerFlags.Circle(c.Item1, 44, Theme.SubText, Theme.Text) }), 2, 2, Math.Max(0, codes.FindIndex(c => c.Item1 == language)), k => onLanguage(codes[k].Item1));
         var site = new LinkLabel { Text = L.T("Strona programu"), AutoSize = true, Margin = new Padding(3, 12, 0, 0) };
         site.LinkClicked += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://pakersoft.com/") { UseShellExecute = true }); } catch { } };

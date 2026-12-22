@@ -197,7 +197,7 @@ internal sealed class MainWindow : Window
         var langCode = Settings.Current.Language;
         var shown = langCode == "auto" ? L.Language : langCode;
         var langMenu = new MenuItem { Header = L.T("Język"), Icon = new PakerGlyph("flag:" + shown, 18) };
-        var codes = new List<(string Code, string Name)> { ("auto", L.T("Automatycznie (język systemu)")) };
+        var codes = new List<(string Code, string Name)> { ("auto", L.T("Automatycznie")) };
         codes.AddRange(L.Languages);
         foreach (var (code, name) in codes)
         {
@@ -218,7 +218,7 @@ internal sealed class MainWindow : Window
         Tip(gearBtn, L.T("Ustawienia"));
         var gearMenu = new ContextMenu();
         var modes = new List<MenuItem>();
-        foreach (var (key, name, glyph) in new[] { ("system", "Jak system", "theme-auto"), ("light", "Jasny", "theme-light"), ("dark", "Ciemny", "theme-dark") })
+        foreach (var (key, name, glyph) in new[] { ("system", "System", "theme-auto"), ("light", "Jasny", "theme-light"), ("dark", "Ciemny", "theme-dark") })
         {
             var ti = new MenuItem { Header = L.T(name), Icon = new PakerGlyph(glyph, 18), Tag = key };
             ti.Click += (_, _) => { Settings.Current.Theme = key; Settings.Save(); App.ApplyTheme(); Mark(); };
@@ -279,7 +279,7 @@ internal sealed class MainWindow : Window
 
         var tools = new MenuItem { Header = "_" + Clean(L.T("&Narzędzia")) };
         var lang = new MenuItem { Header = L.T("Język") };
-        var codes = new List<(string, string)> { ("auto", L.T("Automatycznie (język systemu)")) };
+        var codes = new List<(string, string)> { ("auto", L.T("Automatycznie")) };
         codes.AddRange(L.Languages);
         foreach (var (code, name) in codes)
         {
@@ -294,7 +294,7 @@ internal sealed class MainWindow : Window
             lang.Items.Add(mi);
         }
         var look = new MenuItem { Header = L.T("Wygląd") };
-        foreach (var (key, name) in new[] { ("light", "Jasny"), ("dark", "Ciemny"), ("system", "Jak system") })
+        foreach (var (key, name) in new[] { ("light", "Jasny"), ("dark", "Ciemny"), ("system", "System") })
         {
             var mi = new MenuItem { Header = L.T(name), ToggleType = MenuItemToggleType.Radio, IsChecked = Settings.Current.Theme == key, GroupName = "theme" };
             mi.Click += (_, _) => { Settings.Current.Theme = key; Settings.Save(); App.ApplyTheme(); };

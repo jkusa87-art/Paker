@@ -137,13 +137,13 @@ internal sealed class FirstRunWindow : Window
 
         var lang = new ComboBox { Width = 330 };
         var codes = new List<string> { "auto" };
-        lang.Items.Add(L.T("Automatycznie (język systemu)"));
+        lang.Items.Add(L.T("Automatycznie"));
         foreach (var (code, name) in L.Languages) { codes.Add(code); lang.Items.Add(name); }
         lang.SelectedIndex = Math.Max(0, codes.IndexOf(Settings.Current.Language));
 
         var light = new RadioButton { Content = L.T("Jasny"), GroupName = "t" };
         var dark = new RadioButton { Content = L.T("Ciemny"), GroupName = "t" };
-        var sys = new RadioButton { Content = L.T("Jak system"), GroupName = "t" };
+        var sys = new RadioButton { Content = L.T("System"), GroupName = "t" };
         (Settings.Current.Theme switch { "light" => light, "dark" => dark, _ => sys }).IsChecked = true;
 
         var def = new CheckBox { Content = new TextBlock { Text = L.T("Ustaw Paker jako domyślny program dla archiwów (.zip, .rar, .7z)"), TextWrapping = TextWrapping.Wrap, MaxWidth = 440 }, IsChecked = Desktop.HasDesktopIntegration, IsVisible = !Desktop.IsMac };

@@ -30,7 +30,7 @@ internal static class PakerSettings
             o.FocusChange += (_, e) => o.Background = Box(chosen ? on : Color.Transparent, chosen || e.HasFocus ? blue : edge, 8);
             o.SetPadding(Dp(9), Dp(4), Dp(7), Dp(4));
             var i = new ImageView(a); i.SetImageBitmap(icon); o.AddView(i, new LinearLayout.LayoutParams(Dp(22), Dp(22)));
-            var t = Label(name, 14, ink, chosen); t.SetMaxLines(2); t.SetPadding(Dp(8), 0, 0, 0); o.AddView(t);
+            var t = Label(name, 14, ink, chosen); t.SetSingleLine(true); t.Ellipsize = Android.Text.TextUtils.TruncateAt.End; t.SetPadding(Dp(8), 0, 0, 0); o.AddView(t);
             o.Click += (_, _) => { dialog.Dismiss(); run(); };
             return o;
         }
@@ -40,7 +40,7 @@ internal static class PakerSettings
         var x = Label("✕", 20, ink); x.Gravity = GravityFlags.Center; x.ContentDescription = close; x.Focusable = true; x.Click += (_, _) => dialog.Dismiss();
         head.AddView(x, new LinearLayout.LayoutParams(Dp(44), Dp(44))); col.AddView(head);
         var seg = new LinearLayout(a); var modes = new[] { "auto", "light", "dark" };
-        for (var k = 0; k < 3; k++) { var m = modes[k]; seg.AddView(Option(PakerIcons.Theme(m, 72, ink), themes[k], m == theme, true, () => onTheme(m)), new LinearLayout.LayoutParams(0, Dp(54), 1f) { LeftMargin = k > 0 ? Dp(6) : 0 }); }
+        for (var k = 0; k < 3; k++) { var m = modes[k]; seg.AddView(Option(PakerIcons.Theme(m, 72, ink), themes[k], m == theme, true, () => onTheme(m)), new LinearLayout.LayoutParams(0, Dp(40), 1f) { LeftMargin = k > 0 ? Dp(6) : 0 }); }
         col.AddView(seg);
         var lt = Label(languageTitle, 15, soft, true); lt.SetPadding(0, Dp(14), 0, Dp(8)); col.AddView(lt);
         var all = new List<(string Code, string Name)> { ("auto", systemLanguage) }; all.AddRange(languages);
