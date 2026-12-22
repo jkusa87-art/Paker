@@ -2,6 +2,7 @@
 // Lista wbudowana w program; jedna pozycja na uruchomienie, bez animacji i śledzenia.
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
+using Paker.Core;
 
 namespace Paker;
 
