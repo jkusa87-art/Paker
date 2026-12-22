@@ -234,12 +234,7 @@ public partial class MainActivity : Activity
             menu.Add(0, 10, 0, L.T("Wyślij na inne urządzenie"));
             menu.Add(0, 4, 0, L.T("Zamknij archiwum"));
         }
-        else
-        {
-            menu.Add(0, 5, 0, L.T("Otwórz archiwum"));
-            menu.Add(0, 9, 0, L.T("Odbierz z innego urządzenia"));
-            menu.Add(0, 11, 0, L.T("Wyślij na inne urządzenie"));
-        }
+        // Na ekranie startowym te same czynności są dużymi przyciskami, więc menu „⋮” się nie pojawia.
         // standard Paker: w prawym rogu od prawej ustawienia, tryb, język
         var lang = menu.Add(0, 8, 90, L.Language == "en" ? "Language" : L.T("Język") + " / Language")!;
         lang.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Circle(L.Language, 96, Color.White)));
