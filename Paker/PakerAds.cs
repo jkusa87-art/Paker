@@ -2,7 +2,6 @@
 // Lista wbudowana w program; jedna pozycja na uruchomienie, bez animacji i śledzenia.
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 
 namespace Paker;
 
@@ -20,6 +19,8 @@ internal static class PakerAds
         ("qr", "QR by Paker", "zeskanuje i zrobi każdy kod", "scans and makes every code"),
         ("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     };
+
+    private static readonly Dictionary<string, string> See = new() { ["pl"] = "Zobacz", ["en"] = "Open", ["de"] = "Ansehen", ["fr"] = "Voir", ["es"] = "Ver", ["it"] = "Vedi", ["pt"] = "Ver", ["nl"] = "Bekijken", ["cs"] = "Zobrazit", ["sk"] = "Zobraziť", ["uk"] = "Переглянути", ["ru"] = "Открыть", ["tr"] = "Gör", ["zh"] = "查看" };
 
     // ikony wbudowane (PNG 64 px)
     private static readonly Dictionary<string, string> Icons = new()
@@ -41,8 +42,8 @@ internal static class PakerAds
     {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "paker-banners");
         int turn = NextTurn();
-        bool pl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
-        var bar = new Banner(pl ? "Zobacz" : "Open") { Dock = DockStyle.Bottom, Height = form.LogicalToDeviceUnits(Height) };
+        string lang = L.Language;
+        var bar = new Banner(See.TryGetValue(lang, out var see) ? see : "Open") { Dock = DockStyle.Bottom, Height = form.LogicalToDeviceUnits(Height) };
         var url = Site;
         void Show()
         {
@@ -53,7 +54,7 @@ internal static class PakerAds
             var item = list[turn % list.Count];
             url = item.Url;
             bar.Set(LoadImage(PakerFeed.CachedFile(dir, item.Image), null), LoadImage(PakerFeed.CachedFile(dir, item.Icon), item.Id),
-                item.Title, pl ? item.Pl : item.En);
+                item.TitleFor(lang), item.TextFor(lang));
         }
         bar.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { } };
         form.Controls.Add(bar);
@@ -70,9 +71,11 @@ internal static class PakerAds
     {
         private const TextFormatFlags Flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine
             | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
-        private static readonly Color Ink = Color.FromArgb(29, 29, 31);
-        private static readonly Color Muted = Color.FromArgb(105, 105, 110);
-        private static readonly Color Line = Color.FromArgb(215, 215, 220);
+        // kolory idą za tłem paska, więc napisy są czytelne w jasnym i ciemnym motywie, także po przełączeniu w trakcie pracy
+        private bool Dark => BackColor.GetBrightness() < 0.5f;
+        private Color Ink => Dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(29, 29, 31);
+        private Color Muted => Dark ? Color.FromArgb(178, 184, 196) : Color.FromArgb(90, 90, 96);
+        private Color Line => Dark ? Color.FromArgb(70, 74, 84) : Color.FromArgb(215, 215, 220);
         private static readonly Color Accent = Color.FromArgb(240, 138, 36);
 
         private readonly string _open;
@@ -87,7 +90,7 @@ internal static class PakerAds
             _open = open;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             SetStyle(ControlStyles.Selectable, false);
-            BackColor = Color.White;
+            BackColor = Theme.Surface;
             Cursor = Cursors.Hand;
             AccessibleRole = AccessibleRole.Link;
         }

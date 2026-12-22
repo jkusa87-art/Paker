@@ -10,7 +10,7 @@
     <ApplicationId>io.github.jkusa87art.paker</ApplicationId>
     <ApplicationTitle>Paker</ApplicationTitle>
     <!-- wersja: w GitHub Actions ustawiana z tagu (np. v1.3.0 -> 1.3.0 / 10300) -->
-    <ApplicationDisplayVersion>1.8.23</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.8.24</ApplicationDisplayVersion>
     <ApplicationVersion>10823</ApplicationVersion>
     <UpdateRepo Condition="'$(UpdateRepo)' == ''">jkusa87-art/Paker</UpdateRepo>
     <AndroidPackageFormat>apk</AndroidPackageFormat>

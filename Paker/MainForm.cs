@@ -97,42 +97,12 @@ internal sealed class MainForm : Form
                 gearBtn.Picture = PakerFlags.GearIcon(px * 2, Theme.Text); gearBtn.Invalidate();
             }
             Refresh();
-            void AddAppearance(ContextMenuStrip gm)
-            {
-                foreach (var (mode, key, name) in new[] { (Theme.Mode.System, "auto", "Jak system"), (Theme.Mode.Light, "light", "Jasny"), (Theme.Mode.Dark, "dark", "Ciemny") })
-                {
-                    var ti = new ToolStripMenuItem(L.T(name), PakerFlags.ThemeIcon(key, 44, Theme.Text)) { Checked = Theme.Current == mode };
-                    ti.Click += (_, _) => { Theme.Current = mode; Theme.Switch(this); Refresh(); };
-                    gm.Items.Add(ti);
-                }
-                gm.Items.Add(new ToolStripSeparator());
-                var fm = new ToolStripMenuItem(L.T("Język"), PakerFlags.Circle(L.Language, 44, Theme.SubText, Theme.Text));
-                var auto = new ToolStripMenuItem(L.T("Automatycznie (język systemu)"), PakerFlags.Circle("auto", 44, Theme.SubText, Theme.Text)) { Checked = cur == "auto" };
-                auto.Click += (_, _) => ChangeLanguage("auto");
-                fm.DropDownItems.Add(auto);
-                foreach (var (code, name) in L.Languages)
-                {
-                    var c = code;
-                    var it = new ToolStripMenuItem(name, PakerFlags.Circle(c, 44, Theme.SubText, Theme.Text)) { Checked = cur == c };
-                    it.Click += (_, _) => ChangeLanguage(c);
-                    fm.DropDownItems.Add(it);
-                }
-                gm.Items.Add(fm); gm.Items.Add(new ToolStripSeparator());
-            }
+            gearBtn.AccessibleName = L.T("Ustawienia"); gearBtn.AccessibleRole = AccessibleRole.PushButton;
             gearBtn.Click += (_, _) =>
             {
-                var gm = new ContextMenuStrip { ImageScalingSize = new Size(22, 22) };
-                AddAppearance(gm);
-                var simple = new ToolStripMenuItem(L.T("Prosty widok (większe przyciski)")) { Checked = Settings.SimpleView, CheckOnClick = true };
-                simple.CheckedChanged += (_, _) => { Settings.SimpleView = simple.Checked; ApplySimpleView(simple.Checked); };
-                gm.Items.Add(simple);
-                var notify = new ToolStripMenuItem(L.T("Powiadamiaj po zakończeniu długich operacji")) { Checked = Settings.NotifyOnDone, CheckOnClick = true };
-                notify.CheckedChanged += (_, _) => Settings.NotifyOnDone = notify.Checked;
-                gm.Items.Add(notify);
-                if (!AppEnv.IsPackaged)
-                    gm.Items.Add(Item(L.T("Ustawienia integracji z Windows…"), Keys.None, (_, _) => { using var f = new IntegrationForm(); f.ShowDialog(this); }));
-                gm.Closed += (_, _) => BeginInvoke(new Action(gm.Dispose));
-                gm.Show(gearBtn, new Point(0, gearBtn.Height));
+                using var f = new SettingsForm(cur, mode => { Theme.Current = mode; Theme.Switch(this); Refresh(); }, ChangeLanguage,
+                    simple => { Settings.SimpleView = simple; ApplySimpleView(simple); });
+                f.ShowDialog(this);
             };
             var panel = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = new Padding(0, 2, 6, 2) };
             panel.Controls.Add(gearBtn);

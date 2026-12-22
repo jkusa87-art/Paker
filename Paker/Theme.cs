@@ -35,6 +35,8 @@ internal static class Theme
     public static Color SubText => IsDark ? Color.FromArgb(165, 165, 165) : Color.Gray;
     public static Color Border => IsDark ? Color.FromArgb(70, 70, 73) : SystemColors.ControlDark;
     public static Color Button => IsDark ? Color.FromArgb(55, 55, 58) : SystemColors.Control;
+    public static Color Choice => IsDark ? Color.FromArgb(28, 47, 80) : Color.FromArgb(227, 240, 255);
+    public static readonly Color Blue = Color.FromArgb(59, 158, 255);
     public static Color Hover => IsDark ? Color.FromArgb(62, 62, 66) : SystemColors.ControlLight;
 
     // ── Win32: ciemny pasek tytułu + ciemny tryb kontrolek ──
@@ -101,6 +103,7 @@ internal static class Theme
                 tb.BackColor = Surface; tb.ForeColor = Text;
                 tb.BorderStyle = BorderStyle.FixedSingle;
                 break;
+            case PakerButton pb: pb.ForeColor = Text; pb.BackColor = Bg; break; // rysuje się sam
             case Button bt:
                 bt.ForeColor = Text;
                 bt.BackColor = Button;
@@ -206,6 +209,14 @@ internal static class Theme
     private sealed class DarkMenuRenderer : ToolStripProfessionalRenderer
     {
         public DarkMenuRenderer() : base(new DarkColors()) { RoundedEdges = false; }
+
+        /// <summary>Krawędź paska: systemowa jest biała i w ciemnym motywie odcina się od okna.</summary>
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        {
+            using var pen = new Pen(Color.FromArgb(70, 70, 73));
+            if (e.ToolStrip.IsDropDown) e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
+            else e.Graphics.DrawLine(pen, 0, e.ToolStrip is StatusStrip ? 0 : e.ToolStrip.Height - 1, e.ToolStrip.Width, e.ToolStrip is StatusStrip ? 0 : e.ToolStrip.Height - 1);
+        }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
