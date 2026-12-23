@@ -22,11 +22,14 @@ internal static class PakerAds
         ("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     };
 
+    /// <summary>Szeroki pasek: „Zobacz na PakerSoft.com”; gdy brakuje miejsca, samo „Zobacz”.</summary>
+    private static readonly Dictionary<string, string> SeeAt = new() { ["pl"] = "Zobacz na PakerSoft.com", ["en"] = "See on PakerSoft.com", ["de"] = "Auf PakerSoft.com ansehen", ["fr"] = "Voir sur PakerSoft.com", ["es"] = "Ver en PakerSoft.com", ["it"] = "Vedi su PakerSoft.com", ["pt"] = "Ver em PakerSoft.com", ["nl"] = "Bekijk op PakerSoft.com", ["cs"] = "Zobrazit na PakerSoft.com", ["sk"] = "Zobraziť na PakerSoft.com", ["uk"] = "Переглянути на PakerSoft.com", ["ru"] = "Открыть на PakerSoft.com", ["tr"] = "PakerSoft.com’da gör", ["zh"] = "在 PakerSoft.com 查看" };
+
     public static Control Create(string me)
     {
         var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "paker-banners");
         long turn = Environment.TickCount64 / 1000;
-        bool pl = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
+        string lang = Paker.Core.L.Language;
         var url = PakerFeed.Site;
         var bar = new Button
         {
@@ -53,13 +56,13 @@ internal static class PakerAds
             var bytes = PakerFeed.CachedFile(dir, item.Icon);
             if (bytes == null && Icons.TryGetValue(item.Id, out var data)) bytes = Convert.FromBase64String(data);
             if (Decode(bytes) is { } icon) row.Children.Add(new Image { Source = icon, Width = 32, Height = 32 });
-            row.Children.Add(new TextBlock { Text = item.Title, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(new TextBlock { Text = pl ? item.Pl : item.En, Opacity = 0.65, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = item.TitleFor(lang), FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = item.TextFor(lang), Opacity = 0.65, VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(new Border
             {
                 BorderBrush = new SolidColorBrush(Color.Parse("#f08a24")), BorderThickness = new Thickness(2),
                 CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 3), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = pl ? "Zobacz" : "Open", FontWeight = FontWeight.Bold },
+                Child = new TextBlock { Text = SeeAt.TryGetValue(lang, out var at) ? at : SeeAt["en"], FontWeight = FontWeight.Bold },
             });
             bar.Content = row;
         }
