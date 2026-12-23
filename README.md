@@ -5,13 +5,14 @@
 
 **Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows, Linuksa (także SteamOS) i Androida.**
 
-<p align="center"><img src="art/paker-badge.png" width="220" alt="Paker – free archiver, WinRAR alternative"></p>
+<p align="center"><a href="https://pakersoft.com/?app=paker"><img src=".github/readme/baner-pl.png" width="100%" alt="Paker"></a></p>
 
 <p align="center">
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
   <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3 license"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
+  <a href="https://pakersoft.com/?app=paker"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
 ## 🇵🇱 Po polsku
@@ -20,7 +21,7 @@
 
 ## 📥 Pobierz
 
-**Bez instalowania?** Otwórz **[Paker w przeglądarce](https://jkusa87-art.github.io/Paker/)** – rozpakujesz ZIP, RAR, 7z, TAR i spakujesz do ZIP, 7z lub TAR na dowolnym komputerze i telefonie. Pliki nie opuszczają urządzenia.
+**Bez instalowania?** Otwórz **[Paker w przeglądarce](https://pakersoft.com/Paker/)** – rozpakujesz ZIP, RAR, 7z, TAR i spakujesz do ZIP, 7z lub TAR na dowolnym komputerze i telefonie. Pliki nie opuszczają urządzenia.
 
 **Wolisz Sklep?** Paker jest też w **[Microsoft Store](https://apps.microsoft.com/detail/9nngtrhjcnmq)** – instalacja i aktualizacje jednym kliknięciem.
 
@@ -218,3 +219,31 @@ Komponenty zewnętrzne: SharpCompress (MIT) – patrz `THIRD-PARTY-NOTICES.txt`.
 ## Standard
 
 Program trzyma się [standardu programów Paker](https://jkusa87-art.github.io/STANDARD.md): instalator, ikona i animacja, 14 języków, motyw, pasek banerowy.
+
+<!-- PAKER:START -->
+## 💬 Uwagi i pomysły
+
+Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosową](https://pakersoft.com/feedback/index.html#app=paker&lang=pl)**. Możesz też pisać na pakersoft@gmail.com.
+
+[Prywatność](PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Licencja GNU GPL v3](LICENSE.txt) · [Składniki](NOTICE.md)
+
+## 🧰 Inne programy Paker
+
+<p align="center">
+  <a href="https://pakersoft.com/?app=pdf-reader"><img src="https://pakersoft.com/banner/pdf-reader.png" width="48" height="48" alt="Czytnik PDF by Paker" title="Czytnik PDF by Paker"></a>
+  <a href="https://pakersoft.com/?app=pdf-editor"><img src="https://pakersoft.com/banner/pdf-editor.png" width="48" height="48" alt="Edytor PDF by Paker" title="Edytor PDF by Paker"></a>
+  <a href="https://pakersoft.com/?app=office"><img src="https://pakersoft.com/banner/office.png" width="48" height="48" alt="Office by Paker" title="Office by Paker"></a>
+  <a href="https://pakersoft.com/?app=print-to-pdf"><img src="https://pakersoft.com/banner/print-to-pdf.png" width="48" height="48" alt="Drukuj do PDF by Paker" title="Drukuj do PDF by Paker"></a>
+  <a href="https://pakersoft.com/?app=photo"><img src="https://pakersoft.com/banner/photo.png" width="48" height="48" alt="Przeglądarka i Edytor Zdjęć by Paker" title="Przeglądarka i Edytor Zdjęć by Paker"></a>
+  <a href="https://pakersoft.com/?app=video"><img src="https://pakersoft.com/banner/video.png" width="48" height="48" alt="Całe Twoje Wideo by Paker" title="Całe Twoje Wideo by Paker"></a>
+  <a href="https://pakersoft.com/?app=music"><img src="https://pakersoft.com/banner/music.png" width="48" height="48" alt="Cała Twoja Muzyka by Paker" title="Cała Twoja Muzyka by Paker"></a>
+  <a href="https://pakersoft.com/?app=radio"><img src="https://pakersoft.com/banner/radio.png" width="48" height="48" alt="Radio by Paker" title="Radio by Paker"></a>
+  <a href="https://pakersoft.com/?app=iptv"><img src="https://pakersoft.com/banner/iptv.png" width="48" height="48" alt="IPTV by Paker" title="IPTV by Paker"></a>
+  <a href="https://pakersoft.com/?app=wifi-scanner"><img src="https://pakersoft.com/banner/wifi-scanner.png" width="48" height="48" alt="Skaner Wi-Fi by Paker" title="Skaner Wi-Fi by Paker"></a>
+  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Pomoc Zdalna by Paker" title="Pomoc Zdalna by Paker"></a>
+  <a href="https://pakersoft.com/?app=hardcheck"><img src="https://pakersoft.com/banner/hardcheck.png" width="48" height="48" alt="HardCheck by Paker" title="HardCheck by Paker"></a>
+  <a href="https://pakersoft.com/?app=qr"><img src="https://pakersoft.com/banner/qr.png" width="48" height="48" alt="QR Skaner i Generator by Paker" title="QR Skaner i Generator by Paker"></a>
+</p>
+<p align="center"><a href="https://pakersoft.com/"><b>Zobacz wszystkie na pakersoft.com</b></a></p>
+
+<!-- PAKER:KONIEC -->
