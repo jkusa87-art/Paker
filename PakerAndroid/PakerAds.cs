@@ -23,8 +23,7 @@ internal static class PakerAds
         ("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     };
 
-    private static readonly Dictionary<string, string> See = new() { ["pl"] = "Zobacz", ["en"] = "Open", ["de"] = "Ansehen", ["fr"] = "Voir", ["es"] = "Ver", ["it"] = "Vedi", ["pt"] = "Ver", ["nl"] = "Bekijken", ["cs"] = "Zobrazit", ["sk"] = "Zobraziť", ["uk"] = "Переглянути", ["ru"] = "Открыть", ["tr"] = "Gör", ["zh"] = "查看" };
-    /// <summary>Szeroki pasek: „Zobacz na PakerSoft.com”; gdy brakuje miejsca, samo „Zobacz”.</summary>
+    /// <summary>Szeroki pasek: „Zobacz na PakerSoft.com”; na wąskim ekranie „PakerSoft.com”.</summary>
     private static readonly Dictionary<string, string> SeeAt = new() { ["pl"] = "Zobacz na PakerSoft.com", ["en"] = "See on PakerSoft.com", ["de"] = "Auf PakerSoft.com ansehen", ["fr"] = "Voir sur PakerSoft.com", ["es"] = "Ver en PakerSoft.com", ["it"] = "Vedi su PakerSoft.com", ["pt"] = "Ver em PakerSoft.com", ["nl"] = "Bekijk op PakerSoft.com", ["cs"] = "Zobrazit na PakerSoft.com", ["sk"] = "Zobraziť na PakerSoft.com", ["uk"] = "Переглянути на PakerSoft.com", ["ru"] = "Открыть на PakerSoft.com", ["tr"] = "PakerSoft.com’da gör", ["zh"] = "在 PakerSoft.com 查看" };
 
     /// <summary>Pasek na dół ekranu. W wydaniu ze Sklepu Play widać tylko pozycje z adresem w Sklepie.</summary>
@@ -42,7 +41,8 @@ internal static class PakerAds
         bar.SetGravity(GravityFlags.Center);
         bar.SetMinimumHeight(Dp(48));
         bar.SetPadding(Dp(12), Dp(4), Dp(12), Dp(4));
-        bar.SetBackgroundColor(Color.White);
+        bool dark = a is MainActivity { IsDarkTheme: true };
+        bar.SetBackgroundColor(dark ? Color.ParseColor("#17181B") : Color.White);
         bar.Click += (_, _) =>
         {
             try { a.StartActivity(new Intent(Intent.ActionView, Android.Net.Uri.Parse(url))); } catch { }
@@ -85,7 +85,7 @@ internal static class PakerAds
                 bar.AddView(image, new LinearLayout.LayoutParams(Dp(32), Dp(32)) { RightMargin = Dp(8) });
             }
 
-            var ink = Color.ParseColor("#1d1d1f");
+            var ink = Color.ParseColor(dark ? "#F0F0F0" : "#1d1d1f");
             TextView Label(string value)
             {
                 var t = new TextView(a) { Text = value };
@@ -103,7 +103,7 @@ internal static class PakerAds
             tagline.Alpha = 0.7f;
             tagline.SetPadding(Dp(8), 0, Dp(8), 0);
             bar.AddView(tagline, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
-            var open = Label((a.Resources!.Configuration!.ScreenWidthDp >= 700 ? SeeAt : See).TryGetValue(lang, out var see) ? see : "Open");
+            var open = Label(a.Resources!.Configuration!.ScreenWidthDp >= 560 ? SeeAt.TryGetValue(lang, out var see) ? see : SeeAt["en"] : "PakerSoft.com");
             open.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
             open.SetPadding(Dp(12), Dp(4), Dp(12), Dp(4));
             var round = new GradientDrawable();
@@ -113,6 +113,15 @@ internal static class PakerAds
             bar.AddView(open);
         }
 
+        // obrót telefonu zmienia szerokość, więc napis dobieramy jeszcze raz
+        int shownWidth = a.Resources!.Configuration!.ScreenWidthDp;
+        bar.LayoutChange += (_, _) =>
+        {
+            int now = a.Resources!.Configuration!.ScreenWidthDp;
+            if (now == shownWidth) return;
+            shownWidth = now;
+            bar.Post(Show);
+        };
         Show();
         _ = Task.Run(async () =>
         {

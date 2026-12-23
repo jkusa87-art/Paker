@@ -104,6 +104,14 @@ public partial class MainActivity : Activity
         return b;
     }
 
+    private Action? _arrangeHome;
+
+    public override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+        _arrangeHome?.Invoke();
+    }
+
     private void BuildUi()
     {
         var root = new FrameLayout(this);
@@ -123,7 +131,7 @@ public partial class MainActivity : Activity
             Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z."),
             TextSize = 15, Gravity = GravityFlags.Center,
         };
-        sub.SetTextColor(Color.DarkGray);
+        sub.SetTextColor(Color.ParseColor(Dark ? "#C4C8D0" : "#444444"));
         sub.SetPadding(0, Dp(4), 0, Dp(16));
         var bOpen = BigButton(L.T("📂  Otwórz archiwum"), true);
         var bPackFiles = BigButton(L.T("🗜️  Spakuj pliki"), false);
@@ -141,9 +149,30 @@ public partial class MainActivity : Activity
                    L.T("a pliki spakować przez „Udostępnij” → Paker."),
             TextSize = 13, Gravity = GravityFlags.Center,
         };
-        hint.SetTextColor(Color.Gray);
+        hint.SetTextColor(Color.ParseColor(Dark ? "#A9AEB8" : "#666666"));
         hint.SetPadding(0, Dp(22), 0, 0);
-        foreach (var v in new View[] { logo, title, sub, bOpen, bPackFiles, bPackFolder, bReceive, bSend, hint }) homeBox.AddView(v);
+        // telefon trzymany bokiem: logo po lewej, przyciski po prawej, żeby nic nie było ucięte
+        var homeHead = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        homeHead.SetGravity(GravityFlags.Center);
+        var homeButtons = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        foreach (var v in new View[] { logo, title, sub }) homeHead.AddView(v);
+        foreach (var v in new View[] { bOpen, bPackFiles, bPackFolder, bReceive, bSend, hint }) homeButtons.AddView(v);
+        homeBox.AddView(homeHead);
+        homeBox.AddView(homeButtons);
+        _arrangeHome = () =>
+        {
+            var c = Resources!.Configuration!;
+            bool side = c.ScreenHeightDp < 480 && c.ScreenWidthDp >= 560;
+            homeBox.Orientation = side ? Orientation.Horizontal : Orientation.Vertical;
+            homeBox.SetGravity(side ? GravityFlags.CenterVertical : GravityFlags.CenterHorizontal);
+            homeBox.SetPadding(Dp(28), Dp(side ? 6 : 24), Dp(28), Dp(side ? 10 : 24));
+            logo.LayoutParameters = new LinearLayout.LayoutParams(Dp(side ? 96 : 170), Dp(side ? 96 : 170)) { Gravity = GravityFlags.CenterHorizontal };
+            title.TextSize = side ? 26 : 34;
+            sub.SetPadding(0, Dp(4), 0, Dp(side ? 0 : 16));
+            homeHead.LayoutParameters = side ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { RightMargin = Dp(24) } : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+            homeButtons.LayoutParameters = side ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1.1f) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        };
+        _arrangeHome();
         var homeScroll = new ScrollView(this) { FillViewport = true };
         homeScroll.AddView(homeBox);
         _home = homeScroll;

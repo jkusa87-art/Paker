@@ -140,3 +140,9 @@ button.primary:hover, .big.primary:hover { background:#ea580c; }
 :root[data-theme="dark"] .foot a { color:#fdba74; }
 @media (prefers-color-scheme:dark) { :root:not([data-theme]) .foot a { color:#fdba74; } }
 html body .big.primary :is(span,small.muted),html body .big.primary { color:#110b04 !important; }
+
+/* telefon trzymany bokiem: oba przyciski widać bez przewijania */
+@media (max-height: 480px) and (min-width: 560px) {
+  .drop { padding: 12px 14px; } .drop-icon { display: none; } .drop-title { margin: 0; } .drop .muted { margin: 2px 0; }
+  .big-actions { margin-top: 10px; flex-wrap: nowrap; } .big { padding: 10px; } .big-ico { font-size: 24px; } .privacy { margin-top: 8px; }
+}
