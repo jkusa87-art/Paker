@@ -57,7 +57,6 @@ internal static class PakerAds
             if (bytes == null && Icons.TryGetValue(item.Id, out var data)) bytes = Convert.FromBase64String(data);
             if (Decode(bytes) is { } icon) row.Children.Add(new Image { Source = icon, Width = 32, Height = 32 });
             row.Children.Add(new TextBlock { Text = item.TitleFor(lang), FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(new TextBlock { Text = item.TextFor(lang), Opacity = 0.65, VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(new Border
             {
                 BorderBrush = new SolidColorBrush(Color.Parse("#f08a24")), BorderThickness = new Thickness(2),

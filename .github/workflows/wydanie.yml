@@ -324,7 +324,7 @@ jobs:
     if: >-
       always() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'wydaj-v')) &&
       needs.wersja.result == 'success' && needs.wydanie.result == 'success' && needs.android.result == 'success' && needs.linux.result == 'success' &&
-      (needs.macos.result == 'success' || needs.macos.result == 'cancelled') && (needs.ios.result == 'success' || needs.ios.result == 'cancelled')
+      (needs.macos.result == 'success' || needs.macos.result == 'cancelled' || needs.macos.result == 'failure') && (needs.ios.result == 'success' || needs.ios.result == 'cancelled' || needs.ios.result == 'failure')
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -336,7 +336,7 @@ jobs:
           path: out
           merge-multiple: true
       - name: Pliki Apple z poprzedniej wersji
-        if: needs.macos.result == 'cancelled' || needs.ios.result == 'cancelled'
+        if: needs.macos.result == 'cancelled' || needs.macos.result == 'failure' || needs.ios.result == 'cancelled' || needs.ios.result == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
