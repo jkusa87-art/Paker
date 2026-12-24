@@ -114,6 +114,7 @@ public partial class MainActivity : Activity
 
     private void BuildUi()
     {
+        if (OperatingSystem.IsAndroidVersionAtLeast(29)) Window!.NavigationBarContrastEnforced = false; // belka jednym kolorem do samej krawędzi
         var root = new FrameLayout(this);
         var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
 
@@ -128,6 +129,11 @@ public partial class MainActivity : Activity
         var topText = new LinearLayout(this) { Orientation = Orientation.Vertical };
         var topName = new TextView(this) { Text = "Paker by Paker", TextSize = 16 };
         topName.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
+        // „by Paker” mniejszą czcionką obok nazwy (wzór: Czytnik PDF by Paker)
+        var named = new Android.Text.SpannableString("Paker by Paker");
+        named.SetSpan(new Android.Text.Style.RelativeSizeSpan(0.76f), 5, 14, Android.Text.SpanTypes.ExclusiveExclusive);
+        named.SetSpan(new Android.Text.Style.ForegroundColorSpan(Color.Argb(215, 255, 255, 255)), 5, 14, Android.Text.SpanTypes.ExclusiveExclusive);
+        topName.TextFormatted = named;
         var topSub = new TextView(this) { Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z.").Split('\n')[0], TextSize = 12 };
         foreach (var t in new[] { topName, topSub }) { t.SetTextColor(Color.White); t.SetSingleLine(true); t.SetIncludeFontPadding(false); topText.AddView(t); }
         topBar.AddView(topText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
