@@ -47,6 +47,9 @@ internal static class SystemUi
                     top += Android.Util.TypedValue.ComplexToDimensionPixelSize(tv.Data, _a.Resources!.DisplayMetrics!);
             }
             v.SetPadding(bars.Left, top, bars.Right, Math.Max(bars.Bottom, ime.Bottom));
+            if (v is ViewGroup g) g.SetClipToPadding(false);
+            PakerAds.Edge(v.FindViewWithTag("paker-ads"), bars.Left, bars.Right);
+            PakerAds.Edge(v.FindViewWithTag("paker-top"), bars.Left, bars.Right, bars.Top);
             // po ułożeniu ekranu dopasuj do prawdziwego dolnego brzegu paska (np. gdy pasek jest wyższy/niższy)
             v.Post(() => FitBelowBar(v));
             return WindowInsets.Consumed!;

@@ -115,6 +115,29 @@ public partial class MainActivity : Activity
     private void BuildUi()
     {
         var root = new FrameLayout(this);
+        var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
+
+        // ── cienka belka na telefonie trzymanym bokiem: logo, nazwa, opis, ustawienia ──
+        var topBar = new LinearLayout(this) { Orientation = Orientation.Horizontal, Tag = "paker-top", Visibility = ViewStates.Gone };
+        topBar.SetGravity(GravityFlags.CenterVertical);
+        topBar.SetBackgroundColor(Orange);
+        topBar.SetPadding(Dp(10), 0, Dp(6), 0);
+        var topLogo = new ImageView(this);
+        topLogo.SetImageResource(Resource.Drawable.mascot);
+        topBar.AddView(topLogo, new LinearLayout.LayoutParams(Dp(30), Dp(30)) { RightMargin = Dp(9) });
+        var topText = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        var topName = new TextView(this) { Text = "Paker", TextSize = 15 };
+        topName.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
+        var topSub = new TextView(this) { Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z.").Split('\n')[0], TextSize = 11 };
+        foreach (var t in new[] { topName, topSub }) { t.SetTextColor(Color.White); t.SetSingleLine(true); t.SetIncludeFontPadding(false); topText.AddView(t); }
+        topBar.AddView(topText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        var topGear = new ImageButton(this) { ContentDescription = L.T("Ustawienia") };
+        topGear.SetImageBitmap(PakerIcons.Gear(96, Color.White));
+        topGear.SetBackgroundColor(Color.Transparent);
+        topGear.SetScaleType(ImageView.ScaleType.FitCenter);
+        topGear.SetPadding(Dp(8), Dp(8), Dp(8), Dp(8));
+        topGear.Click += (_, _) => ShowSettings();
+        topBar.AddView(topGear, new LinearLayout.LayoutParams(Dp(42), Dp(42)));
 
         // ── ekran startowy ──
         var homeBox = new LinearLayout(this) { Orientation = Orientation.Vertical };
@@ -161,18 +184,36 @@ public partial class MainActivity : Activity
         homeBox.AddView(homeButtons);
         _arrangeHome = () =>
         {
-            var c = Resources!.Configuration!;
-            bool side = c.ScreenHeightDp < 480 && c.ScreenWidthDp >= 560;
+            bool side = PakerAds.Sideways(this);
+            bool thin = side && _home.Visibility == ViewStates.Visible; // cienka belka z logo zamiast wysokiego paska tytułu
+            topBar.Visibility = thin ? ViewStates.Visible : ViewStates.Gone;
+            if (thin) ActionBar?.Hide(); else ActionBar?.Show();
+            page.RequestApplyInsets();
+            if ((hint.Parent == homeHead) != side)
+            {
+                (hint.Parent as ViewGroup)?.RemoveView(hint);
+                (side ? homeHead : homeButtons).AddView(hint);
+            }
+            hint.TextSize = side ? 12 : 13;
+            hint.SetPadding(0, Dp(side ? 8 : 22), 0, 0);
+            sub.TextSize = side ? 13 : 15;
+            foreach (var b in new[] { bOpen, bPackFiles, bPackFolder, bReceive, bSend })
+            {
+                b.TextSize = side ? 15 : 17;
+                b.SetMinHeight(Dp(side ? 44 : 48));
+                b.SetMinimumHeight(Dp(side ? 44 : 48));
+                b.SetPadding(Dp(16), Dp(side ? 8 : 14), Dp(16), Dp(side ? 8 : 14));
+                b.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(side ? 2 : 10) };
+            }
             homeBox.Orientation = side ? Orientation.Horizontal : Orientation.Vertical;
             homeBox.SetGravity(side ? GravityFlags.CenterVertical : GravityFlags.CenterHorizontal);
-            homeBox.SetPadding(Dp(28), Dp(side ? 6 : 24), Dp(28), Dp(side ? 10 : 24));
-            logo.LayoutParameters = new LinearLayout.LayoutParams(Dp(side ? 96 : 170), Dp(side ? 96 : 170)) { Gravity = GravityFlags.CenterHorizontal };
-            title.TextSize = side ? 26 : 34;
+            homeBox.SetPadding(Dp(28), Dp(side ? 4 : 24), Dp(28), Dp(side ? 4 : 24));
+            logo.LayoutParameters = new LinearLayout.LayoutParams(Dp(side ? 80 : 170), Dp(side ? 80 : 170)) { Gravity = GravityFlags.CenterHorizontal };
+            title.TextSize = side ? 24 : 34;
             sub.SetPadding(0, Dp(4), 0, Dp(side ? 0 : 16));
             homeHead.LayoutParameters = side ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { RightMargin = Dp(24) } : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
             homeButtons.LayoutParameters = side ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1.1f) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
         };
-        _arrangeHome();
         var homeScroll = new ScrollView(this) { FillViewport = true };
         homeScroll.AddView(homeBox);
         _home = homeScroll;
@@ -227,17 +268,19 @@ public partial class MainActivity : Activity
         root.AddView(_home);
         root.AddView(_browser);
         // ekran aplikacji, a pod nim baner z innymi programami Paker
-        var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        page.AddView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
         page.AddView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         page.AddView(PakerAds.Create(this, "paker"));
         SetContentView(page);
         SystemUi.ApplyInsets(this, page);
+        _arrangeHome();
     }
 
     private void ShowHome()
     {
         _home.Visibility = ViewStates.Visible;
         _browser.Visibility = ViewStates.Gone;
+        _arrangeHome?.Invoke();
         Title = "Paker";
         if (ActionBar != null) ActionBar.Subtitle = null;
         InvalidateOptionsMenu();
@@ -247,6 +290,7 @@ public partial class MainActivity : Activity
     {
         _home.Visibility = ViewStates.Gone;
         _browser.Visibility = ViewStates.Visible;
+        _arrangeHome?.Invoke();
         Title = _arcName;
         if (ActionBar != null) ActionBar.Subtitle = _arc?.FormatName + (_arc?.IsEncrypted == true ? " 🔒" : "");
         InvalidateOptionsMenu();
