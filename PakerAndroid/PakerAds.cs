@@ -52,10 +52,23 @@ internal static class PakerAds
 
         var bar = new LinearLayout(a) { Orientation = Orientation.Horizontal };
         bar.SetGravity(GravityFlags.Center);
-        bar.Tag = "paker-ads";
         bar.SetPadding(Dp(8), 0, Dp(8), 0);
         bool dark = a is MainActivity { IsDarkTheme: true };
-        bar.SetBackgroundColor(dark ? Color.ParseColor("#17181B") : Color.White);
+        // jedna dolna belka Paker: reklamowany program na środku, po prawej koperta „Prześlij uwagi”
+        var outer = new LinearLayout(a) { Orientation = Orientation.Horizontal, Tag = "paker-ads" };
+        outer.SetGravity(GravityFlags.CenterVertical);
+        outer.SetBackgroundColor(dark ? Color.ParseColor("#17181B") : Color.White);
+        var mail = new TextView(a) { Text = "✉", TextSize = 14, Gravity = GravityFlags.Center, ContentDescription = lang == "pl" ? "Prześlij uwagi" : "Send feedback", Focusable = true };
+        mail.SetTextColor(Color.ParseColor(dark ? "#F0F0F0" : "#1d1d1f"));
+        mail.SetPadding(0, 0, 0, Dp(1));
+        mail.Click += (_, _) =>
+        {
+            string v = "";
+            try { v = a.PackageManager!.GetPackageInfo(a.PackageName!, 0)?.VersionName ?? ""; } catch { }
+            try { a.StartActivity(new Intent(Intent.ActionView, Android.Net.Uri.Parse($"https://pakersoft.com/feedback/index.html#app={me}&version={v}&platform=Android&lang={(lang == "pl" ? "pl" : "en")}"))); } catch { }
+        };
+        outer.AddView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        outer.AddView(mail, new LinearLayout.LayoutParams(Dp(48), Dp(48)));
         bar.Click += (_, _) =>
         {
             try { a.StartActivity(new Intent(Intent.ActionView, Android.Net.Uri.Parse(url))); } catch { }
@@ -68,7 +81,7 @@ internal static class PakerAds
 #if PLAY_STORE
             list = list.Where(i => i.Play.Length > 0).ToList();
 #endif
-            bar.Visibility = list.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
+            outer.Visibility = list.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
             if (list.Count == 0) return;
             var item = list[turn % list.Count];
 #if PLAY_STORE
@@ -79,7 +92,12 @@ internal static class PakerAds
             bar.ContentDescription = item.TitleFor(lang);
             bar.RemoveAllViews();
             bool slim = Sideways(a); // telefon bokiem: cienki pasek
-            bar.SetMinimumHeight(Dp(slim ? 32 : 44));
+            bar.SetMinimumHeight(Dp(slim ? 32 : 48));
+            mail.LayoutParameters = new LinearLayout.LayoutParams(Dp(48), Dp(slim ? 32 : 48));
+            var ring = new GradientDrawable();
+            ring.SetShape(ShapeType.Oval);
+            ring.SetStroke(Dp(1), Color.Argb(150, 128, 128, 128));
+            mail.Background = new InsetDrawable(ring, Dp(9), Dp(slim ? 2 : 9), Dp(9), Dp(slim ? 2 : 9));
 
             var picture = Decode(PakerFeed.CachedFile(dir, item.Image));
             if (picture != null)
@@ -118,11 +136,11 @@ internal static class PakerAds
             var open = Label(at);
             open.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
             open.SetPadding(Dp(10), Dp(slim ? 2 : 4), Dp(10), Dp(slim ? 2 : 4));
-            // ikona, nazwa i „Zobacz na PakerSoft.com” razem na środku; gdy ciasno: mniejsze litery, bez „by Paker”, bez ikony, na końcu sam adres
+            // ikona, nazwa i „Zobacz na PakerSoft.com” razem na środku; gdy ciasno: mniejsze litery, bez „by Paker”, na końcu sam adres
             string full = title.Text ?? "", brief = full.EndsWith(" by Paker") ? full[..^9] : full;
-            float room = a.Resources!.DisplayMetrics!.WidthPixels - Dp(16);
+            float room = a.Resources!.DisplayMetrics!.WidthPixels - Dp(16 + 48);
             bool fits = false;
-            foreach (var (size, name, withIcon) in new[] { (14f, full, true), (13f, full, true), (12f, full, true), (13f, brief, true), (12f, brief, true), (12f, brief, false), (11f, brief, false) })
+            foreach (var (size, name, withIcon) in new[] { (14f, full, true), (13f, full, true), (12f, full, true), (13f, brief, true), (12f, brief, true), (11f, brief, true), (10.5f, brief, true) })
             {
                 title.Text = name;
                 title.SetTextSize(ComplexUnitType.Sp, size);
@@ -153,7 +171,7 @@ internal static class PakerAds
         {
             if (await PakerFeed.Refresh(dir, "android", me)) a.RunOnUiThread(Show);
         });
-        return bar;
+        return outer;
     }
 
     private static Bitmap? Decode(byte[]? bytes) => bytes == null ? null : BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length);

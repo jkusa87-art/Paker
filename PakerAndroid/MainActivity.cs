@@ -117,27 +117,30 @@ public partial class MainActivity : Activity
         var root = new FrameLayout(this);
         var page = new LinearLayout(this) { Orientation = Orientation.Vertical };
 
-        // ── cienka belka na telefonie trzymanym bokiem: logo, nazwa, opis, ustawienia ──
+        // ── standardowa belka: logo, nazwa, opis, ustawienia ──
         var topBar = new LinearLayout(this) { Orientation = Orientation.Horizontal, Tag = "paker-top", Visibility = ViewStates.Gone };
         topBar.SetGravity(GravityFlags.CenterVertical);
         topBar.SetBackgroundColor(Orange);
-        topBar.SetPadding(Dp(10), 0, Dp(6), 0);
+        topBar.SetPadding(Dp(12), Dp(2), Dp(12), Dp(2));
         var topLogo = new ImageView(this);
         topLogo.SetImageResource(Resource.Drawable.mascot);
-        topBar.AddView(topLogo, new LinearLayout.LayoutParams(Dp(30), Dp(30)) { RightMargin = Dp(9) });
+        topBar.AddView(topLogo, new LinearLayout.LayoutParams(Dp(32), Dp(32)) { RightMargin = Dp(10) });
         var topText = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        var topName = new TextView(this) { Text = "Paker", TextSize = 15 };
+        var topName = new TextView(this) { Text = "Paker by Paker", TextSize = 16 };
         topName.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
-        var topSub = new TextView(this) { Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z.").Split('\n')[0], TextSize = 11 };
+        var topSub = new TextView(this) { Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z.").Split('\n')[0], TextSize = 12 };
         foreach (var t in new[] { topName, topSub }) { t.SetTextColor(Color.White); t.SetSingleLine(true); t.SetIncludeFontPadding(false); topText.AddView(t); }
         topBar.AddView(topText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         var topGear = new ImageButton(this) { ContentDescription = L.T("Ustawienia") };
         topGear.SetImageBitmap(PakerIcons.Gear(96, Color.White));
-        topGear.SetBackgroundColor(Color.Transparent);
+        var gearRing = new Android.Graphics.Drawables.GradientDrawable();
+        gearRing.SetShape(Android.Graphics.Drawables.ShapeType.Oval);
+        gearRing.SetStroke(Dp(2), Color.Argb(150, 255, 255, 255));
+        topGear.Background = gearRing;
         topGear.SetScaleType(ImageView.ScaleType.FitCenter);
         topGear.SetPadding(Dp(8), Dp(8), Dp(8), Dp(8));
         topGear.Click += (_, _) => ShowSettings();
-        topBar.AddView(topGear, new LinearLayout.LayoutParams(Dp(42), Dp(42)));
+        topBar.AddView(topGear, new LinearLayout.LayoutParams(Dp(36), Dp(36)));
 
         // ── ekran startowy ──
         var homeBox = new LinearLayout(this) { Orientation = Orientation.Vertical };
@@ -185,7 +188,8 @@ public partial class MainActivity : Activity
         _arrangeHome = () =>
         {
             bool side = PakerAds.Sideways(this);
-            bool thin = side && _home.Visibility == ViewStates.Visible; // cienka belka z logo zamiast wysokiego paska tytułu
+            bool thin = _home.Visibility == ViewStates.Visible; // standardowa belka Paker zamiast paska tytułu
+            topBar.SetMinimumHeight(Dp(side ? 44 : 52));
             topBar.Visibility = thin ? ViewStates.Visible : ViewStates.Gone;
             if (thin) ActionBar?.Hide(); else ActionBar?.Show();
             page.RequestApplyInsets();
