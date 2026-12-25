@@ -22,6 +22,7 @@ on:
       - scripts/store_publish.py
       - scripts/test_store_publish.py
       - .github/workflows/store-publisher.yml
+      - .github/paker-store-request.json
 
 permissions:
   contents: read
@@ -40,12 +41,36 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Run publisher unit tests (no credentials)
         run: python3 -m unittest discover -s scripts -p 'test_store_publish.py' -v
+      - name: Select validated release request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_BEFORE: ${{ github.event.before }}
+          INPUT_TAG: ${{ inputs.tag || 'v1.8.29' }}
+          INPUT_MODE: ${{ inputs.mode || 'check' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$INPUT_TAG"
+          mode="$INPUT_MODE"
+          if [[ "$EVENT_NAME" == push ]]; then
+            mode=check
+            # Only a one-commit, request-only push can authorize a draft.
+            if [[ "$(git rev-parse HEAD^)" == "$HEAD_BEFORE" ]] && [[ "$(git diff-tree --no-commit-id --name-only -r HEAD)" == '.github/paker-store-request.json' ]]; then
+              tag=$(python3 -c 'import json,re; r=json.load(open(".github/paker-store-request.json")); assert set(r)=={"tag","mode"} and r["mode"]=="draft" and re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+",r["tag"]); print(r["tag"])')
+              mode=draft
+            fi
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$mode" == check || "$mode" == draft ]]
+          printf 'tag=%s\nmode=%s\n' "$tag" "$mode" >> "$GITHUB_OUTPUT"
       - name: Validate or stage Store MSIX
         env:
-          RELEASE_TAG: ${{ inputs.tag || 'v1.8.29' }}
-          PUBLISH_MODE: ${{ inputs.mode || 'check' }}
+          RELEASE_TAG: ${{ steps.request.outputs.tag }}
+          PUBLISH_MODE: ${{ steps.request.outputs.mode }}
           TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
           CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
