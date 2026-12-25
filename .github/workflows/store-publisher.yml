@@ -1,0 +1,52 @@
+name: Paker Store publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable GitHub release tag (vMAJOR.MINOR.PATCH)
+        required: true
+        default: v1.8.29
+        type: string
+      mode:
+        description: Check only, or upload an unsubmitted draft for review
+        required: true
+        default: check
+        type: choice
+        options:
+          - check
+          - draft
+  push:
+    branches: [main]
+    paths:
+      - scripts/store_publish.py
+      - scripts/test_store_publish.py
+      - .github/workflows/store-publisher.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paker-store-publisher
+  cancel-in-progress: false
+
+jobs:
+  publisher:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout trusted workflow revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run publisher unit tests (no credentials)
+        run: python3 -m unittest discover -s scripts -p 'test_store_publish.py' -v
+      - name: Validate or stage Store MSIX
+        env:
+          RELEASE_TAG: ${{ inputs.tag || 'v1.8.29' }}
+          PUBLISH_MODE: ${{ inputs.mode || 'check' }}
+          TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+        run: python3 scripts/store_publish.py --tag "$RELEASE_TAG" --mode "$PUBLISH_MODE"
