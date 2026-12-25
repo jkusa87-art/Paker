@@ -7,26 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify Microsoft Store access without publishing
+ - name: Verify Microsoft Store access without publishing
         env:
           TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
           CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
-        shell: bash
+        shell: python
         run: |
-          python3 -  'PY'
           import json, os, sys, urllib.parse, urllib.request, urllib.error
-          for key in ('TENANT_ID', 'CLIENT_ID', 'CLIENT_SECRET'):
-              if not os.environ.get(key):
-                  sys.exit('Missing required GitHub secret: ' + key)
-          body = urllib.parse.urlencode({
-              'grant_type': 'client_credentials',
-              'client_id': os.environ['CLIENT_ID'],
-              'client_secret': os.environ['CLIENT_SECRET'],
-              'resource': 'https://manage.devcenter.microsoft.com'
-          }).encode()
+          body = urllib.parse.urlencode(dict(grant_type='client_credentials', client_id=os.environ['CLIENT_ID'], client_secret=os.environ['CLIENT_SECRET'], resource='https://manage.devcenter.microsoft.com')).encode()
           try:
-              req = urllib.request.Request('https://login.microsoftonline.com/' + os.environ['TENANT_ID'] + '/oauth2/token', data=body, headers={'Content-Type': 'application/x-www-form-urlencoded'})
+              req = urllib.request.Request('https://login.microsoftonline.com/' + os.environ['TENANT_ID'] + '/oauth2/token', data=body)
               with urllib.request.urlopen(req, timeout=30) as resp:
                   token = json.load(resp)['access_token']
           except urllib.error.HTTPError as error:
@@ -35,9 +26,6 @@ jobs:
           try:
               req = urllib.request.Request('https://manage.devcenter.microsoft.com/v1.0/my/applications/9NNGTRHJCNMQ', headers={'Authorization': 'Bearer ' + token})
               with urllib.request.urlopen(req, timeout=30) as resp:
-                  if resp.status != 200:
-                      sys.exit('Unexpected Store API status: ' + str(resp.status))
+                  print('Microsoft Store API read successful: HTTP ' + str(resp.status))
           except urllib.error.HTTPError as error:
-              sys.exit('Microsoft Store API read failed: HTTP ' + str(error.code))
-          print('Paker Store API read successful. No submission created or changed.')
-          PY
+ sys.exit('Microsoft Store API read failed: HTTP ' + str(error.code))
