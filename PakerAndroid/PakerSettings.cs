@@ -68,6 +68,6 @@ internal static class PakerSettings
             w.SetBackgroundDrawable(new ColorDrawable(Color.Transparent)); w.AddFlags(WindowManagerFlags.DimBehind); w.SetDimAmount(0.55f);
             w.SetLayout(Math.Min(a.Resources.DisplayMetrics.WidthPixels - Dp(24), Dp(560)), ViewGroup.LayoutParams.WrapContent);
         }
-        dialog.Show();
+        dialog.Show(); PakerPilot.Attach(dialog.Window);
     }
 }

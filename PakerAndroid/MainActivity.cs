@@ -10,6 +10,7 @@ using AUri = Android.Net.Uri;
 
 namespace Paker.Droid;
 
+[IntentFilter(new[] { Intent.ActionMain }, Categories = new[] { Intent.CategoryLeanbackLauncher })] // kafelek na Android TV
 [Activity(Label = "@string/app_name", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
     Theme = "@style/PakerTheme",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout |
@@ -282,6 +283,7 @@ public partial class MainActivity : Activity
         page.AddView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         page.AddView(PakerAds.Create(this, "paker"));
         SetContentView(page);
+        PakerPilot.Attach(Window);
         SystemUi.ApplyInsets(this, page);
         _arrangeHome();
     }
@@ -358,6 +360,9 @@ public partial class MainActivity : Activity
     }
 
 #pragma warning disable CS0672, CA1422
+    /// <summary>Pilot telewizora i klawiatura: strzałki chodzą po przyciskach.</summary>
+    public override bool DispatchKeyEvent(KeyEvent? e) => e != null && PakerPilot.Key(this, e) || base.DispatchKeyEvent(e);
+
     public override void OnBackPressed()
     {
         if (!GoBack()) base.OnBackPressed();
