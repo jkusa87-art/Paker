@@ -5,10 +5,10 @@ from unittest.mock import patch
 import store_publish as s
 
 class PublisherTests(unittest.TestCase):
-    def package(self, version='1.8.29.0', arch='x64'):
+    def package(self, version='1.8.29.0', arch='x64', publisher_display_name='PakerSoft.com'):
         out = io.BytesIO()
         with zipfile.ZipFile(out, 'w') as archive:
-            archive.writestr('AppxManifest.xml', f'<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"><Identity Name="Example.Paker" Publisher="CN=Test" Version="{version}" ProcessorArchitecture="{arch}"/></Package>')
+            archive.writestr('AppxManifest.xml', f'<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"><Identity Name="Example.Paker" Publisher="CN=Test" Version="{version}" ProcessorArchitecture="{arch}"/><Properties><PublisherDisplayName>{publisher_display_name}</PublisherDisplayName></Properties></Package>')
         return out.getvalue()
 
     def test_identity_accepts_expected(self):
@@ -18,6 +18,10 @@ class PublisherTests(unittest.TestCase):
         for package in (self.package(arch='arm64'), self.package(version='1.8.28.0')):
             with self.assertRaises(s.SafetyError):
                 s.read_identity(package, '1.8.29.0')
+
+    def test_rejects_wrong_publisher_display_name(self):
+        with self.assertRaisesRegex(s.SafetyError, 'PublisherDisplayName'):
+            s.read_identity(self.package(publisher_display_name='Jacek Kusa'), '1.8.29.0')
 
     def test_invalid_archive(self):
         with self.assertRaises(s.SafetyError):
