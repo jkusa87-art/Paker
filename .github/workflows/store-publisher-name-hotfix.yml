@@ -1,0 +1,79 @@
+name: Repack Paker 1.8.29 Store publisher name
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/store-publisher-name-hotfix.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paker-1-8-29-store-publisher-hotfix
+  cancel-in-progress: false
+jobs:
+  repack:
+    if: github.repository == 'jkusa87-art/Paker' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download immutable original and verify SHA256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest 'https://github.com/jkusa87-art/Paker/releases/download/v1.8.29/Paker-1.8.29-Store.msix' -OutFile original.msix
+          $actual = (Get-FileHash original.msix -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne 'c8e6392afa9cd66366c6de95c80051aa91853d6523425cb7030cc386616f3a93') { throw 'Original release digest mismatch' }
+      - name: Repack using Windows SDK with only the display publisher changed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          if (-not $sdk) { throw 'Windows SDK MakeAppx unavailable' }
+          & $sdk.FullName unpack /p original.msix /d layout /o
+          if ($LASTEXITCODE -ne 0) { throw 'Unpack failed' }
+          $manifest = Get-Content layout\AppxManifest.xml -Raw
+          if ([regex]::Matches($manifest, '<PublisherDisplayName>Jacek Kusa</PublisherDisplayName>').Count -ne 1) { throw 'Unexpected original publisher name' }
+          $manifest.Replace('<PublisherDisplayName>Jacek Kusa</PublisherDisplayName>', '<PublisherDisplayName>PakerSoft.com</PublisherDisplayName>') | Set-Content -Encoding utf8 -NoNewline layout\AppxManifest.xml
+          foreach ($reserved in @('AppxBlockMap.xml','AppxSignature.p7x','[Content_Types].xml')) {
+            if (Test-Path -LiteralPath "layout\$reserved") { Remove-Item -LiteralPath "layout\$reserved" }
+          }
+          & $sdk.FullName pack /d layout /p Paker-1.8.29-Store-PakerSoft.msix /o
+          if ($LASTEXITCODE -ne 0) { throw 'Pack failed' }
+      - name: Verify identical payload and manifest semantics
+        shell: python
+        run: |
+          import hashlib, zipfile, xml.etree.ElementTree as ET
+          from pathlib import Path
+          old, new = 'original.msix', 'Paker-1.8.29-Store-PakerSoft.msix'
+          metadata = {'AppxBlockMap.xml','AppxSignature.p7x','[Content_Types].xml','AppxManifest.xml'}
+          with zipfile.ZipFile(old) as a, zipfile.ZipFile(new) as b:
+              assert a.testzip() is None and b.testzip() is None
+              assert set(a.namelist())-metadata == set(b.namelist())-metadata
+              for name in set(a.namelist())-metadata:
+                  assert hashlib.sha256(a.read(name)).digest() == hashlib.sha256(b.read(name)).digest(), name
+              x,y = (ET.fromstring(z.read('AppxManifest.xml')) for z in (a,b))
+              p = x.find('{*}Properties/{*}PublisherDisplayName')
+              q = y.find('{*}Properties/{*}PublisherDisplayName')
+              assert p.text == 'Jacek Kusa' and q.text == 'PakerSoft.com'
+              p.text = q.text
+              assert ET.tostring(x) == ET.tostring(y)
+              assert y.find('{*}Identity').get('Version') == '1.8.29.0'
+              assert y.find('{*}Identity').get('ProcessorArchitecture') == 'x64'
+              assert 'AppxBlockMap.xml' in b.namelist()
+          digest = hashlib.sha256(Path(new).read_bytes()).hexdigest()
+          Path(new+'.sha256').write_text(digest+'  '+new+'\n', encoding='ascii')
+          print('VERIFIED_SHA256 '+digest)
+      - name: Upload verified package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paker-1.8.29-Store-PakerSoft
+          path: |
+            Paker-1.8.29-Store-PakerSoft.msix
+            Paker-1.8.29-Store-PakerSoft.msix.sha256
+          if-no-files-found: error
+      - name: Attach corrected package without replacing release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release upload v1.8.29 Paker-1.8.29-Store-PakerSoft.msix Paker-1.8.29-Store-PakerSoft.msix.sha256 --repo "$GITHUB_REPOSITORY"
