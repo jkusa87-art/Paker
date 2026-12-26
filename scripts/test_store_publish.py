@@ -57,5 +57,35 @@ class PublisherTests(unittest.TestCase):
                 s.upload_zip('https://evil.example/secret?x=1',b'zip')
             req.assert_not_called()
 
+    def test_metadata_ignores_only_server_generated_values(self):
+        old={'id':'1','status':'Published','friendlyName':'old','pricing':{'priceId':'Free','isAdvancedPricingModel':False},'listings':{'en-us':{'baseListing':{'title':'Paker'}}},'applicationPackages':[{'fileName':'old.msix','id':'123'}]}
+        import copy
+        new=copy.deepcopy(old)
+        new.update(id='2', status='PendingCommit', friendlyName=None)
+        new['pricing']['isAdvancedPricingModel']=True
+        new['applicationPackages'].append({'fileName':'new.msix'})
+        s.verify_metadata(old,new,'new.msix')
+        new['listings']['en-us']['baseListing']['title']='Wrong title'
+        with self.assertRaisesRegex(s.SafetyError,'metadata differs'):
+            s.verify_metadata(old,new,'new.msix')
+
+    def test_package_platform_difference_blocks(self):
+        import copy
+        old={'applicationPackages':[{'fileName':'old.msix','targetPlatform':'Windows10'}]}
+        new=copy.deepcopy(old)
+        new['applicationPackages'][0]['targetPlatform']=None
+        new['applicationPackages'].append({'fileName':'new.msix'})
+        with self.assertRaisesRegex(s.SafetyError,'Retained package metadata differs'):
+            s.verify_metadata(old,new,'new.msix')
+
+    def test_uploaded_zip_digest(self):
+        import hashlib
+        data=b'example package'
+        with patch.object(s,'request',return_value=s.make_zip('new.msix',data)):
+            url='https://example.blob.core.windows.net/test?sig=example'
+            s.require_uploaded_zip(url,'new.msix',hashlib.sha256(data).hexdigest())
+            with self.assertRaisesRegex(s.SafetyError,'digest mismatch'):
+                s.require_uploaded_zip(url,'new.msix','a'*64)
+
 if __name__ == '__main__':
     unittest.main()
