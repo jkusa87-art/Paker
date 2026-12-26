@@ -194,9 +194,9 @@ public partial class MainActivity : Activity
         homeBox.AddView(homeButtons);
         _arrangeHome = () =>
         {
-            bool side = PakerAds.Sideways(this);
+            bool side = PakerAds.Sideways(this), slim = PakerAds.Slim(this); // telewizor: też obok siebie, ale jest miejsce na większe przyciski i logo
             bool thin = _home.Visibility == ViewStates.Visible; // standardowa belka Paker zamiast paska tytułu
-            topBar.SetMinimumHeight(Dp(side ? 44 : 52));
+            topBar.SetMinimumHeight(Dp(slim ? 44 : 52));
             topBar.Visibility = thin ? ViewStates.Visible : ViewStates.Gone;
             if (thin) ActionBar?.Hide(); else ActionBar?.Show();
             page.RequestApplyInsets();
@@ -205,22 +205,22 @@ public partial class MainActivity : Activity
                 (hint.Parent as ViewGroup)?.RemoveView(hint);
                 (side ? homeHead : homeButtons).AddView(hint);
             }
-            hint.TextSize = side ? 12 : 13;
+            hint.TextSize = slim ? 12 : 13;
             hint.SetPadding(0, Dp(side ? 8 : 22), 0, 0);
-            sub.TextSize = side ? 13 : 15;
+            sub.TextSize = slim ? 13 : 15;
             foreach (var b in new[] { bOpen, bPackFiles, bPackFolder, bReceive, bSend })
             {
-                b.TextSize = side ? 15 : 17;
-                b.SetMinHeight(Dp(side ? 44 : 48));
-                b.SetMinimumHeight(Dp(side ? 44 : 48));
-                b.SetPadding(Dp(16), Dp(side ? 8 : 14), Dp(16), Dp(side ? 8 : 14));
-                b.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(side ? 2 : 10) };
+                b.TextSize = slim ? 15 : 17;
+                b.SetMinHeight(Dp(slim ? 44 : 48));
+                b.SetMinimumHeight(Dp(slim ? 44 : 48));
+                b.SetPadding(Dp(16), Dp(side ? slim ? 8 : 10 : 14), Dp(16), Dp(side ? slim ? 8 : 10 : 14));
+                b.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(side ? slim ? 2 : 6 : 10) };
             }
             homeBox.Orientation = side ? Orientation.Horizontal : Orientation.Vertical;
             homeBox.SetGravity(side ? GravityFlags.CenterVertical : GravityFlags.CenterHorizontal);
             homeBox.SetPadding(Dp(28), Dp(side ? 4 : 24), Dp(28), Dp(side ? 4 : 24));
-            logo.LayoutParameters = new LinearLayout.LayoutParams(Dp(side ? 80 : 170), Dp(side ? 80 : 170)) { Gravity = GravityFlags.CenterHorizontal };
-            title.TextSize = side ? 24 : 34;
+            logo.LayoutParameters = new LinearLayout.LayoutParams(Dp(slim ? 80 : side ? 150 : 170), Dp(slim ? 80 : side ? 150 : 170)) { Gravity = GravityFlags.CenterHorizontal };
+            title.TextSize = slim ? 24 : 34;
             sub.SetPadding(0, Dp(4), 0, Dp(side ? 0 : 16));
             homeHead.LayoutParameters = side ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { RightMargin = Dp(24) } : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
             homeButtons.LayoutParameters = side ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1.1f) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);

@@ -221,7 +221,7 @@ function show(view, push = true) {
   if (push && view !== 'home') history.pushState({ view }, '');
   scrollTo(0, 0);
 }
-addEventListener('popstate', () => show('home', false));
+addEventListener('popstate', () => { if (!(window.PakerKlawiatura && window.PakerKlawiatura.busy)) show('home', false); });
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => history.state?.view ? history.back() : show('home', false));
 
 /* ---------- Otwieranie archiwum ---------- */
