@@ -326,12 +326,17 @@
     if (hand) { later = function () { finish(e, n); }; setTimeout(run, 400); } else finish(e, n); /* najpierw cofa się nasz krok w historii, dopiero potem program dostaje Enter */
   }
   function run() { var f = later; later = null; if (f) f(); }
+  /* Formularz wysyła się jak po Enter. W okienkach pierwszy bywa „Anuluj” albo „Usuń”, więc tam wciskamy tylko przycisk, który na pewno zatwierdza. */
+  function submit(f) {
+    if (f.method !== 'dialog') { f.requestSubmit(); return; }
+    var b = Array.from(f.elements).filter(function (x) { return x.type === 'submit' && !x.disabled && x.getClientRects().length; }), ok = b.filter(function (x) { return /^(ok|yes|save)$/i.test(x.value) || /(^|\s)(pri|primary)(\s|$)/.test(x.className); })[0] || (b.length === 1 ? b[0] : null); if (ok) f.requestSubmit(ok);
+  }
   function finish(e, n) {
     e.dispatchEvent(new Event('change', { bubbles: true }));
     if (n) { quiet(n); n.focus(); if (window.PakerPilot && window.PakerPilot.active()) window.PakerPilot.focus(n); return; }
     if (e.tagName === 'TEXTAREA' || !e.isConnected) return;
     var o = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }; self = true;
-    try { var go = e.dispatchEvent(new KeyboardEvent('keydown', o)); if (go) go = e.dispatchEvent(new KeyboardEvent('keypress', o)); e.dispatchEvent(new KeyboardEvent('keyup', o)); if (go && e.isConnected && e.form && e.form.requestSubmit) e.form.requestSubmit(); } finally { self = false; }
+    try { var go = e.dispatchEvent(new KeyboardEvent('keydown', o)); if (go) go = e.dispatchEvent(new KeyboardEvent('keypress', o)); e.dispatchEvent(new KeyboardEvent('keyup', o)); if (go && e.isConnected && e.form && e.form.requestSubmit && !(e.closest('dialog') && !e.closest('dialog').open)) submit(e.form); } finally { self = false; }
   }
 
   /* ---------- wygląd: osobne drzewo, żeby style programu nic nie psuły ---------- */

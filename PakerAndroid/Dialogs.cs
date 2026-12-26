@@ -73,6 +73,7 @@ internal static class Dialogs
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
             .Create()!;
         dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        PakerKlawiatura.Attach(a, edit, dlg.Window);
         dlg.Show();
         edit.RequestFocus();
         return tcs.Task;
@@ -101,6 +102,7 @@ internal static class Dialogs
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
             .Create()!;
         dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        PakerKlawiatura.Attach(a, edit, dlg.Window);
         dlg.Show();
         // po wpisaniu trzeciej cyfry od razu pobieramy
         edit.AfterTextChanged += (_, _) =>
@@ -131,6 +133,7 @@ internal static class Dialogs
             .SetOnDismissListener(new DismissListener(() => tcs.TrySetResult(null)))!
             .Create()!;
         dlg.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        PakerKlawiatura.Attach(a, edit, dlg.Window);
         dlg.Show();
         edit.RequestFocus();
         edit.SetSelection(edit.Text?.Length ?? 0);
@@ -156,6 +159,7 @@ internal static class Dialogs
         var name = new EditText(a) { Text = suggestedName };
         name.SetSingleLine(true);
         box.AddView(name);
+        PakerKlawiatura.Attach(a, name);
 
         box.AddView(Label(L.T("Format")));
         var fmt = new Spinner(a);
@@ -173,6 +177,7 @@ internal static class Dialogs
         var pass = new EditText(a) { Hint = L.T("bez hasła") };
         pass.InputType = InputTypes.ClassText | InputTypes.TextVariationPassword;
         box.AddView(pass);
+        PakerKlawiatura.Attach(a, pass);
         var show = new CheckBox(a) { Text = L.T("Pokaż hasło") };
         show.CheckedChange += (_, e) => pass.InputType = InputTypes.ClassText | (e.IsChecked ? InputTypes.TextVariationVisiblePassword : InputTypes.TextVariationPassword);
         box.AddView(show);
