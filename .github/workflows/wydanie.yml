@@ -73,6 +73,9 @@ jobs:
           Copy-Item PakerShell\PakerShell.dll $layout\
           Copy-Item -Recurse msix\Assets $layout\Assets
           (Get-Content msix\AppxManifest.xml -Raw).Replace("__VERSION__", "${{ env.VERSION }}.0") | Set-Content -Encoding UTF8 $layout\AppxManifest.xml
+          [xml]$manifest = Get-Content "$layout\AppxManifest.xml" -Raw
+          $publisherDisplayName = $manifest.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='PublisherDisplayName']").InnerText
+          if ($publisherDisplayName -cne "PakerSoft.com") { throw "Microsoft Store PublisherDisplayName must be PakerSoft.com" }
           $mk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
           & $mk.FullName pack /d $layout /p "Paker-${{ env.VERSION }}-Store.msix" /o
           if ($LASTEXITCODE -ne 0) { exit 1 }
