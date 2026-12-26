@@ -83,6 +83,8 @@ def read_identity(package, version):
             ident = root.find('{*}Identity')
             require(ident is not None, 'MSIX has no package identity')
             identity = ident.attrib
+            display = root.find('{*}Properties/{*}PublisherDisplayName')
+            require(display is not None and display.text == 'PakerSoft.com', 'MSIX PublisherDisplayName must be PakerSoft.com')
     except (zipfile.BadZipFile, KeyError, ET.ParseError, RuntimeError):
         raise SafetyError('Cannot read MSIX manifest') from None
     require(identity.get('Version') == version and identity.get('ProcessorArchitecture', '').lower() == 'x64', 'Unexpected package version or architecture')
