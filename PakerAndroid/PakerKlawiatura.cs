@@ -6,8 +6,9 @@ using Android.Text;
 using Android.Views;
 using Android.Views.InputMethods;
 using Android.Widget;
+using Paker.Core;
 
-namespace Paker.Droid; // w Menedżerze: PakerMenedzer.Droid i L.Language
+namespace Paker.Droid;
 
 /// <summary>Klawiatura telewizora: litery pod strzałkami pilota zamiast systemowej (odpowiednik wspolne/paker-klawiatura.js).
 /// OK na polu tekstowym ją otwiera, Wstecz zamyka. Na telefonie i po chińsku zostaje klawiatura systemowa.</summary>
