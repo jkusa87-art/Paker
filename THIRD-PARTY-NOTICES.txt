@@ -1,4 +1,4 @@
-Paker korzysta z następujących komponentów open source:
+Paker korzysta z następujących komponentów i bibliotek / Paker uses the following components and libraries:
 
 === SharpCompress (https://github.com/adamhathcock/sharpcompress) ===
 The MIT License (MIT)
@@ -24,7 +24,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 === .NET Runtime / Windows Forms (https://github.com/dotnet) ===
-Licencja MIT, Copyright (c) .NET Foundation and Contributors
+Copyright (c) .NET Foundation and Contributors.
+Kod źródłowy .NET jest zasadniczo udostępniany na licencji MIT, jednak
+oficjalna dystrybucja binarna .NET dla Windows zawiera wyjątki.
+The .NET source is generally MIT-licensed; Microsoft's Windows binary
+distribution contains exceptions. See the upstream binary-specific guide:
+https://github.com/dotnet/core/blob/main/license-information-windows.md
+
+Microsoft identifies coreclr.dll, Microsoft.DiaSymReader.Native.*.dll
+and certain WPF binaries as subject to the Microsoft .NET Library License:
+https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+D3DCompiler_47_cor3.dll, when present, is subject to the Windows SDK license:
+https://learn.microsoft.com/en-us/legal/windows-sdk/license
+
+See the package's original license and notice files where included.
+These links describe the upstream terms; this notice does not change
+Paker's GPLv3 licence, grant additional permissions, or establish that
+redistribution of a particular combined binary package is authorized.
 
 === ZXing.Net 0.16.10 (https://github.com/micjahn/ZXing.Net) ===
 Copyright ZXing.Net authors and original ZXing authors. Apache License 2.0.
