@@ -7,9 +7,12 @@ internal class PakerButton : Button
 {
     private bool _hover, _down;
     /// <summary>Główny przycisk okna (pomarańczowy).</summary>
+    [System.ComponentModel.DefaultValue(false)]
     public bool Primary { get; set; }
     /// <summary>Wybrana pozycja (tryb, język).</summary>
+    [System.ComponentModel.DefaultValue(false)]
     public bool Selected { get; set; }
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Image? Picture { get; set; }
 
     public PakerButton() => SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);

@@ -10,6 +10,7 @@ internal enum LiftMode { Steady, Grow, Shrink }
 
 internal sealed class ProgressForm : Form
 {
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Action<IProgress<ProgressInfo>, CancellationToken>? Work { get; set; }
     public Exception? Error { get; private set; }
 
