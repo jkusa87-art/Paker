@@ -18,6 +18,7 @@ internal sealed class NoteStrip : Control
         TabStop = false;
     }
 
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public string Note { get => _note; set { _note = value ?? ""; Invalidate(); } }
 
     protected override void OnPaint(PaintEventArgs e)
