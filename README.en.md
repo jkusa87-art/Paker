@@ -1,17 +1,16 @@
-# Paker – ZIP, RAR, 7z archiver | free WinRAR / WinZip alternative for Windows, Linux & Android
+<p align="center"><a href="https://pakersoft.com/?app=paker"><img src=".github/readme/baner-en.png" width="100%" alt="Paker"></a></p>
 
 <p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
 
-
-<p align="center"><a href="https://pakersoft.com/?app=paker"><img src=".github/readme/baner-en.png" width="100%" alt="Paker"></a></p>
-
 <p align="center">
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
-  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
+  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3 license"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
   <a href="https://pakersoft.com/?app=paker"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
+
+# Paker – ZIP, RAR, 7z archiver | free WinRAR / WinZip alternative for Windows, Linux & Android
 
 **Paker** is a **free, open-source file archiver** – a free, no-nag, no-trial replacement for paid tools like **WinRAR**, **WinZip**, **Bandizip Pro** or **PowerArchiver**, and a friendlier alternative to **7-Zip**.
 

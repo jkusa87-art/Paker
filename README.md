@@ -1,19 +1,18 @@
-# Paker – archiwizator ZIP, RAR, 7z | darmowy zamiennik WinRAR i WinZip
+<p align="center"><a href="https://pakersoft.com/?app=paker"><img src=".github/readme/baner-pl.png" width="100%" alt="Paker"></a></p>
 
 <p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
 
-
-**Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows, Linuksa (także SteamOS) i Androida.**
-
-<p align="center"><a href="https://pakersoft.com/?app=paker"><img src=".github/readme/baner-pl.png" width="100%" alt="Paker"></a></p>
-
 <p align="center">
-  <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Download"></a>
-  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?style=for-the-badge" alt="Downloads"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3 license"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
+  <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
+  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Linux%20%7C%20SteamOS%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Linux | SteamOS | Android">
   <a href="https://pakersoft.com/?app=paker"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
+
+# Paker – archiwizator ZIP, RAR, 7z | darmowy zamiennik WinRAR i WinZip
+
+**Darmowy zamiennik WinRAR, WinZip i Bandizip – archiwizator ZIP, RAR, 7z dla Windows, Linuksa (także SteamOS) i Androida.**
 
 ## 🇵🇱 Po polsku
 
