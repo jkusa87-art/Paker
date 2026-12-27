@@ -1,0 +1,93 @@
+{
+  "name": "Paker Store .NET 10 runtime and full licence review",
+  "on": {
+    "push": {
+      "branches": [
+        "store-dotnet10-review-20261227"
+      ],
+      "paths": [
+        ".github/workflows/store-dotnet10-review.yml"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "package": {
+      "if": "github.repository == 'jkusa87-art/Paker' && github.ref == 'refs/heads/store-dotnet10-review-20261227'",
+      "runs-on": "windows-latest",
+      "timeout-minutes": 25,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-dotnet@v4",
+          "with": {
+            "dotnet-version": "10.0.405"
+          }
+        },
+        {
+          "name": "Build exact supported runtime and include original runtime pack licences",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nif((dotnet --version).Trim() -ne '10.0.405'){throw 'Wrong SDK'}\n$root=Join-Path $env:RUNNER_TEMP 'paker-dotnet10-review'\n$layout=Join-Path $root 'layout'\n$packages=Join-Path $root 'nuget'\nNew-Item -ItemType Directory -Force $root,$layout,$packages|Out-Null\n$env:NUGET_PACKAGES=$packages\ndotnet restore Paker/Paker.csproj -r win-x64 --packages $packages -p:RuntimeFrameworkVersion=10.0.16 -p:SelfContained=true -p:PublishReadyToRun=true -p:PublishSingleFile=false\nif($LASTEXITCODE -ne 0){throw 'Restore failed'}\ndotnet publish Paker/Paker.csproj -c Release -r win-x64 --self-contained true --no-restore -o $layout -p:RestorePackagesPath=$packages -p:RuntimeFrameworkVersion=10.0.16 -p:PublishSingleFile=false -p:PublishReadyToRun=true -p:Version=1.8.34 -p:UpdateRepo=jkusa87-art/Paker\nif($LASTEXITCODE -ne 0){throw 'Publish failed'}\nif(-not(Test-Path (Join-Path $layout 'Paker.exe'))){throw 'App missing'}\n$deps=Get-Content (Join-Path $layout 'Paker.deps.json') -Raw|ConvertFrom-Json\n$runtime=@($deps.libraries.PSObject.Properties.Name|Where-Object{$_ -like 'runtimepack.*'})\nforeach($name in @('runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16','runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16','SharpCompress/0.50.12','ZXing.Net/0.16.10')){if($deps.libraries.PSObject.Properties.Name -notcontains $name){throw \"Unexpected dependency version: $name\"}}\nif(@($runtime|Where-Object{$_ -notlike '*/10.0.16'}).Count){throw 'Unexpected runtime pack'}\n$licRoot=Join-Path $layout 'licenses'\nforeach($pack in @('Microsoft.NETCore.App.Runtime.win-x64','Microsoft.WindowsDesktop.App.Runtime.win-x64','Microsoft.NETCore.App.Host.win-x64')){\n $dir=Join-Path $packages ($pack.ToLowerInvariant()+'\\10.0.16')\n if(-not(Test-Path $dir -PathType Container)){throw \"Expected exact pack missing: $pack\"}\n $target=Join-Path $licRoot $pack\n New-Item -ItemType Directory -Force $target|Out-Null\n foreach($f in @('LICENSE.TXT','THIRD-PARTY-NOTICES.TXT')){\n   $file=Join-Path $dir $f\n   if(-not(Test-Path $file -PathType Leaf)){throw \"Missing original NuGet notice: $pack $f\"}\n   if((Get-Item $file).Length -lt 100){throw \"Unexpected short licence: $pack $f\"}\n   Copy-Item -LiteralPath $file -Destination $target\n }\n}\nCopy-Item -LiteralPath 'LICENSE.txt','NOTICE.md','THIRD-PARTY-NOTICES.txt' -Destination $layout -Force\n@(\n 'Paker 1.8.34 - PakerSoft.com; GNU GPL version 3 (LICENSE.txt).'\n \"Corresponding source and build scripts for this review build: https://github.com/jkusa87-art/Paker/tree/$env:GITHUB_SHA\"\n \"Source archive: https://github.com/jkusa87-art/Paker/archive/$env:GITHUB_SHA.zip\"\n 'Bundled .NET runtime 10.0.16; see original package licences and notices in licenses/.'\n 'No warranty; see LICENSE.txt and NOTICE.md.'\n)|Set-Content -LiteralPath (Join-Path $layout 'CORRESPONDING-SOURCE.txt') -Encoding UTF8\nGet-ChildItem $layout -Filter *.pdb -Recurse|Remove-Item\nCopy-Item -Recurse msix\\Assets (Join-Path $layout 'Assets')\n(Get-Content msix\\AppxManifest.xml -Raw).Replace('__VERSION__','1.8.34.0')|Set-Content -Encoding UTF8 (Join-Path $layout 'AppxManifest.xml')\n$m=[xml](Get-Content (Join-Path $layout 'AppxManifest.xml') -Raw)\nif($m.Package.Identity.Name -ne 'JacekKusa.Paker' -or $m.Package.Identity.Publisher -ne 'CN=40E89852-A1EC-4C78-9613-D5CF88CF9602' -or $m.Package.Identity.Version -ne '1.8.34.0' -or $m.Package.Identity.ProcessorArchitecture -ne 'x64' -or $m.Package.Properties.PublisherDisplayName -ne 'PakerSoft.com' -or @($m.Package.Resources.Resource).Count -ne 14){throw 'Unexpected Store identity or locales'}\n"
+        },
+        {
+          "uses": "ilammy/msvc-dev-cmd@v1"
+        },
+        {
+          "name": "Build native extension and review MSIX",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\n$root=Join-Path $env:RUNNER_TEMP 'paker-dotnet10-review'\n$layout=Join-Path $root 'layout'\nPush-Location PakerShell\ntry{\n cl /nologo /LD /EHsc /O2 /std:c++17 /utf-8 /DUNICODE /D_UNICODE PakerShell.cpp /link /DEF:PakerShell.def ole32.lib shell32.lib shlwapi.lib uuid.lib advapi32.lib user32.lib /OUT:PakerShell.dll\n if($LASTEXITCODE -ne 0){throw 'Native extension build failed'}\n}finally{Pop-Location}\nCopy-Item PakerShell\\PakerShell.dll $layout\n$mk=Get-ChildItem 'C:\\Program Files (x86)\\Windows Kits\\10\\bin\\*\\x64\\makeappx.exe'|Sort-Object FullName|Select-Object -Last 1\nif(-not $mk){throw 'MakeAppx unavailable'}\n$candidate=Join-Path $root 'Paker-1.8.34-Store-dotnet10-review.msix'\n& $mk.FullName pack /d $layout /p $candidate\nif($LASTEXITCODE -ne 0){throw 'MakeAppx failed'}\n(Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant()|Set-Content (Join-Path $root 'candidate-sha256.txt') -Encoding ascii\n"
+        },
+        {
+          "name": "Audit package runtime, identity, all licence files and source",
+          "shell": "python",
+          "run": "import hashlib,json,os,pathlib,zipfile,xml.etree.ElementTree as ET\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"paker-dotnet10-review\"\np=root/\"Paker-1.8.34-Store-dotnet10-review.msix\"\nwith zipfile.ZipFile(p) as z:\n    names=[x.filename for x in z.infolist() if not x.is_dir()]\n    assert len(names)==len(set(n.casefold() for n in names))\n    assert z.testzip() is None\n    assert \"AppxSignature.p7x\" not in names\n    manifest=ET.fromstring(z.read(\"AppxManifest.xml\"))\n    ident=manifest.find(\"{*}Identity\").attrib\n    assert ident[\"Name\"]==\"JacekKusa.Paker\" and ident[\"Version\"]==\"1.8.34.0\" and ident[\"ProcessorArchitecture\"]==\"x64\"\n    assert len(manifest.findall(\"{*}Resources/{*}Resource\"))==14\n    deps=json.loads(z.read(\"Paker.deps.json\"))\n    runtime=sorted(k for k in deps[\"libraries\"] if k.startswith(\"runtimepack.\"))\n    assert runtime==[\"runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16\",\"runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16\"],runtime\n    required=[\"LICENSE.txt\",\"NOTICE.md\",\"THIRD-PARTY-NOTICES.txt\",\"CORRESPONDING-SOURCE.txt\"]+[f\"licenses/{pack}/{f}\" for pack in [\"Microsoft.NETCore.App.Runtime.win-x64\",\"Microsoft.WindowsDesktop.App.Runtime.win-x64\",\"Microsoft.NETCore.App.Host.win-x64\"] for f in [\"LICENSE.TXT\",\"THIRD-PARTY-NOTICES.TXT\"]]\n    for n in required:\n        assert n in names and len(z.read(n))>100,n\n        assert z.read(n)==(root/\"layout\"/n).read_bytes(),n\n    assert os.environ[\"GITHUB_SHA\"].encode() in z.read(\"CORRESPONDING-SOURCE.txt\")\n    assert z.read(\"LICENSE.txt\")==pathlib.Path(\"LICENSE.txt\").read_bytes()\n    assert z.read(\"NOTICE.md\")==pathlib.Path(\"NOTICE.md\").read_bytes()\n    report={\"sourceCommit\":os.environ[\"GITHUB_SHA\"],\"candidateSha256\":hashlib.sha256(p.read_bytes()).hexdigest(),\"runtime\":runtime,\"licenceFiles\":required,\"locales\":14,\"note\":\"Review build, not a release or Microsoft certification. New runtime requires fresh screenshot and compatibility review.\"}\n    assert report[\"candidateSha256\"]==(root/\"candidate-sha256.txt\").read_text().strip()\n    print(json.dumps(report))\n    (root/\"dotnet10-review.json\").write_text(json.dumps(report,indent=2),encoding=\"utf-8\")\n"
+        },
+        {
+          "name": "Install and activate temporary signed test copy",
+          "shell": "powershell",
+          "run": "$ErrorActionPreference='Stop'\n$root=Join-Path $env:RUNNER_TEMP 'paker-dotnet10-install'\nNew-Item -ItemType Directory -Force $root|Out-Null\n$original=Join-Path $env:RUNNER_TEMP 'paker-dotnet10-review\\Paker-1.8.34-Store-dotnet10-review.msix'\n$expectedCandidate=(Get-Content (Join-Path $env:RUNNER_TEMP 'paker-dotnet10-review\\candidate-sha256.txt') -Raw).Trim()\nif($expectedCandidate -notmatch '^[a-f0-9]{64}$' -or (Get-FileHash $original -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedCandidate){throw 'Reviewed MSIX hash mismatch'}\nAdd-Type -AssemblyName System.IO.Compression.FileSystem\n$z=[IO.Compression.ZipFile]::OpenRead($original)\ntry{$sr=New-Object IO.StreamReader($z.GetEntry('AppxManifest.xml').Open());try{[xml]$m=$sr.ReadToEnd()}finally{$sr.Dispose()};if($m.Package.Identity.Name -ne 'JacekKusa.Paker' -or $m.Package.Identity.Version -ne '1.8.34.0' -or $m.Package.Identity.Publisher -ne 'CN=40E89852-A1EC-4C78-9613-D5CF88CF9602' -or $m.Package.Identity.ProcessorArchitecture -ne 'x64'){throw 'Wrong identity'}}finally{$z.Dispose()}\n$sign=Get-ChildItem 'C:\\Program Files (x86)\\Windows Kits\\10\\bin\\*\\x64\\signtool.exe'|Sort-Object FullName|Select-Object -Last 1\nif(-not $sign){throw 'SignTool missing'}\n$copy=Join-Path $root 'Paker-test.msix'\nCopy-Item $original $copy\n$cert=$null;$package=$null;$proc=$null\ntry{\n if(Get-AppxPackage -Name 'JacekKusa.Paker'){throw 'Runner unexpectedly already contains Paker'}\n # Temporary developer certificate exclusively on this disposable runner, never uploaded or used for Store release.\n $cert=New-SelfSignedCertificate -Type CodeSigningCert -Subject $m.Package.Identity.Publisher -CertStoreLocation 'Cert:\\CurrentUser\\My' -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(1)\n $cer=Join-Path $root 'test-only.cer'\n Export-Certificate -Cert $cert -FilePath $cer|Out-Null\n Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\\LocalMachine\\TrustedPeople'|Out-Null\n & $sign.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copy\n if($LASTEXITCODE -ne 0){throw 'Test copy signing failed'}\n & $sign.FullName verify /pa /v $copy\n if($LASTEXITCODE -ne 0){throw 'Test signature verification failed'}\n Add-AppxPackage -Path $copy -ErrorAction Stop\n $package=Get-AppxPackage -Name 'JacekKusa.Paker'\n if(-not $package -or [string]$package.Version -ne '1.8.34.0' -or $package.Status -ne 'Ok'){throw 'Installed identity/version/status mismatch'}\n $registered=Get-AppxPackageManifest -Package $package\n if($registered.Package.Identity.Name -ne $m.Package.Identity.Name -or $registered.Package.Identity.Publisher -ne $m.Package.Identity.Publisher){throw 'Registration differs'}\n $exe=Join-Path $package.InstallLocation 'Paker.exe'\n if(-not(Test-Path $exe)){throw 'Installed executable missing'}\n $originalZip=[IO.Compression.ZipFile]::OpenRead($original)\n try{$entry=$originalZip.GetEntry('Paker.exe');$stream=$entry.Open();try{$sha=[Security.Cryptography.SHA256]::Create();try{$expected=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','')}finally{$sha.Dispose()}}finally{$stream.Dispose()}}finally{$originalZip.Dispose()}\n if((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected){throw 'Installed executable payload differs'}\n foreach($name in @('LICENSE.txt','NOTICE.md','CORRESPONDING-SOURCE.txt','THIRD-PARTY-NOTICES.txt','licenses\\Microsoft.NETCore.App.Runtime.win-x64\\LICENSE.TXT','licenses\\Microsoft.NETCore.App.Runtime.win-x64\\THIRD-PARTY-NOTICES.TXT','licenses\\Microsoft.WindowsDesktop.App.Runtime.win-x64\\LICENSE.TXT','licenses\\Microsoft.WindowsDesktop.App.Runtime.win-x64\\THIRD-PARTY-NOTICES.TXT')){\n  if(-not(Test-Path (Join-Path $package.InstallLocation $name) -PathType Leaf)){throw \"Installed licence material missing: $name\"}\n }\n $deps=Get-Content (Join-Path $package.InstallLocation 'Paker.deps.json') -Raw|ConvertFrom-Json\n $runtime=@($deps.libraries.PSObject.Properties.Name|Where-Object{$_ -like 'runtimepack.*'})\n foreach($name in @('runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16','runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16')){if($runtime -notcontains $name){throw \"Installed runtime mismatch: $name\"}}\n if(@($runtime|Where-Object{$_ -notlike '*/10.0.16'}).Count){throw 'Unexpected runtime pack'}\n\n Add-Type @'\nusing System;\nusing System.Runtime.InteropServices;\n[ComImport, Guid(\"2e941141-7f97-4756-ba1d-9decde894a3d\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\ninterface IActivation { uint ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string app, [MarshalAs(UnmanagedType.LPWStr)] string args, uint options, out uint pid); }\n[ComImport, Guid(\"45BA127D-10A8-46EA-8AB7-56EA9078943C\")] class ActivationManager {}\npublic static class PakerActivate { public static uint Launch(string id) { var a=(IActivation)new ActivationManager(); uint pid; uint hr=a.ActivateApplication(id,null,0,out pid); if(hr!=0) Marshal.ThrowExceptionForHR((int)hr); return pid; } }\n'@\n $appId=[string]$registered.Package.Applications.Application.Id\n if($appId -ne 'Paker'){throw 'Unexpected application registration'}\n $activated=[PakerActivate]::Launch($package.PackageFamilyName+'!'+$appId)\n if($activated -eq 0){throw 'Activation returned no process'}\n $proc=Get-Process -Id $activated\n $window=$false\n for($n=0;$n -lt 45;$n++){ $proc.Refresh();if($proc.HasExited){throw 'Installed app exited unexpectedly'};if($proc.MainWindowHandle -ne [IntPtr]::Zero){$window=$true;break};Start-Sleep -Seconds 1 }\n if(-not $window){throw 'No visible main window after registered activation'}\n if($proc.Path -ne $exe){throw 'Activated process is not the installed package executable'}\n Write-Host 'PASS: original package hash; isolated developer signature; Add-AppxPackage; registered identity; installed executable hash; registered activation and main window.'\n}finally{\n if($proc -and -not $proc.HasExited){Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue}\n if($package){Remove-AppxPackage -Package $package.PackageFullName -ErrorAction Stop}\n if($cert){Remove-Item -LiteralPath ('Cert:\\LocalMachine\\TrustedPeople\\'+$cert.Thumbprint) -ErrorAction SilentlyContinue;Remove-Item -LiteralPath ('Cert:\\CurrentUser\\My\\'+$cert.Thumbprint) -ErrorAction SilentlyContinue}\n if((Get-FileHash $original -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedCandidate){throw 'Original package changed'}\n}\n"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "paker-dotnet10-store-review",
+            "path": "${{ runner.temp }}/paker-dotnet10-review/Paker-1.8.34-Store-dotnet10-review.msix\n${{ runner.temp }}/paker-dotnet10-review/candidate-sha256.txt\n${{ runner.temp }}/paker-dotnet10-review/dotnet10-review.json",
+            "if-no-files-found": "error",
+            "retention-days": 7
+          }
+        }
+      ]
+    },
+    "functional": {
+      "if": "github.repository == 'jkusa87-art/Paker' && github.ref == 'refs/heads/store-dotnet10-review-20261227'",
+      "runs-on": "windows-latest",
+      "timeout-minutes": 15,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-dotnet@v4",
+          "with": {
+            "dotnet-version": "10.0.405"
+          }
+        },
+        {
+          "name": "Run .NET 10 transfer and extraction safety regressions",
+          "shell": "pwsh",
+          "run": "if((dotnet --version).Trim() -ne '10.0.405'){throw 'Wrong SDK'}\ndotnet run --configuration Release --project tests/LanTransferSafety/LanTransferSafety.csproj\nif($LASTEXITCODE -ne 0){exit $LASTEXITCODE}\ndotnet run --configuration Release --project tests/ExtractionSafety/ExtractionSafety.csproj\nif($LASTEXITCODE -ne 0){exit $LASTEXITCODE}"
+        }
+      ]
+    }
+  }
+}
