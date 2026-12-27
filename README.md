@@ -220,6 +220,51 @@ Komponenty zewnętrzne: SharpCompress (MIT) – patrz `THIRD-PARTY-NOTICES.txt`.
 Program trzyma się [standardu programów Paker](https://jkusa87-art.github.io/STANDARD.md): instalator, ikona i animacja, 14 języków, motyw, pasek banerowy.
 
 <!-- PAKER:START -->
+<p align="center"><a href="https://pakersoft.com/?app=paker"><img src=".github/readme/baner-pl.png" width="100%" alt="Paker – spakuje wszystko"></a></p>
+
+<p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
+
+<p align="center">
+  <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
+  <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android%20%7C%20Linux%20%7C%20macOS-blue?style=for-the-badge" alt="Windows | Android | Linux | macOS">
+  <a href="https://pakersoft.com/pomoc/?app=paker&lang=pl"><img src="https://img.shields.io/badge/instrukcja-jak%20to%20działa-7c3aed?style=for-the-badge" alt="Instrukcja: jak to działa"></a>
+  <a href="https://pakersoft.com/?app=paker"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
+</p>
+
+# Paker
+
+**Spakuje wszystko.**
+
+Darmowy zamiennik WinRAR-a i WinZipa. Rozpakowuje ZIP, RAR i 7z, pakuje do ZIP (z hasłem AES-256) i 7z, przesyła pliki między urządzeniami w sieci domowej.
+
+## 📥 Pobierz
+
+Zawsze najnowsza wersja. Za darmo i bez konta.
+
+| System | Plik |
+|---|---|
+| **Windows 10 i 11** | [`Paker-Windows.exe`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows.exe) |
+| **Android** | [`Paker-Android.apk`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk) |
+| **Linux** | [`Paker-Linux.AppImage`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage) |
+| **macOS** | [`Paker-macOS-AppleSilicon.dmg`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-AppleSilicon.dmg) |
+| **macOS** | [`Paker-macOS-Intel.dmg`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-Intel.dmg) |
+
+Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
+
+Bez instalowania: **[otwórz w przeglądarce](https://pakersoft.com/Paker/)**.
+
+Wszystkie programy zainstalujesz i zaktualizujesz jednym kliknięciem w **[Menedżerze Paker](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 Jak to działa
+
+Krótkie animowane instrukcje krok po kroku, do obejrzenia albo przeczytania: **[zobacz wszystkie](https://pakersoft.com/pomoc/?app=paker&lang=pl)**.
+
+- [Rozpakuj archiwum](https://pakersoft.com/pomoc/?app=paker&lang=pl&g=0)
+- [Spakuj pliki](https://pakersoft.com/pomoc/?app=paker&lang=pl&g=1)
+- [Wyślij plik na inne urządzenie](https://pakersoft.com/pomoc/?app=paker&lang=pl&g=2)
+
 ## 💬 Uwagi i pomysły
 
 Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosową](https://pakersoft.com/feedback/index.html#app=paker&lang=pl)**. Możesz też pisać na pakersoft@gmail.com.
@@ -239,7 +284,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
   <a href="https://pakersoft.com/?app=radio"><img src="https://pakersoft.com/banner/radio.png" width="48" height="48" alt="Radio by Paker" title="Radio by Paker"></a>
   <a href="https://pakersoft.com/?app=iptv"><img src="https://pakersoft.com/banner/iptv.png" width="48" height="48" alt="IPTV by Paker" title="IPTV by Paker"></a>
   <a href="https://pakersoft.com/?app=wifi-scanner"><img src="https://pakersoft.com/banner/wifi-scanner.png" width="48" height="48" alt="Skaner Wi-Fi by Paker" title="Skaner Wi-Fi by Paker"></a>
-  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Pomoc Zdalna by Paker" title="Pomoc Zdalna by Paker"></a>
+  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Pomoc i Dostęp Zdalny by Paker" title="Pomoc i Dostęp Zdalny by Paker"></a>
   <a href="https://pakersoft.com/?app=hardcheck"><img src="https://pakersoft.com/banner/hardcheck.png" width="48" height="48" alt="HardCheck by Paker" title="HardCheck by Paker"></a>
   <a href="https://pakersoft.com/?app=qr"><img src="https://pakersoft.com/banner/qr.png" width="48" height="48" alt="QR Skaner i Generator by Paker" title="QR Skaner i Generator by Paker"></a>
 </p>
