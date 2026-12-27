@@ -94,6 +94,8 @@ public class HomeViewController : UIViewController
 
     private UIMenu BuildMenu()
     {
+        var how = UIAction.Create(L.T("Jak to działa"), UIImage.GetSystemImage("play.circle"), null,
+            _ => UIApplication.SharedApplication.OpenUrl(new NSUrl($"https://pakersoft.com/pomoc/?app=paker&lang={L.Language}"), new UIApplicationOpenUrlOptions(), null));
         var help = UIAction.Create(L.T("Jak przesyłać pliki między urządzeniami"), UIImage.GetSystemImage("questionmark.circle"), null,
             _ => UIApplication.SharedApplication.OpenUrl(new NSUrl(LanProtocol.HelpUrl(Repo)), new UIApplicationOpenUrlOptions(), null));
         var lang = UIAction.Create("🌐 " + (L.Language == "en" ? "Language" : L.T("Język") + " / Language"), null, null, async _ => await ChooseLanguage());
@@ -104,7 +106,7 @@ public class HomeViewController : UIViewController
                 L.F("Paker {0}\nDarmowy archiwizator – licencja GPL v3.\nhttps://github.com/{1}\n\n", Version, Repo) +
                 L.T("Rozpakowuje: ZIP, RAR (także RAR5 i z hasłem), 7z, TAR, GZ, BZ2, XZ, ZST.\n") +
                 L.T("Pakuje: ZIP (z hasłem AES-256), 7z, TAR.GZ.\n\nKorzysta z biblioteki SharpCompress (MIT).")));
-        return UIMenu.Create(new UIMenuElement[] { help, lang, site, about });
+        return UIMenu.Create(new UIMenuElement[] { how, help, lang, site, about });
     }
 
     private async Task ChooseLanguage()

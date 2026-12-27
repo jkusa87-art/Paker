@@ -379,7 +379,7 @@ public partial class MainActivity : Activity
 
     private void ShowSettings()
     {
-        var links = new List<(string, Action)> { (L.T("Jak przesyłać pliki między urządzeniami"), () => HandleMenu(12)) };
+        var links = new List<(string, Action)> { (L.T("Jak to działa"), () => { try { StartActivity(new Intent(Intent.ActionView, AUri.Parse($"https://pakersoft.com/pomoc/?app=paker&lang={L.Language}"))); } catch { } }), (L.T("Jak przesyłać pliki między urządzeniami"), () => HandleMenu(12)) };
 #if !PLAY_STORE
         links.Add((L.T("Sprawdź aktualizacje"), () => HandleMenu(6)));
 #endif

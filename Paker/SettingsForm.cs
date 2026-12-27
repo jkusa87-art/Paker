@@ -52,9 +52,12 @@ internal sealed class SettingsForm : Form
         p.Controls.Add(head, 0, 1); p.SetColumnSpan(head, 6);
         var codes = new[] { ("auto", L.T("Język systemu")) }.Concat(L.Languages.Select(x => (x.Code, x.Name))).ToList();
         Group(codes.Select(c => new PakerButton { Text = c.Item2, Picture = PakerFlags.Circle(c.Item1, 44, Theme.SubText, Theme.Text) }), 2, 2, Math.Max(0, codes.FindIndex(c => c.Item1 == language)), k => onLanguage(codes[k].Item1));
+        var how = new PakerButton { Text = L.T("Jak to działa"), Dock = DockStyle.Fill, Height = LogicalToDeviceUnits(36), Margin = new Padding(3, 12, 3, 0) };
+        how.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"https://pakersoft.com/pomoc/?app=paker&lang={L.Language}&theme={(Theme.IsDark ? "dark" : "light")}") { UseShellExecute = true }); } catch { } };
+        p.Controls.Add(how, 0, 11); p.SetColumnSpan(how, 6);
         var site = new LinkLabel { Text = L.T("Strona programu"), AutoSize = true, Margin = new Padding(3, 12, 0, 0) };
         site.LinkClicked += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://pakersoft.com/") { UseShellExecute = true }); } catch { } };
-        p.Controls.Add(site, 0, 11); p.SetColumnSpan(site, 6);
+        p.Controls.Add(site, 0, 12); p.SetColumnSpan(site, 6);
         return p;
     }
 

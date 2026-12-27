@@ -78,6 +78,7 @@ internal sealed class MainForm : Form
             autoUpd.CheckedChanged += (_, _) => Updater.AutoCheck = autoUpd.Checked;
             mHelp.DropDownItems.Add(autoUpd);
         }
+        mHelp.DropDownItems.Add(Item(L.T("Jak to działa"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo($"https://pakersoft.com/pomoc/?app=paker&lang={L.Language}") { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(Item(L.T("Jak przesyłać pliki między komputerem a telefonem"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo(LanProtocol.HelpUrl(Updater.Repo)) { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(Item(L.T("Strona programu"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://pakersoft.com/") { UseShellExecute = true }); } catch { } }));
         mHelp.DropDownItems.Add(Item(L.T("Przekaż opinię / sugestię…"), Keys.None, (_, _) => { try { Process.Start(new ProcessStartInfo("https://pakersoft.com/feedback/index.html#app=paker&platform=Windows&version=" + Updater.Current + "&lang=" + L.Language) { UseShellExecute = true }); } catch { } }));
