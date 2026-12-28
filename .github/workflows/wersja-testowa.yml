@@ -58,7 +58,7 @@ jobs:
       # Bez menu po przeciągnięciu prawym przyciskiem: PakerShell.dll jest 64-bitowa.
       - name: Wydanie dla starszych Windows
         run: |
-          dotnet publish Paker/Paker.csproj -c Release -o publish7 -p:Win7=true -p:PublishSingleFile=false -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
+          dotnet publish Paker/Paker.csproj -c Release -o publish7 -p:Win7=true -p:PublishSingleFile=false -p:Platform=AnyCPU -p:PlatformTarget=x86 -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
           if ($LASTEXITCODE -ne 0) { exit 1 }
           node tests/win7-pliki.cjs publish7
           if ($LASTEXITCODE -ne 0) { exit 1 }
