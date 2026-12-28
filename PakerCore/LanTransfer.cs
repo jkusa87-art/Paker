@@ -46,7 +46,7 @@ public static class LanProtocol
     /// <summary>Losowy kod 000–999 (kryptograficzny generator liczb losowych).</summary>
     public static string NewCode() => RandomNumberGenerator.GetInt32(0, 1000).ToString("D3");
 
-    public static bool IsValidCode(string? s) => s is { Length: 3 } && s.All(char.IsAsciiDigit);
+    public static bool IsValidCode(string? s) => s is { Length: 3 } && s.All(c => c is >= '0' and <= '9');
 
     /// <summary>„192.168.1.10” albo „192.168.1.10:47322” (bez portu – port domyślny).</summary>
     public static bool TryParseEndPoint(string? text, out IPEndPoint endPoint)

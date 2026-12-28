@@ -11,7 +11,7 @@
     <ApplicationIcon>paker.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.8.35</Version>
+    <Version>1.8.36</Version>
     <!-- repozytorium GitHub z wydaniami (aktualizacje); w GitHub Actions ustawiane automatycznie -->
     <UpdateRepo Condition="'$(UpdateRepo)' == ''">jkusa87-art/Paker</UpdateRepo>
     <Product>Paker</Product>
@@ -26,6 +26,14 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>pl;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- Wydanie 32-bitowe dla starszych Windows (dotnet publish -p:Win7=true): .NET 6 to ostatni, który działa na Windows 7 i 8.1 -->
+  <PropertyGroup Condition="'$(Win7)' == 'true'">
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <LangVersion>12</LangVersion>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <DefineConstants>$(DefineConstants);WIN7</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />

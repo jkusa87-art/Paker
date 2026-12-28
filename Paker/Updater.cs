@@ -56,9 +56,19 @@ internal static class Updater
 
     // ───────── sprawdzanie ─────────
 
+#if WIN7
+    private const string SetupPrefix = "Paker-Windows7";
+#else
+    private const string SetupPrefix = "Paker-Setup";
+#endif
+
     private static HttpClient NewClient()
     {
-        var c = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        var c = new HttpClient(new HttpClientHandler {
+#if WIN7 // Windows 7 zna TLS 1.2, ale sam go nie wybiera
+            SslProtocols = System.Security.Authentication.SslProtocols.Tls12
+#endif
+        }) { Timeout = TimeSpan.FromSeconds(20) };
         c.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Paker", Current.ToString()));
         return c;
     }
@@ -82,7 +92,7 @@ internal static class Updater
             foreach (var a in assets.EnumerateArray())
             {
                 var n = a.GetProperty("name").GetString() ?? "";
-                if (!n.StartsWith("Paker-Setup", StringComparison.OrdinalIgnoreCase) || !n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!n.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase) || !n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
                 name = n;
                 url = a.GetProperty("browser_download_url").GetString();
                 size = a.TryGetProperty("size", out var sz) ? sz.GetInt64() : 0;
@@ -158,7 +168,8 @@ internal static class Updater
         if (info.Sha256 != null)
         {
             using var fs = File.OpenRead(file);
-            var hash = Convert.ToHexString(await SHA256.HashDataAsync(fs, ct));
+            using var sha = SHA256.Create();
+            var hash = Convert.ToHexString(await sha.ComputeHashAsync(fs, ct));
             if (!hash.Equals(info.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new IOException(L.T("Suma kontrolna pobranego pliku się nie zgadza – plik mógł zostać uszkodzony."));
         }

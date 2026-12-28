@@ -14,7 +14,11 @@ ManifestDPIAware true
 !define FWRULE "Paker - Wyslij przez Paker"
 
 Name "Paker by Paker"
+!ifdef LEGACY ; 32 bity, Windows 7 i nowsze
+OutFile "Paker-Windows7.exe"
+!else
 OutFile "Paker-Setup-${VERSION}.exe"
+!endif
 InstallDir "$LOCALAPPDATA\Programs\Paker"
 InstallDirRegKey HKCU "${UNINSTKEY}" "InstallLocation"
 RequestExecutionLevel user
@@ -35,6 +39,9 @@ VIAddVersionKey "CompanyName" "Paker"
 !insertmacro GetFileName
 !insertmacro un.GetFileName
 !include "LogicLib.nsh"
+!ifdef LEGACY
+  !include "WinVer.nsh"
+!endif
 !include "nsDialogs.nsh"
 !include "skroty.nsh"
 
@@ -53,7 +60,11 @@ VIAddVersionKey "CompanyName" "Paker"
 !define MUI_LANGDLL_ALLLANGUAGES
 
 !define MUI_WELCOMEPAGE_TITLE "$(T_WELCOME)"
-!define MUI_WELCOMEPAGE_TEXT "$(T_WELCOME_TEXT)"
+!ifdef LEGACY
+  !define MUI_WELCOMEPAGE_TEXT "$(T_WELCOME_TEXT)$\r$\n$\r$\n$(T_WIN7)"
+!else
+  !define MUI_WELCOMEPAGE_TEXT "$(T_WELCOME_TEXT)"
+!endif
 
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeAnimShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE WelcomeAnimLeave
@@ -116,6 +127,9 @@ FunctionEnd
 
 !include "lang.nsh"
 !include "langpage.nsh"
+!ifdef LEGACY
+  !include "win7.nsh"
+!endif
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
 Var IsWin11
@@ -270,10 +284,17 @@ Function .onInit
     ; aktualizacja z programu: nie odtwarzamy skrótu na pulpicie, jeśli ktoś go usunął
     SectionSetFlags ${SecDesk} 0
   ${EndIf}
+!ifdef LEGACY
+  ${IfNot} ${AtLeastWin7}
+    MessageBox MB_ICONSTOP "$(M_WIN7)"
+    Abort
+  ${EndIf}
+!else
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "$(M_X64)"
     Abort
   ${EndIf}
+!endif
   ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentBuildNumber"
   ${If} $0 >= 22000
     StrCpy $IsWin11 "1"

@@ -246,6 +246,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | System | Plik |
 |---|---|
 | **Windows 10 i 11** | [`Paker-Windows.exe`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows.exe) |
+| **Windows 7, 8.1 i komputery 32-bitowe (wersja testowa)** | [`Paker-Windows7.exe`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows7.exe) |
 | **Android** | [`Paker-Android.apk`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk) |
 | **Linux** | [`Paker-Linux.AppImage`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage) |
 | **macOS** | [`Paker-macOS-AppleSilicon.dmg`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-AppleSilicon.dmg) |

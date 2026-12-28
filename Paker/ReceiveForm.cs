@@ -148,7 +148,7 @@ internal sealed class ReceiveForm : Form
         CancelButton = _close;
         Theme.Hook(this);
 
-        _code.KeyPress += (_, e) => { if (!char.IsControl(e.KeyChar) && !char.IsAsciiDigit(e.KeyChar)) e.Handled = true; };
+        _code.KeyPress += (_, e) => { if (!char.IsControl(e.KeyChar) && e.KeyChar is not (>= '0' and <= '9')) e.Handled = true; };
         _code.TextChanged += (_, _) =>
         {
             // trzecia cyfra + wybrane urządzenie = od razu pobieramy

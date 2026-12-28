@@ -5,6 +5,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <!-- Wydanie 32-bitowe dla starszych Windows (dotnet publish -p:Win7=true): .NET 6 to ostatni, który działa na Windows 7 i 8.1 -->
+  <PropertyGroup Condition="'$(Win7)' == 'true'">
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <DefineConstants>$(DefineConstants);WIN7</DefineConstants>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="ZXing.Net" Version="0.16.10" />

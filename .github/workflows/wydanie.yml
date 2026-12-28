@@ -64,6 +64,19 @@ jobs:
           & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\paker.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
+      # Osobne wydanie 32-bitowe dla starszych Windows (.NET 6). Wersja testowa: maszyny z Windows 7 tu nie ma.
+      # Bez menu po przeciągnięciu prawym przyciskiem: PakerShell.dll jest 64-bitowa.
+      - name: Wydanie dla starszych Windows
+        run: |
+          dotnet publish Paker/Paker.csproj -c Release -o publish7 -p:Win7=true -p:PublishSingleFile=false -p:Version=${{ env.VERSION }} -p:UpdateRepo=${{ github.repository }}
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node tests/win7-pliki.cjs publish7
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DLEGACY /DSRCDIR=..\publish7 installer\paker.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item installer\Paker-Windows7.exe .
+          ./tests/win7-paker.ps1 -Setup .\Paker-Windows7.exe -Version ${{ env.VERSION }}
+
       - name: Pakiet MSIX dla Microsoft Store
         run: |
           $layout = "msix-layout"
@@ -165,6 +178,7 @@ jobs:
             Paker-Windows.exe
             installer/Paker-Setup-${{ env.VERSION }}.exe
             Paker-${{ env.VERSION }}-przenosny.zip
+            Paker-Windows7.exe
             Paker-${{ env.VERSION }}-Store.msix
             release-body.md
 
@@ -357,7 +371,7 @@ jobs:
           tag="${REQUESTED:-${GITHUB_REF_NAME#wydaj-}}"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           v="${tag#v}"
-          for f in Paker-Windows.exe Paker-Android.apk Paker-Linux.AppImage Paker-macOS-AppleSilicon.dmg Paker-macOS-Intel.dmg installer/Paker-Setup-$v.exe Paker-iOS.ipa Paker-SteamOS.flatpak; do test -s "$f"; done
+          for f in Paker-Windows.exe Paker-Windows7.exe Paker-Android.apk Paker-Linux.AppImage Paker-macOS-AppleSilicon.dmg Paker-macOS-Intel.dmg installer/Paker-Setup-$v.exe Paker-iOS.ipa Paker-SteamOS.flatpak; do test -s "$f"; done
           prev=$(gh release view --json tagName --jq .tagName)
           [[ "$prev" != "$tag" && "$(printf '%s\n' "$prev" "$tag" | sort -V | tail -1)" == "$tag" ]]
           apk=Paker-Android.apk
