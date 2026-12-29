@@ -32,9 +32,6 @@
 | 🐧 **Linux** (any distro, AppImage) | **[⬇ Paker-Linux.AppImage](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage)** |
 | 🎮 **SteamOS / Steam Deck** (Flatpak, desktop mode) | **[⬇ Paker-SteamOS.flatpak](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-SteamOS.flatpak)** |
 | 🌐 **Any browser** – no install (PWA) | **[▶ Paker in your browser](https://pakersoft.com/Paker/)** – files never leave your device |
-| 🍏 **macOS** 12+ – Apple Silicon (M1…) *(test)* | **[⬇ Paker-macOS-AppleSilicon.dmg](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-AppleSilicon.dmg)** · [how to install / jak zainstalować](docs/macos-ios.en.md) |
-| 🍏 **macOS** 12+ – Intel *(test)* | **[⬇ Paker-macOS-Intel.dmg](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-Intel.dmg)** · [how to install / jak zainstalować](docs/macos-ios.en.md) |
-| 📱 **iPhone / iPad** 15+ *(test, Sideloadly)* | **[⬇ Paker-iOS.ipa](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-iOS.ipa)** · [how to install / jak zainstalować](docs/macos-ios.en.md#-iphone-and-ipad-ios--ipados-15-or-newer) |
 
 Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.com/jkusa87-art/Paker/releases/latest).
 
@@ -47,9 +44,6 @@ Other files (portable ZIP, .deb, .rpm, tar.gz): [all downloads](https://github.c
 | 📱 **An Android phone or tablet** | **`Paker-….apk`** | Android app (8.0 or newer) |
 | 🐧 **A Linux PC** | `Paker-Linux.AppImage` (or `.deb` / `.rpm` / `.tar.gz`) | Linux version – any distro |
 | 🎮 **A Steam Deck** (desktop mode) | `Paker-SteamOS.flatpak` | SteamOS version |
-| 🍏 **A Mac with an Apple chip** (M1, M2, M3, M4…) | `Paker-macOS-AppleSilicon.dmg` | Mac test version – **[how to install](docs/macos-ios.en.md)** |
-| 🍏 **A Mac with an Intel processor** | `Paker-macOS-Intel.dmg` | Mac test version – **[how to install](docs/macos-ios.en.md)** |
-| 📱 **An iPhone or iPad** | `Paker-iOS.ipa` | test version, installed with Sideloadly – **[how to install](docs/macos-ios.en.md#-iphone-and-ipad-ios--ipados-15-or-newer)** |
 | ⚙️ – | `Paker-…-Store.msix` | package uploaded to the Microsoft Store – not for manual installation, **you can ignore it** |
 
 > **First run on Windows:** you may see a blue **“Windows protected your PC”** screen. That's normal — Paker's installer is not yet digitally code-signed, **it is not a virus** (full source is in this repo). Click **“More info” → “Run anyway”** to continue. It only appears the first time.
@@ -74,11 +68,6 @@ Paker sends files between a Windows computer and an Android phone on the same Wi
 Right-click a file → **“Send via Paker”**, on the phone **“Receive from another device”** and type the 3-digit code.
 The other way: **“Send to another device”** on the phone, **“Receive file from another device…”** on the computer.
 The code is always shown by the sending device. 👉 **[Step-by-step guide with screenshots](docs/sending.en.md)**
-
-## 🍏 macOS, iPhone and iPad (test versions)
-
-Paker also runs on the Mac (Apple Silicon and Intel) and on iPhone/iPad. These builds are not signed by Apple yet,
-so installation takes a few extra steps. 👉 **[How to install on Mac and iPhone](docs/macos-ios.en.md)**
 
 ## 🏢 For businesses, schools and offices / Dla firm, szkół i urzędów
 
@@ -113,7 +102,7 @@ Polish documentation (installation, Linux, Android, command line, building): see
   <a href="https://github.com/jkusa87-art/Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Paker?label=download&style=for-the-badge&color=f08a24" alt="Latest version"></a>
   <a href="https://github.com/jkusa87-art/Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux%20%7C%20macOS-blue?style=for-the-badge" alt="Windows | Android | Linux | macOS">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Android | Linux">
   <a href="https://pakersoft.com/pomoc/?app=paker&lang=en"><img src="https://img.shields.io/badge/guide-how%20it%20works-7c3aed?style=for-the-badge" alt="Guide: how it works"></a>
   <a href="https://pakersoft.com/?app=paker"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
@@ -134,8 +123,6 @@ Always the latest version. Free, no account needed.
 | **Windows 7, 8.1 and 32-bit computers (test version)** | [`Paker-Windows7.exe`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Windows7.exe) |
 | **Android** | [`Paker-Android.apk`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Android.apk) |
 | **Linux** | [`Paker-Linux.AppImage`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-Linux.AppImage) |
-| **macOS** | [`Paker-macOS-AppleSilicon.dmg`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-AppleSilicon.dmg) |
-| **macOS** | [`Paker-macOS-Intel.dmg`](https://github.com/jkusa87-art/Paker/releases/latest/download/Paker-macOS-Intel.dmg) |
 
 Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 

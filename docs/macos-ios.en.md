@@ -2,6 +2,8 @@
 
 🇵🇱 [Wersja polska](macos-ios.md)
 
+> **Since 30 December 2026 we no longer make new versions for Mac, iPhone and iPad.** The last one is 1.8.36. The easiest way is [Paker in your browser](https://pakersoft.com/Paker/), with nothing to install.
+
 > **Why the extra steps?** Paker is free and has no (paid) Apple Developer account, so Apple does not
 > “sign” these versions. It is the same program as on Windows and Android – the system just doesn't know the publisher
 > and you have to confirm once that you want to run it. Report problems to pakersoft@gmail.com.
@@ -16,8 +18,8 @@ Click  in the top-left corner → **About This Mac**.
 
 | You see… | Download |
 |---|---|
-| **Chip:** Apple M1 / M2 / M3 / M4 … | **[Paker-macOS-AppleSilicon.dmg](../../../releases/latest/download/Paker-macOS-AppleSilicon.dmg)** |
-| **Processor:** … Intel … | **[Paker-macOS-Intel.dmg](../../../releases/latest/download/Paker-macOS-Intel.dmg)** |
+| **Chip:** Apple M1 / M2 / M3 / M4 … | **[Paker-macOS-AppleSilicon.dmg](../../../releases/download/v1.8.36/Paker-macOS-AppleSilicon.dmg)** |
+| **Processor:** … Intel … | **[Paker-macOS-Intel.dmg](../../../releases/download/v1.8.36/Paker-macOS-Intel.dmg)** |
 
 ### 2. Install
 
@@ -64,7 +66,7 @@ On the Mac you can browse, extract, test and pack (ZIP also with a password, 7z,
 
 ## 📱 iPhone and iPad (iOS / iPadOS 15 or newer)
 
-Paker for iPhone is not in the App Store. You install **[Paker-iOS.ipa](../../../releases/latest/download/Paker-iOS.ipa)**
+Paker for iPhone is not in the App Store. You install **[Paker-iOS.ipa](../../../releases/download/v1.8.36/Paker-iOS.ipa)**
 yourself with **Sideloadly**, which signs it with **your Apple ID** (a normal, free Apple account is enough).
 
 **You need:** a Windows PC or a Mac, a USB cable for the iPhone and your Apple ID (e-mail and password).
@@ -80,7 +82,7 @@ yourself with **Sideloadly**, which signs it with **your Apple ID** (a normal, f
 
 ### 2. Install Paker
 
-1. Download **[Paker-iOS.ipa](../../../releases/latest/download/Paker-iOS.ipa)** to the computer.
+1. Download **[Paker-iOS.ipa](../../../releases/download/v1.8.36/Paker-iOS.ipa)** to the computer.
 2. Connect the iPhone with a cable, **unlock it** and when asked *“Trust This Computer?”* tap **Trust** and enter your passcode.
 3. Start **Sideloadly**. Your iPhone should appear in the **iDevice** field.
 4. **Drag `Paker-iOS.ipa`** onto the large IPA area (or click it and pick the file).

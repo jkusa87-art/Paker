@@ -4,7 +4,7 @@ _Last updated: 2026-12-21_
 
 ## English
 
-Paker (Windows, Android, Linux, macOS, iOS and Paker Web) does **not collect, store or send any personal data**.
+Paker (Windows, Android, Linux and Paker Web) does **not collect, store or send any personal data**.
 
 - No accounts and no analytics. The app may show a banner promoting other Paker apps.
 - Your files are processed only locally on your device and are never uploaded anywhere.
@@ -18,7 +18,7 @@ Questions: open an issue at https://github.com/jkusa87-art/Paker/issues
 
 ## Polski
 
-Paker (Windows, Android, Linux, macOS, iOS i Paker Web) **nie zbiera, nie przechowuje i nie wysyła żadnych danych osobowych**.
+Paker (Windows, Android, Linux i Paker Web) **nie zbiera, nie przechowuje i nie wysyła żadnych danych osobowych**.
 
 - Brak kont, statystyk, reklam i śledzenia.
 - Pliki są przetwarzane wyłącznie lokalnie na Twoim urządzeniu i nigdzie nie są wysyłane.

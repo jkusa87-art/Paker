@@ -98,9 +98,7 @@
   "store": "https://apps.microsoft.com/detail/9nngtrhjcnmq",
   "privacy": "https://github.com/jkusa87-art/Paker/blob/main/PRIVACY.md",
   "downloads": {
-    "linux": "Paker-Linux.AppImage",
-    "mac-arm": "Paker-macOS-AppleSilicon.dmg",
-    "mac-x86": "Paker-macOS-Intel.dmg"
+    "linux": "Paker-Linux.AppImage"
   },
   "anim": "https://jkusa87-art.github.io/img/paker-anim.webp",
   "section": "pliki"
