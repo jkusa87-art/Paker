@@ -40,11 +40,10 @@ public sealed class LanQrScanActivity : Activity, ISurfaceHolderCallback, Camera
     protected override void OnCreate(Bundle? state)
     {
         var prefs = GetSharedPreferences("paker", FileCreationMode.Private)!;
-        var theme = prefs.GetString("theme", "auto");
-        if (theme == "dark" || (theme == "auto" &&
-            (Resources!.Configuration!.UiMode & Android.Content.Res.UiMode.NightMask) == Android.Content.Res.UiMode.NightYes))
-            SetTheme(Resource.Style.PakerThemeDark);
+        var dark = PakerSettings.IsDark(this);
+        if (dark) SetTheme(Resource.Style.PakerThemeDark);
         base.OnCreate(state);
+        PakerSettings.PaintWindow(this, dark);
         L.Init(prefs.GetString("lang", "auto"));
         Title = L.T("Kod QR");
         SetResult(Result.Canceled);

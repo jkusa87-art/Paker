@@ -63,12 +63,15 @@ public partial class MainActivity : Activity
     /// <summary>Motyw: "auto" (jak w systemie), "light", "dark".</summary>
     private string ThemePref => GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("theme", "auto") ?? "auto";
     internal bool IsDarkTheme => Dark;
-    private bool Dark => ThemePref == "dark" || (ThemePref == "auto" && (Resources!.Configuration!.UiMode & Android.Content.Res.UiMode.NightMask) == Android.Content.Res.UiMode.NightYes);
+    private bool Dark => PakerSettings.IsDark(this);
+    private bool _drawnDark; // motyw, w którym zbudowano ekran
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
-        SetTheme(Dark ? Resource.Style.PakerThemeDark : Resource.Style.PakerTheme);
+        _drawnDark = Dark;
+        SetTheme(_drawnDark ? Resource.Style.PakerThemeDark : Resource.Style.PakerTheme);
         base.OnCreate(savedInstanceState);
+        PakerSettings.PaintWindow(this, _drawnDark);
         L.Init(GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("lang", "auto"));
         BuildUi();
         ShowHome();
@@ -110,6 +113,8 @@ public partial class MainActivity : Activity
     public override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
     {
         base.OnConfigurationChanged(newConfig);
+        // system przełączył jasny/ciemny; otwartego archiwum nie zamykamy, zmieni się po powrocie na ekran startowy
+        if (Dark != _drawnDark && _home.Visibility == ViewStates.Visible) { Recreate(); return; }
         _arrangeHome?.Invoke();
     }
 
@@ -282,6 +287,7 @@ public partial class MainActivity : Activity
         page.AddView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
         page.AddView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         page.AddView(PakerAds.Create(this, "paker"));
+        page.SetBackgroundColor(PakerSettings.Background(_drawnDark));
         SetContentView(page);
         PakerPilot.Attach(Window);
         SystemUi.ApplyInsets(this, page);
@@ -296,6 +302,7 @@ public partial class MainActivity : Activity
         Title = "Paker";
         if (ActionBar != null) ActionBar.Subtitle = null;
         InvalidateOptionsMenu();
+        if (Dark != _drawnDark) Recreate();
     }
 
     private void ShowBrowser()
