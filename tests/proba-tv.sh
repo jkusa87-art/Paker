@@ -1,5 +1,4 @@
 P=io.github.jkusa87art.paker
-curl -sSL -o stara.apk https://github.com/jkusa87-art/Paker/releases/download/v1.8.36/Paker-Android.apk
 adb root; sleep 4
 for w in stara nowa; do
   adb uninstall $P >/dev/null 2>&1; adb install -r $w.apk || { echo "$w: nie da się zainstalować"; continue; }

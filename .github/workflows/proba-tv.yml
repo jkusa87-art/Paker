@@ -15,8 +15,18 @@ jobs:
       - run: |
           printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)" > global.json
           dotnet workload install android
-          dotnet publish PakerAndroid/PakerAndroid.csproj -c Release -o nowa -p:AndroidPackageFormat=apk -p:RuntimeIdentifiers=${{ matrix.arch == 'x86' && 'android-x86' || 'android-x64' }}
-          mkdir z; ls nowa; cp "$(ls nowa/*Signed.apk | head -1)" nowa.apk
+          mkdir z; git fetch -q --depth 1 origin tag v1.8.36
+          git worktree add ../stara v1.8.36; cp global.json ../stara/
+          for w in nowa stara; do
+            D=.; [ $w = stara ] && D=../stara
+            python3 - "$D/PakerAndroid/PakerAndroid.csproj" ${{ matrix.arch == 'x86' && 'android-x86' || 'android-x64' }} <<'P'
+          import re,sys
+          p,r=sys.argv[1:]; s=open(p,encoding='utf-8-sig').read(); s=re.sub(r'<RuntimeIdentifiers>.*?</RuntimeIdentifiers>','',s)
+          s=s.replace('</PropertyGroup>','<RuntimeIdentifiers>'+r+'</RuntimeIdentifiers></PropertyGroup>',1); open(p,'w',encoding='utf-8').write(s)
+          P
+            dotnet publish $D/PakerAndroid/PakerAndroid.csproj -c Release -o out-$w -p:AndroidPackageFormat=apk
+            cp "$(ls out-$w/*Signed.apk | head -1)" $w.apk
+          done
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
