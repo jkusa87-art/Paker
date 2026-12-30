@@ -10,6 +10,22 @@ namespace Paker.Droid;
 /// <summary>Standardowe okno ustawień Paker na Androidzie: tryb, język i odnośniki programu. Otwiera je jedyna ikona w prawym górnym rogu.</summary>
 internal static class PakerSettings
 {
+    /// <summary>Czy rysować ciemny motyw. Telewizory nie mają przełącznika jasny/ciemny i zgłaszają „jasny” mimo ciemnych menu, więc „System” oznacza tam ciemny.</summary>
+    public static bool IsDark(Context c)
+    {
+        var theme = c.GetSharedPreferences("paker", FileCreationMode.Private)!.GetString("theme", "auto");
+        if (theme is "dark" or "light") return theme == "dark";
+        var mode = c.Resources!.Configuration!.UiMode;
+        return (mode & Android.Content.Res.UiMode.NightMask) == Android.Content.Res.UiMode.NightYes
+            || (mode & Android.Content.Res.UiMode.TypeMask) == Android.Content.Res.UiMode.TypeTelevision
+            || c.PackageManager?.HasSystemFeature("android.software.leanback") == true;
+    }
+
+    public static Color Background(bool dark) => Color.ParseColor(dark ? "#1F1F22" : "#FAFAFA");
+
+    /// <summary>Tło okna ustawiamy sami: na niektórych telewizorach system zostawiał jasne tło pod ciemnym motywem.</summary>
+    public static void PaintWindow(Activity a, bool dark) => a.Window!.SetBackgroundDrawable(new ColorDrawable(Background(dark)));
+
     /// <param name="themes">Nazwy: jak w systemie, jasny, ciemny.</param>
     /// <param name="theme">"auto", "light" albo "dark".</param>
     /// <param name="language">"auto" albo kod języka.</param>
