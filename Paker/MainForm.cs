@@ -57,6 +57,7 @@ internal sealed class MainForm : Form
         mCmd.DropDownItems.Add(Reg("extractSel", Item(L.T("Wypakuj zaznaczone do…"), Keys.Control | Keys.Shift | Keys.E, (_, _) => ExtractDialog(true))));
         mCmd.DropDownItems.Add(Reg("extractHere", Item(L.T("Wypakuj obok archiwum"), Keys.None, (_, _) => ExtractNextTo())));
         mCmd.DropDownItems.Add(Reg("test", Item(L.T("Testuj archiwum"), Keys.Control | Keys.T, (_, _) => TestArchive())));
+        mCmd.DropDownItems.Add(Item(L.T("Napraw uszkodzony plik…"), Keys.None, (_, _) => RepairDialog()));
         mCmd.DropDownItems.Add(Reg("comment", Item(L.T("Opis archiwum…"), Keys.Control | Keys.D, (_, _) => EditComment())));
         mCmd.DropDownItems.Add(new ToolStripSeparator());
         mCmd.DropDownItems.Add(Reg("add", Item(L.T("Dodaj pliki do archiwum…"), Keys.Control | Keys.Shift | Keys.A, (_, _) => AddFilesDialog())));
@@ -475,7 +476,12 @@ internal sealed class MainForm : Form
         ArchiveContents? result = null;
         var ok = Ui.Run(this, L.T("Otwieranie archiwum"), Path.GetFileName(path), ref pw,
             (p, pf, prog, ct) => result = ArchiveService.List(path, p), indeterminate: true);
-        if (!ok || result == null) return false;
+        if (!ok || result == null)
+        {
+            if (ArchiveRepair.LooksDamaged(path) && Ui.Confirm(this, L.T("Ten plik jest uszkodzony. Spróbować go naprawić?\n\nPaker zapisze nowy plik obok, a oryginału nie zmieni."))
+                && Ui.Repair(this, path) is { } repaired) return OpenArchive(repaired);
+            return false;
+        }
 
         _archive = result;
         LoadComment();
@@ -725,6 +731,18 @@ internal sealed class MainForm : Form
             MessageBox.Show(this, L.F("Wykryto błędy ({0}), poprawnych plików: {1}.\n\n", res.errors.Count, res.ok) + string.Join("\n", res.errors.Take(20)) +
                                   (res.errors.Count > 20 ? L.F("\n… i {0} więcej", res.errors.Count - 20) : ""),
                 Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        if (res.errors.Count > 0 && ArchiveRepair.CanRepair(arc) && Ui.Confirm(this, L.T("Zapisać obok nowy plik z tym, co jest nieuszkodzone?\n\nOryginał się nie zmieni.")))
+            if (Ui.Repair(this, arc) is { } repaired) OpenArchive(repaired);
+    }
+
+    private void RepairDialog()
+    {
+        using var d = new OpenFileDialog
+        {
+            Title = L.T("Wybierz uszkodzony plik"),
+            Filter = L.T("ZIP i dokumenty") + "|" + string.Join(";", ArchiveRepair.Extensions.Select(e => "*" + e)) + "|" + L.T("Wszystkie pliki") + "|*.*",
+        };
+        if (d.ShowDialog(this) == DialogResult.OK && Ui.Repair(this, d.FileName) is { } repaired) OpenArchive(repaired);
     }
 
     // ───────────────────────── modyfikacja ─────────────────────────

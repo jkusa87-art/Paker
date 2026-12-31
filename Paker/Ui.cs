@@ -229,6 +229,15 @@ internal static class Ui
         }
     }
 
+    /// <summary>Naprawia ZIP albo dokument i mówi, co się udało. Zwraca nowy plik albo null.</summary>
+    public static string? Repair(IWin32Window? owner, string path)
+    {
+        RepairReport? report = null;
+        if (!Run(owner, L.T("Naprawianie: ") + Path.GetFileName(path), (_, prog, ct) => report = ArchiveRepair.Repair(path, prog, ct)) || report == null) return null;
+        MessageBox.Show(owner, report.Message(), AppName, MessageBoxButtons.OK, report.Lost.Count > 0 || report.MissingCore ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        return report.OutputPath;
+    }
+
     /// <summary>Wersja bez hasła (np. tworzenie archiwum).</summary>
     public static bool Run(IWin32Window? owner, string title, Action<ProgressForm, IProgress<ProgressInfo>, CancellationToken> work, LiftMode lift = LiftMode.Grow)
     {

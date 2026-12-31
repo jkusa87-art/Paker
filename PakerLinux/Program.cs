@@ -60,6 +60,7 @@ internal static class Cli
         "  paker [archiwum]                 otwórz archiwum\n" +
         "  paker --extract-here PLIKI…      wypakuj obok archiwum\n" +
         "  paker --extract-folder PLIKI…    wypakuj do folderu o nazwie archiwum\n" +
+        "  paker --repair PLIKI…            napraw uszkodzony ZIP, DOCX, XLSX, PPTX…\n" +
         "  paker --add PLIKI…               okno „Dodaj do archiwum”\n" +
         "  paker --zip PLIKI… | --7z PLIKI… spakuj obok plików\n" +
         "  paker --install-menu / --uninstall-menu   polecenia w menu menedżera plików\n" +
@@ -71,7 +72,7 @@ internal static class Cli
         var files = new List<string>();
         foreach (var a in args)
         {
-            if (a is "--extract-here" or "--extract-folder" or "--add" or "--zip" or "--7z") { action = a; continue; }
+            if (a is "--extract-here" or "--extract-folder" or "--repair" or "--add" or "--zip" or "--7z") { action = a; continue; }
             if (a.StartsWith("file://", StringComparison.OrdinalIgnoreCase)) { files.Add(new Uri(a).LocalPath); continue; }
             if (a.StartsWith("--")) continue;
             files.Add(a);
@@ -91,6 +92,10 @@ internal static class Cli
                 case "--extract-folder":
                     foreach (var f in c.Files.Where(f => File.Exists(f) && !ArchiveService.IsSecondaryVolume(f)))
                         if (await Operations.ExtractHere(null, f, c.Action == "--extract-folder") == null) return 1;
+                    return 0;
+                case "--repair":
+                    foreach (var f in c.Files.Where(File.Exists))
+                        if (await Operations.Repair(null, f) == null) return 1;
                     return 0;
                 case "--zip":
                     return await Operations.QuickPack(null, c.Files, OutputFormat.Zip) != null ? 0 : 1;

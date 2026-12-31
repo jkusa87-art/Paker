@@ -74,6 +74,9 @@ internal static class Program
                 case "/test":
                     foreach (var f in files) TestOnly(f);
                     break;
+                case "/repair":
+                    foreach (var f in files) Ui.Repair(null, f);
+                    break;
                 case "/send": // „Wyślij przez Paker” – na telefon w tej samej sieci
                     SendForm.Run(null, files);
                     break;
@@ -191,6 +194,7 @@ internal static class Program
         res.errors ??= new();
         if (res.errors.Count == 0) Ui.Info(null, L.F("{0}\n\nArchiwum jest poprawne. Sprawdzono plików: {1}.", name, res.ok));
         else MessageBox.Show(L.F("{0}\n\nWykryto błędy ({1}):\n", name, res.errors.Count) + string.Join("\n", res.errors.Take(15)), Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        if (res.errors.Count > 0 && ArchiveRepair.CanRepair(archive) && Ui.Confirm(null, L.T("Zapisać obok nowy plik z tym, co jest nieuszkodzone?\n\nOryginał się nie zmieni."))) Ui.Repair(null, archive);
     }
 
     /// <summary>

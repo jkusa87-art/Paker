@@ -107,6 +107,15 @@ internal static class Operations
         }
     }
 
+    /// <summary>Naprawia ZIP albo dokument i mówi, co się udało. Zwraca nowy plik albo null.</summary>
+    public static async Task<string?> Repair(Window? owner, string path)
+    {
+        RepairReport? report = null;
+        if (!await Run(owner, L.T("Naprawianie: ") + Path.GetFileName(path), path, Path.GetFileName(path), (_, prog, ct, _) => report = ArchiveRepair.Repair(path, prog, ct)) || report == null) return null;
+        await Ui.Info(owner, report.Message());
+        return report.OutputPath;
+    }
+
     private static Task ShowAndWait(Window w)
     {
         var tcs = new TaskCompletionSource();

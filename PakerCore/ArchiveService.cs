@@ -55,6 +55,10 @@ public static class ArchiveService
         };
     }
 
+    /// <summary>Nazwa pliku zapisana w archiwum, tą samą zasadą co przy zwykłym otwieraniu.</summary>
+    internal static string DecodeName(byte[] bytes, bool utf8) =>
+        MakeReaderOptions(null).ArchiveEncoding.CustomDecoder!(bytes, 0, bytes.Length, utf8 ? EncodingType.UTF8 : EncodingType.Default);
+
     public static bool LooksLikeArchive(string path)
     {
         var name = Path.GetFileName(path).ToLowerInvariant();
@@ -296,7 +300,7 @@ public static class ArchiveService
         }
     }
 
-    private static string UniqueName(string path)
+    internal static string UniqueName(string path)
     {
         var dir = Path.GetDirectoryName(path)!;
         var name = Path.GetFileNameWithoutExtension(path);
@@ -410,14 +414,14 @@ public static class ArchiveService
     }
 
     /// <summary>Znacznik „pobrano z internetu” (Mark-of-the-Web) archiwum – null, gdy go nie ma lub poza Windows.</summary>
-    private static string? ReadZoneIdentifier(string archivePath)
+    internal static string? ReadZoneIdentifier(string archivePath)
     {
         if (!OperatingSystem.IsWindows()) return null;
         try { return File.ReadAllText(archivePath + ":Zone.Identifier"); } catch { return null; }
     }
 
     /// <summary>Przenosi znacznik pochodzenia z internetu na wypakowany plik, żeby SmartScreen i Office go nie pomijały.</summary>
-    private static void CopyZoneIdentifier(string? zone, string file)
+    internal static void CopyZoneIdentifier(string? zone, string file)
     {
         if (zone == null) return;
         try { File.WriteAllText(file + ":Zone.Identifier", zone); } catch { }

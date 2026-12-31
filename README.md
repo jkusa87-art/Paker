@@ -108,6 +108,9 @@ Pod prawym przyciskiem myszy:
 - na archiwum: **Otwórz w Pakerze**, **Wypakuj pliki…**, **Wypakuj tutaj**, **Wypakuj do osobnego folderu**, **Testuj archiwum**
 - na dowolnych plikach i folderach: **Dodaj do archiwum…**, **Spakuj do ZIP**, **Spakuj do 7z**
 
+Uszkodzony ZIP, DOCX, XLSX albo PPTX: **Polecenia → Napraw uszkodzony plik…** (Windows i Linux). Paker zapisze obok nowy plik
+z tym, co ocalało, a oryginału nie zmieni.
+
 Windows 11 chowa polecenia programów pod „Pokaż więcej opcji”. Instalator może włączyć pełne menu od razu
 (opcja do wyłączenia w Narzędzia → Ustawienia integracji z Windows).
 

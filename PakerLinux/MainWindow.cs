@@ -272,6 +272,7 @@ internal sealed class MainWindow : Window
         cmd.Items.Add(Item("Wypakuj obok archiwum", ExtractNextTo, needArchive: true));
         cmd.Items.Add(Item("Wypakuj zaznaczone do…", ExtractSelectedTo, needArchive: true));
         cmd.Items.Add(Item("Testuj archiwum", TestArchive, needArchive: true));
+        cmd.Items.Add(Item("Napraw uszkodzony plik…", RepairDialog));
         cmd.Items.Add(new Separator());
         cmd.Items.Add(Item("Dodaj pliki do archiwum…", AddFilesDialog, needModify: true));
         cmd.Items.Add(Item("Usuń zaznaczone z archiwum", DeleteSelected, "Delete", needModify: true));
@@ -398,7 +399,10 @@ internal sealed class MainWindow : Window
             }
             catch (Exception ex)
             {
-                await Ui.Error(this, L.F("Nie można otworzyć pliku:\n{0}", path) + "\n\n" + ex.Message);
+                // uszkodzony ZIP albo dokument: zamiast samego błędu od razu propozycja naprawy
+                if (!await Task.Run(() => ArchiveRepair.LooksDamaged(path))) await Ui.Error(this, L.F("Nie można otworzyć pliku:\n{0}", path) + "\n\n" + ex.Message);
+                else if (await Ui.YesNo(this, L.T("Ten plik jest uszkodzony. Spróbować go naprawić?\n\nPaker zapisze nowy plik obok, a oryginału nie zmieni."))
+                    && await Operations.Repair(this, path) is { } repaired) await OpenArchive(repaired);
                 return;
             }
             finally { Cursor = Cursor.Default; }
@@ -564,8 +568,26 @@ internal sealed class MainWindow : Window
         if (res.errors.Count == 0)
             await Ui.Info(this, L.F("Archiwum jest poprawne.\nSprawdzono plików: {0}. Nie wykryto błędów.", res.ok));
         else
+        {
             await Ui.Error(this, L.F("Wykryto błędy ({0}), poprawnych plików: {1}.\n\n", res.errors.Count, res.ok) + string.Join("\n", res.errors.Take(20)) +
                                  (res.errors.Count > 20 ? L.F("\n… i {0} więcej", res.errors.Count - 20) : ""));
+            if (ArchiveRepair.CanRepair(arc) && await Ui.YesNo(this, L.T("Zapisać obok nowy plik z tym, co jest nieuszkodzone?\n\nOryginał się nie zmieni."))
+                && await Operations.Repair(this, arc) is { } repaired) await OpenArchive(repaired);
+        }
+    }
+
+    private async Task RepairDialog()
+    {
+        var r = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = L.T("Wybierz uszkodzony plik"), AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType(L.T("ZIP i dokumenty")) { Patterns = ArchiveRepair.Extensions.Select(e => "*" + e).ToArray() },
+                new FilePickerFileType(L.T("Wszystkie pliki")) { Patterns = new[] { "*" } },
+            },
+        });
+        if (r.Count > 0 && r[0].TryGetLocalPath() is { } p && await Operations.Repair(this, p) is { } repaired) await OpenArchive(repaired);
     }
 
     private async Task AddFilesDialog()
