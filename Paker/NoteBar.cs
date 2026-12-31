@@ -107,6 +107,8 @@ internal sealed class NotePane : Control
     private void DoSave() => SaveClicked?.Invoke(_box.Text.Trim());
 
     /// <summary>Ustawia zapisany w archiwum opis (i odrzuca niezapisany szkic).</summary>
+    /// <summary>Wpisany, a jeszcze niezapisany opis.</summary>
+    public bool HasChanges => _editing && _box.Text != _saved;
     public void SetSaved(string text) { _saved = text ?? ""; _editing = false; _box.Text = _saved; _save.Enabled = false; ApplyMode(); }
 
     /// <summary>Przechodzi do edycji opisu (przycisk „Edytuj” / „Dodaj opis…”, Ctrl+D).</summary>

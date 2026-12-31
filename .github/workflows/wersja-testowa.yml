@@ -67,6 +67,11 @@ jobs:
           Copy-Item installer\Paker-Windows7.exe .
           ./tests/win7-paker.ps1 -Setup .\Paker-Windows7.exe -Version ${{ env.VERSION }}
 
+      - name: Aktualizacja otwartego programu
+        run: |
+          $k = 'HKCU:\Software\Paker\Settings'; New-Item -Force $k | Out-Null; Set-ItemProperty $k FirstRunDone 1 -Type DWord # bez powitania
+          ./tests/wznowienie.ps1 -Setup installer\Paker-Setup-${{ env.VERSION }}.exe -Exe "$env:LOCALAPPDATA\Programs\Paker\Paker.exe"
+
       - uses: actions/upload-artifact@v4
         with:
           name: Paker-test-${{ env.VERSION }}

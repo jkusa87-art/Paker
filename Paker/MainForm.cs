@@ -470,6 +470,26 @@ internal sealed class MainForm : Form
         if (d.ShowDialog(this) == DialogResult.OK) OpenArchive(d.FileName);
     }
 
+    // ───────────────────────── aktualizacja otwartego programu (Wznowienie.cs) ─────────────────────────
+
+    private string? _kept;
+
+    /// <summary>Otwiera to, co było przed aktualizacją, i czeka na prośbę o zamknięcie. W czasie pracy, z otwartym okienkiem albo niezapisanym opisem odmawia.</summary>
+    internal void ListenForUpdate((string archive, string folder)? kept)
+    {
+        Shown += (_, _) =>
+        {
+            Wznowienie.Listen(
+                () => Invoke(new Func<bool>(() => { if (!Wznowienie.Idle(this) || _notePane.HasChanges) return false; Keep(); return true; })),
+                () => { Wznowienie.Forget(_kept); _kept = null; },
+                () => BeginInvoke(new Action(Close)));
+            if (kept is { archive.Length: > 0 } k) OpenArchive(k.archive, k.folder);
+        };
+    }
+
+    /// <summary>Zapamiętuje archiwum i folder na czas aktualizacji.</summary>
+    internal void Keep() { Wznowienie.Forget(_kept); _kept = Wznowienie.Write(_archive?.FilePath ?? "", _folder); }
+
     public bool OpenArchive(string path, string? folder = null)
     {
         string? pw = _archive?.FilePath == path ? _password : null;

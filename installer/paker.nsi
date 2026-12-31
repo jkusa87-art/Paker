@@ -44,6 +44,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !endif
 !include "nsDialogs.nsh"
 !include "skroty.nsh"
+!include "wznowienie.nsh"
 
 !define MUI_ICON "paker.ico"
 !define MUI_UNICON "paker.ico"
@@ -159,6 +160,8 @@ FunctionEnd
 Section "$(S_MAIN)" SecMain
   SectionIn RO
   ; zamknij działającą wersję (aktualizacja)
+  !insertmacro PakerZapiszPrace "Paker"
+  SetShellVarContext current
   nsExec::Exec 'taskkill /im Paker.exe /f'
   Sleep 300
   ; Folder instalacji zawsze nazywa się „Paker” – dzięki temu odinstalowanie nie usunie cudzych plików

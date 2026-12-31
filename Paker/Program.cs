@@ -46,12 +46,15 @@ internal static class Program
         if (cmd is "/extract-here" or "/extract-folder" or "/extract-to" or "/test" && files.Count > 1)
             files = files.Where(f => !ArchiveService.IsSecondaryVolume(f)).ToList();
 
+        // Osobne okienka (pakowanie, wypakowywanie, wysyłanie) kończą się same, więc do tego czasu aktualizacja musi poczekać.
+        if (cmd is not (null or "/wznow" or "/setup" or "/register" or "/unregister" or "/restart-explorer" or "/set-default")) Wznowienie.Listen(() => false, () => { }, () => { });
         try
         {
             switch (cmd)
             {
                 case null:
-                    RunMain(files);
+                case "/wznow": // kolejne okno po aktualizacji (Wznowienie.cs)
+                    RunMain(files, cmd == null);
                     break;
                 case "/add":
                     CreateArchiveForm.ShowAndCreate(null, files);
@@ -118,6 +121,7 @@ internal static class Program
         {
             Ui.Error(null, ex.Message);
         }
+        finally { Wznowienie.Stop(); }
     }
 
     /// <summary>
@@ -140,9 +144,10 @@ internal static class Program
         }
     }
 
-    private static void RunMain(List<string> files)
+    private static void RunMain(List<string> files, bool first = true)
     {
         var form = new MainForm();
+        form.ListenForUpdate(files.Count == 0 ? Wznowienie.Claim(first) : null);
         if (files.Count > 0)
         {
             form.Shown += (_, _) =>

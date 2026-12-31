@@ -179,6 +179,8 @@ internal static class Updater
     /// <summary>Uruchamia instalator w trybie cichej aktualizacji i zamyka Pakera. Po instalacji Paker uruchomi się sam.</summary>
     public static void RunInstallerAndExit(string setup)
     {
+        foreach (var f in Application.OpenForms.OfType<MainForm>().ToList()) try { f.Keep(); } catch { }
+        Wznowienie.Stop();
         Process.Start(new ProcessStartInfo(setup, "/S /UPDATE /RUN") { UseShellExecute = true });
         Application.Exit();
         Environment.Exit(0);
