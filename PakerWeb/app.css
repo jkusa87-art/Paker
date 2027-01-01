@@ -1,11 +1,11 @@
 :root {
-  --orange: #E8711C; --orange-d: #C85A0E; --orange-l: #FFF3E0;
-  --ink: #2A2730; --muted: #6b6672; --line: #e7e2dc; --bg: #faf8f5; --card: #fff;
+  --orange: #f97316; --orange-d: #ea580c; --orange-l: #fff1e6; --acct: #9a3412;
+  --ink: #101828; --muted: #4b5870; --line: #e1e6ee; --bg: #f6f7fa; --card: #fff;
   --radius: 12px;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --ink: #f1ede8; --muted: #a49ea9; --line: #3a3640; --bg: #1c1a20; --card: #26232b; --orange-l: #3a2a1c; }
+  :root:not([data-theme]) { --ink: #f3f6fb; --muted: #b3bfd3; --line: #263147; --bg: #0b101b; --card: #141b2a; --orange-l: #3a2a20; --acct: #fdba74; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -28,7 +28,7 @@ button, .btn { font: inherit; border: 1px solid var(--line); background: var(--c
   padding: 9px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 button:hover, .btn:hover { border-color: var(--orange); }
 button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
-button.primary, .big.primary { background: var(--orange); color: #fff; border-color: var(--orange-d); font-weight: 600; }
+button.primary, .big.primary { background: var(--orange); color: #101828; border-color: var(--orange-d); font-weight: 600; }
 button.primary:hover { background: var(--orange-d); }
 button.ghost { background: transparent; }
 button.wide { width: 100%; justify-content: center; padding: 12px; font-size: 16px; }
@@ -43,7 +43,7 @@ button.wide { width: 100%; justify-content: center; padding: 12px; font-size: 16
 .big { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 220px; padding: 20px 14px; border-radius: 16px;
   border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 17px; font-weight: 600; }
 .big:hover { border-color: var(--orange); }
-.big.primary small { color: #ffe5cf; }
+.big.primary small { color: #101828; }
 .big-ico { font-size: 34px; }
 .privacy { text-align: center; color: var(--muted); font-size: 14px; margin-top: 16px; }
 
@@ -67,7 +67,7 @@ table.list { width: 100%; border-collapse: collapse; }
 td.c-num { text-align: right; font-variant-numeric: tabular-nums; }
 .name { display: flex; align-items: center; gap: 6px; word-break: break-all; }
 .name .ico { flex: none; }
-.lock { color: var(--orange); font-size: 12px; }
+.lock { color: var(--acct); font-size: 12px; }
 .icon-btn { padding: 4px 8px; border-radius: 8px; }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
 .comment { white-space: pre-wrap; background: #fff8c4; color: #3d3820; border-radius: 10px; padding: 10px 14px; border: 1px solid #e6d77a; }
@@ -91,9 +91,9 @@ td.c-num { text-align: right; font-variant-numeric: tabular-nums; }
 .foot { margin-top: 28px; text-align: center; font-size: 13px; }
 .foot p { margin: 4px 0; }
 .foot a { color: var(--orange-d); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .foot a { color: var(--orange); } }
-html[data-theme="dark"] { --ink: #f1ede8; --muted: #a49ea9; --line: #3a3640; --bg: #1c1a20; --card: #26232b; --orange-l: #3a2a1c; }
-html[data-theme="dark"] .foot a { color: var(--orange); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .foot a { color: var(--acct); } }
+html[data-theme="dark"] { --ink: #f3f6fb; --muted: #b3bfd3; --line: #263147; --bg: #0b101b; --card: #141b2a; --orange-l: #3a2a20; --acct: #fdba74; }
+html[data-theme="dark"] .foot a { color: var(--acct); }
 .lang { display: none; }
 
 .bar { background: var(--orange); color: #fff; padding: 8px 18px; display: flex; gap: 12px; align-items: center; justify-content: center; }
@@ -134,12 +134,12 @@ kbd { font: 600 12px/1 ui-monospace, monospace; border: 1px solid var(--line); b
 @media (max-width: 760px) { .fav-btn [data-i18n] { display: none; } }
 
 /* PakerSoft: kontrast i czytelność sterowania */
-button.primary, .big.primary, .big.primary small { color:#110b04; }
+button.primary, .big.primary, .big.primary small { color:#101828; }
 button.primary:hover, .big.primary:hover { background:#ea580c; }
-.foot a { color:#963b0e; }
+.foot a { color:#9a3412; }
 :root[data-theme="dark"] .foot a { color:#fdba74; }
 @media (prefers-color-scheme:dark) { :root:not([data-theme]) .foot a { color:#fdba74; } }
-html body .big.primary :is(span,small.muted),html body .big.primary { color:#110b04 !important; }
+html body .big.primary :is(span,small.muted),html body .big.primary { color:#101828 !important; }
 
 /* telefon trzymany bokiem: oba przyciski widać bez przewijania */
 @media (max-height: 480px) and (min-width: 560px) {

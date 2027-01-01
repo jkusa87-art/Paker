@@ -65,10 +65,10 @@ internal static class PakerAds
         // jedna dolna belka Paker: reklamowany program na środku, po prawej koperta „Prześlij uwagi”
         var outer = new LinearLayout(a) { Orientation = Orientation.Horizontal, Tag = "paker-ads" };
         outer.SetGravity(GravityFlags.CenterVertical);
-        outer.SetBackgroundColor(dark ? Color.ParseColor("#17181B") : Color.White);
+        outer.SetBackgroundColor(Color.ParseColor(dark ? "#0B101B" : "#F6F7FA"));
         var mail = new ImageView(a) { ContentDescription = lang == "pl" ? "Prześlij uwagi" : "Send feedback", Focusable = true };
         mail.SetScaleType(ImageView.ScaleType.Center);
-        mail.SetImageBitmap(Envelope(Dp(18), Color.ParseColor(dark ? "#F0F0F0" : "#1d1d1f")));
+        mail.SetImageBitmap(Envelope(Dp(18), Color.ParseColor(dark ? "#F3F6FB" : "#101828")));
         mail.Click += (_, _) =>
         {
             string v = "";
@@ -127,7 +127,7 @@ internal static class PakerAds
                 bar.AddView(image, new LinearLayout.LayoutParams(Dp(slim ? 26 : 32), Dp(slim ? 26 : 32)) { RightMargin = Dp(8) });
             }
 
-            var ink = Color.ParseColor(dark ? "#F0F0F0" : "#1d1d1f");
+            var ink = Color.ParseColor(dark ? "#F3F6FB" : "#101828");
             TextView Label(string value)
             {
                 var t = new TextView(a) { Text = value };
@@ -160,7 +160,7 @@ internal static class PakerAds
             if (!fits) open.Text = "PakerSoft.com";
             var round = new GradientDrawable();
             round.SetCornerRadius(Dp(20));
-            round.SetStroke(Dp(2), Color.ParseColor("#f08a24"));
+            round.SetStroke(Dp(2), Color.ParseColor("#f97316"));
             open.Background = round;
             bar.AddView(open);
         }

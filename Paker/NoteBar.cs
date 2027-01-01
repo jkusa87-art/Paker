@@ -26,10 +26,10 @@ internal sealed class NoteStrip : Control
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         bool dark = Theme.IsDark;
         g.Clear(Theme.Bg);
-        var back = dark ? Color.FromArgb(58, 50, 32) : Color.FromArgb(255, 249, 229);
-        var border = dark ? Color.FromArgb(105, 88, 50) : Color.FromArgb(238, 214, 150);
-        var accent = dark ? Color.FromArgb(255, 170, 90) : Ui.Accent;
-        var fore = dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(50, 40, 20);
+        var back = dark ? Color.FromArgb(58, 42, 32) : Color.FromArgb(255, 247, 240);
+        var border = dark ? Color.FromArgb(110, 74, 46) : Color.FromArgb(253, 210, 170);
+        var accent = Theme.AccentText;
+        var fore = Theme.Text;
 
         var r = new Rectangle(0, 0, Width - 1, Height - 1);
         using (var b = new SolidBrush(back)) g.FillRectangle(b, r);
@@ -47,7 +47,7 @@ internal sealed class NoteStrip : Control
         if (_note.Length == 0)
         {
             using var it = new Font(Font, FontStyle.Italic);
-            TextRenderer.DrawText(g, L.T("Dodaj opis…"), it, body, dark ? Color.FromArgb(160, 150, 130) : Color.FromArgb(150, 140, 120),
+            TextRenderer.DrawText(g, L.T("Dodaj opis…"), it, body, Theme.SubText,
                 TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         }
         else
@@ -170,9 +170,9 @@ internal sealed class NotePane : Control
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         bool dark = Theme.IsDark;
         g.Clear(Theme.Bg);
-        var back = dark ? Color.FromArgb(58, 50, 32) : Color.FromArgb(255, 249, 229);
-        var border = dark ? Color.FromArgb(105, 88, 50) : Color.FromArgb(238, 214, 150);
-        var accent = dark ? Color.FromArgb(255, 170, 90) : Ui.Accent;
+        var back = dark ? Color.FromArgb(58, 42, 32) : Color.FromArgb(255, 247, 240);
+        var border = dark ? Color.FromArgb(110, 74, 46) : Color.FromArgb(253, 210, 170);
+        var accent = Theme.AccentText;
 
         var r = Card;
         using (var b = new SolidBrush(back)) g.FillRectangle(b, r);

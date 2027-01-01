@@ -17,7 +17,22 @@ internal sealed class App : Application
     public override void Initialize()
     {
         Name = "Paker";
-        Styles.Add(new FluentTheme());
+        // wspólna paleta Paker: tło, karty, linie i pomarańcz
+        static Avalonia.Media.Color C(string h) => Avalonia.Media.Color.Parse(h);
+        Styles.Add(new FluentTheme
+        {
+            Palettes =
+            {
+                [ThemeVariant.Light] = new ColorPaletteResources { Accent = C("#f97316"), RegionColor = C("#f6f7fa") },
+                [ThemeVariant.Dark] = new ColorPaletteResources { Accent = C("#f97316"), RegionColor = C("#0b101b") },
+            }
+        });
+        // napis na pomarańczowym przycisku: ciemny, czytelny w obu trybach
+        foreach (var state in new[] { "", ":pointerover", ":pressed" })
+            Styles.Add(new Style(x => (state == "" ? x.OfType<Button>().Class("accent") : x.OfType<Button>().Class("accent").Class(state)).Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>())
+            {
+                Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.ForegroundProperty, new Avalonia.Media.SolidColorBrush(C("#101828"))) }
+            });
         Styles.Add(new StyleInclude(new Uri("avares://paker/")) { Source = new Uri("avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml") });
         // wyrównanie liczb do prawej w kolumnach rozmiaru
         Styles.Add(new Style(x => x.OfType<DataGridCell>().Class("right"))

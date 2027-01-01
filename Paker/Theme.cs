@@ -29,15 +29,27 @@ internal static class Theme
     }
 
     // ── kolory ──
-    public static Color Bg => IsDark ? Color.FromArgb(32, 32, 32) : SystemColors.Control;
-    public static Color Surface => IsDark ? Color.FromArgb(43, 43, 46) : SystemColors.Window;
-    public static Color Text => IsDark ? Color.FromArgb(240, 240, 240) : SystemColors.ControlText;
-    public static Color SubText => IsDark ? Color.FromArgb(165, 165, 165) : Color.Gray;
-    public static Color Border => IsDark ? Color.FromArgb(70, 70, 73) : SystemColors.ControlDark;
-    public static Color Button => IsDark ? Color.FromArgb(55, 55, 58) : SystemColors.Control;
-    public static Color Choice => IsDark ? Color.FromArgb(28, 47, 80) : Color.FromArgb(227, 240, 255);
-    public static readonly Color Blue = Color.FromArgb(59, 158, 255);
-    public static Color Hover => IsDark ? Color.FromArgb(62, 62, 66) : SystemColors.ControlLight;
+    // wspólna paleta Paker (STANDARD.md strony PakerSoft.com)
+    private static readonly Color DarkBg = Color.FromArgb(11, 16, 27), LightBg = Color.FromArgb(246, 247, 250);
+    private static readonly Color DarkCard = Color.FromArgb(20, 27, 42), LightCard = Color.White;
+    private static readonly Color DarkCard2 = Color.FromArgb(31, 40, 58), LightCard2 = Color.FromArgb(238, 241, 247);
+    private static readonly Color DarkLine = Color.FromArgb(38, 49, 71), LightLine = Color.FromArgb(225, 230, 238);
+    private static readonly Color DarkText = Color.FromArgb(243, 246, 251), LightText = Color.FromArgb(16, 24, 40);
+    private static readonly Color DarkSubText = Color.FromArgb(179, 191, 211), LightSubText = Color.FromArgb(75, 88, 112);
+    public static Color Bg => IsDark ? DarkBg : LightBg;
+    public static Color Surface => IsDark ? DarkCard : LightCard;
+    public static Color Text => IsDark ? DarkText : LightText;
+    public static Color SubText => IsDark ? DarkSubText : LightSubText;
+    public static Color Border => IsDark ? DarkLine : Color.FromArgb(195, 203, 217);
+    public static Color Button => IsDark ? DarkCard2 : LightCard;
+    public static Color Choice => IsDark ? Color.FromArgb(58, 42, 32) : Color.FromArgb(255, 241, 230);
+    /// <summary>Ramka zaznaczenia i fokusu.</summary>
+    public static readonly Color Accent = Color.FromArgb(249, 115, 22);
+    /// <summary>Napis w kolorze wyróżnienia: czytelny na tle okna.</summary>
+    public static Color AccentText => IsDark ? Color.FromArgb(253, 186, 116) : Color.FromArgb(154, 52, 18);
+    /// <summary>Napis na pomarańczowym tle.</summary>
+    public static readonly Color OnAccent = LightText;
+    public static Color Hover => IsDark ? DarkLine : LightCard2;
 
     // ── Win32: ciemny pasek tytułu + ciemny tryb kontrolek ──
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
@@ -107,20 +119,21 @@ internal static class Theme
             case Button bt:
                 bt.ForeColor = Text;
                 bt.BackColor = Button;
-                bt.FlatStyle = dark ? FlatStyle.Flat : FlatStyle.Standard;
-                if (dark) bt.FlatAppearance.BorderColor = Border;
+                bt.FlatStyle = FlatStyle.Flat;
+                bt.FlatAppearance.BorderColor = Border;
+                bt.FlatAppearance.MouseOverBackColor = Hover;
                 break;
             case CheckBox cb: cb.ForeColor = Text; cb.BackColor = Color.Transparent; break;
             case RadioButton rb: rb.ForeColor = Text; rb.BackColor = Color.Transparent; break;
-            case LinkLabel ll: ll.ForeColor = Text; ll.LinkColor = dark ? Color.FromArgb(255, 170, 90) : Ui.Accent; ll.BackColor = Color.Transparent; break;
+            case LinkLabel ll: ll.ForeColor = Text; ll.LinkColor = AccentText; ll.BackColor = Color.Transparent; break;
             case Label lbl:
                 // zachowaj „przygaszone” etykiety jako subtelniejsze
-                bool muted = lbl.ForeColor == Color.DimGray || lbl.ForeColor == Color.Gray || lbl.ForeColor == DarkSubText;
+                bool muted = lbl.ForeColor == Color.DimGray || lbl.ForeColor == Color.Gray || lbl.ForeColor == DarkSubText || lbl.ForeColor == LightSubText;
                 lbl.ForeColor = muted ? SubText : Text;
                 lbl.BackColor = Color.Transparent;
                 break;
             case Panel pn:
-                pn.BackColor = pn.BackColor == SystemColors.Window || pn.BackColor == Surface ? Surface : Bg;
+                pn.BackColor = pn.BackColor == SystemColors.Window || pn.BackColor == DarkCard || pn.BackColor == LightCard ? Surface : Bg;
                 break;
             case PictureBox:
                 break; // obrazek zostaje
@@ -131,8 +144,6 @@ internal static class Theme
         if (c.Controls.Count > 0)
             foreach (Control ch in c.Controls) Style(ch, dark);
     }
-
-    private static readonly Color DarkSubText = Color.FromArgb(165, 165, 165);
 
     /// <summary>Paski i menu – zawsze własny renderer (także w jasnym), bo systemowy rysuje się
     /// motywem Windows i po przełączeniu potrafi zostawić ciemne separatory/podświetlenia.</summary>
@@ -150,7 +161,7 @@ internal static class Theme
         if (item is ToolStripDropDownItem dd && dd.HasDropDownItems)
         {
             dd.DropDown.Renderer = dark ? DarkRenderer : LightRenderer;
-            dd.DropDown.BackColor = dark ? Bg : SystemColors.Window;
+            dd.DropDown.BackColor = Surface;
             dd.DropDown.ForeColor = Text;
             foreach (ToolStripItem ch in dd.DropDownItems) StyleItem(ch, dark);
         }
@@ -159,31 +170,31 @@ internal static class Theme
     private static readonly ToolStripRenderer DarkRenderer = new DarkMenuRenderer();
     private static readonly ToolStripRenderer LightRenderer = new ToolStripProfessionalRenderer(new LightColors()) { RoundedEdges = false };
 
-    /// <summary>Jasne paski w stylu Eksploratora Windows (cienkie separatory, jasnoniebieskie podświetlenie).</summary>
+    /// <summary>Jasne paski w stylu Eksploratora Windows (cienkie separatory, jasnopomarańczowe podświetlenie).</summary>
     private sealed class LightColors : ProfessionalColorTable
     {
-        private static readonly Color Hov = Color.FromArgb(229, 243, 255);
-        private static readonly Color HovBorder = Color.FromArgb(204, 232, 255);
-        private static readonly Color Press = Color.FromArgb(204, 232, 255);
-        private static readonly Color Sep = Color.FromArgb(215, 215, 215);
+        private static readonly Color Hov = Color.FromArgb(255, 241, 230);
+        private static readonly Color HovBorder = Color.FromArgb(253, 186, 116);
+        private static readonly Color Press = Color.FromArgb(255, 232, 214);
+        private static readonly Color Sep = LightLine;
         public LightColors() { UseSystemColors = false; }
-        public override Color ToolStripGradientBegin => SystemColors.Control;
-        public override Color ToolStripGradientMiddle => SystemColors.Control;
-        public override Color ToolStripGradientEnd => SystemColors.Control;
-        public override Color ToolStripBorder => SystemColors.Control;
-        public override Color ToolStripDropDownBackground => SystemColors.Window;
-        public override Color ImageMarginGradientBegin => SystemColors.Window;
-        public override Color ImageMarginGradientMiddle => SystemColors.Window;
-        public override Color ImageMarginGradientEnd => SystemColors.Window;
-        public override Color MenuStripGradientBegin => SystemColors.Control;
-        public override Color MenuStripGradientEnd => SystemColors.Control;
+        public override Color ToolStripGradientBegin => LightBg;
+        public override Color ToolStripGradientMiddle => LightBg;
+        public override Color ToolStripGradientEnd => LightBg;
+        public override Color ToolStripBorder => LightBg;
+        public override Color ToolStripDropDownBackground => LightCard;
+        public override Color ImageMarginGradientBegin => LightCard;
+        public override Color ImageMarginGradientMiddle => LightCard;
+        public override Color ImageMarginGradientEnd => LightCard;
+        public override Color MenuStripGradientBegin => LightBg;
+        public override Color MenuStripGradientEnd => LightBg;
         public override Color MenuItemSelected => Hov;
         public override Color MenuItemSelectedGradientBegin => Hov;
         public override Color MenuItemSelectedGradientEnd => Hov;
-        public override Color MenuItemPressedGradientBegin => SystemColors.Window;
-        public override Color MenuItemPressedGradientEnd => SystemColors.Window;
+        public override Color MenuItemPressedGradientBegin => LightCard;
+        public override Color MenuItemPressedGradientEnd => LightCard;
         public override Color MenuItemBorder => HovBorder;
-        public override Color MenuBorder => Color.FromArgb(204, 204, 204);
+        public override Color MenuBorder => LightLine;
         public override Color ButtonSelectedHighlight => Hov;
         public override Color ButtonSelectedGradientBegin => Hov;
         public override Color ButtonSelectedGradientMiddle => Hov;
@@ -200,9 +211,9 @@ internal static class Theme
         public override Color CheckSelectedBackground => Press;
         public override Color CheckPressedBackground => Press;
         public override Color SeparatorDark => Sep;
-        public override Color SeparatorLight => SystemColors.Control;
-        public override Color StatusStripGradientBegin => SystemColors.Control;
-        public override Color StatusStripGradientEnd => SystemColors.Control;
+        public override Color SeparatorLight => LightBg;
+        public override Color StatusStripGradientBegin => LightBg;
+        public override Color StatusStripGradientEnd => LightBg;
     }
 
     /// <summary>Ciemne menu/paski – wymusza też jasny kolor tekstu i strzałek (tabela kolorów tego nie obejmuje).</summary>
@@ -213,37 +224,37 @@ internal static class Theme
         /// <summary>Krawędź paska: systemowa jest biała i w ciemnym motywie odcina się od okna.</summary>
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
-            using var pen = new Pen(Color.FromArgb(70, 70, 73));
+            using var pen = new Pen(DarkLine);
             if (e.ToolStrip.IsDropDown) e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
             else e.Graphics.DrawLine(pen, 0, e.ToolStrip is StatusStrip ? 0 : e.ToolStrip.Height - 1, e.ToolStrip.Width, e.ToolStrip is StatusStrip ? 0 : e.ToolStrip.Height - 1);
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? Color.FromArgb(240, 240, 240) : Color.FromArgb(125, 125, 128);
+            e.TextColor = e.Item.Enabled ? DarkText : Color.FromArgb(139, 151, 173);
             base.OnRenderItemText(e);
         }
 
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
-            e.ArrowColor = Color.FromArgb(220, 220, 220);
+            e.ArrowColor = DarkText;
             base.OnRenderArrow(e);
         }
     }
 
     private sealed class DarkColors : ProfessionalColorTable
     {
-        private static readonly Color Bg0 = Color.FromArgb(32, 32, 32);
-        private static readonly Color Hov = Color.FromArgb(62, 62, 66);
-        private static readonly Color Sel = Color.FromArgb(70, 70, 74);
-        private static readonly Color Bord = Color.FromArgb(70, 70, 73);
+        private static readonly Color Bg0 = DarkBg;
+        private static readonly Color Hov = DarkCard2;
+        private static readonly Color Sel = DarkLine;
+        private static readonly Color Bord = DarkLine;
         public override Color ToolStripGradientBegin => Bg0;
         public override Color ToolStripGradientMiddle => Bg0;
         public override Color ToolStripGradientEnd => Bg0;
-        public override Color ToolStripDropDownBackground => Bg0;
-        public override Color ImageMarginGradientBegin => Bg0;
-        public override Color ImageMarginGradientMiddle => Bg0;
-        public override Color ImageMarginGradientEnd => Bg0;
+        public override Color ToolStripDropDownBackground => DarkCard;
+        public override Color ImageMarginGradientBegin => DarkCard;
+        public override Color ImageMarginGradientMiddle => DarkCard;
+        public override Color ImageMarginGradientEnd => DarkCard;
         public override Color MenuStripGradientBegin => Bg0;
         public override Color MenuStripGradientEnd => Bg0;
         public override Color MenuItemSelected => Sel;

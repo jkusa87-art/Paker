@@ -103,8 +103,8 @@ internal static class Ui
         return bmp;
     }
 
-    public static readonly Color Accent = Color.FromArgb(220, 110, 20);
-    public static readonly Color Ink = Color.FromArgb(40, 48, 64);
+    public static readonly Color Accent = Color.FromArgb(249, 115, 22);
+    public static readonly Color Ink = Color.FromArgb(16, 24, 40);
 
     // ───────── ikony typów plików z powłoki Windows ─────────
 

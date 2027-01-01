@@ -177,7 +177,7 @@ internal sealed class MainForm : Form
             logo.MouseLeave += (_, _) => { dir = -1; hoverTimer.Start(); };
             logo.Disposed += (_, _) => hoverTimer.Dispose();
         }
-        var nameLbl = new Label { Text = "Paker by Paker", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Semibold", 14f), ForeColor = Color.FromArgb(40, 48, 64), Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(26)) };
+        var nameLbl = new Label { Text = "Paker by Paker", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Semibold", 14f), ForeColor = Ui.Ink, Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(26)) };
         var tagLbl = new Label { Text = L.T("spakuje wszystko"), AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 10f), ForeColor = Ui.Accent, Size = new Size(LogicalToDeviceUnits(520), LogicalToDeviceUnits(18)) };
         var hello = new Label
         {

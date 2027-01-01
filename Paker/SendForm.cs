@@ -105,7 +105,7 @@ internal sealed class SendForm : Form
 
         _hint = Lbl();
         _hint.Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:");
-        _code = Lbl(); _code.Font = new Font("Segoe UI", 44f, FontStyle.Bold); _code.ForeColor = Ui.Accent; _code.Margin = new Padding(0, 6, 0, 6);
+        _code = Lbl(); _code.Font = new Font("Segoe UI", 44f, FontStyle.Bold); _code.ForeColor = Theme.AccentText; _code.Margin = new Padding(0, 6, 0, 6);
         _qr = new PictureBox { Size = new Size(248, 248), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.None, Visible = false, Margin = new Padding(0, 4, 0, 4) };
         _thumb = new PictureBox { Size = new Size(132, 132), Anchor = AnchorStyles.None, SizeMode = PictureBoxSizeMode.Zoom, Visible = false };
         var mark = new Bitmap(128, 128); var markPixels = LanSuccessMark.Render(128);
@@ -200,7 +200,7 @@ internal sealed class SendForm : Form
         bool verifiedSuccess = st == LanSendState.Done && s.IntegrityVerified;
         _thumb.Visible = verifiedSuccess; _code.Visible = !verifiedSuccess; _hint.Visible = !verifiedSuccess;
         _code.Text = active ? string.Join(" ", s.Code.ToCharArray()) : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
-        _code.ForeColor = active ? Ui.Accent : (st == LanSendState.Done && s.IntegrityVerified ? Ui.Accent : Color.Gray);
+        _code.ForeColor = active || st == LanSendState.Done && s.IntegrityVerified ? Theme.AccentText : Theme.SubText;
 
         switch (st)
         {
@@ -224,7 +224,7 @@ internal sealed class SendForm : Form
                 break;
             case LanSendState.Expired:
                 _status.Text = L.T("Kod wygasł – plik nie jest już udostępniany.");
-                _status.ForeColor = Color.Gray;
+                _status.ForeColor = Theme.SubText;
                 break;
             case LanSendState.Locked:
                 _status.Text = L.T("Trzy razy wpisano zły kod – plik przestał być udostępniany.");
@@ -232,7 +232,7 @@ internal sealed class SendForm : Form
                 break;
             case LanSendState.Stopped:
                 _status.Text = L.T("Udostępnianie zatrzymane.");
-                _status.ForeColor = Color.Gray;
+                _status.ForeColor = Theme.SubText;
                 break;
         }
 
@@ -246,7 +246,7 @@ internal sealed class SendForm : Form
         if (st == LanSendState.Done && s.IntegrityVerified) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }
     }
 
-    private static Color ForeColorOf(Control c) => Theme.IsDark ? Theme.Text : SystemColors.ControlText;
+    private static Color ForeColorOf(Control c) => Theme.IsDark ? Theme.Text : Theme.Text;
 
     private void ShowHelp()
     {

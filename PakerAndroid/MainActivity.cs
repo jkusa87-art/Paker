@@ -32,7 +32,12 @@ namespace Paker.Droid;
     DataMimeType = "*/*", Label = "@string/pack_with_paker")]
 public partial class MainActivity : Activity
 {
-    private static readonly Color Orange = Color.ParseColor("#E8711C");
+    private static readonly Color Orange = Color.ParseColor("#F97316");
+    // wspólna paleta Paker (STANDARD.md strony PakerSoft.com)
+    private Color Ink => Color.ParseColor(Dark ? "#F3F6FB" : "#101828");
+    private Color Muted => Color.ParseColor(Dark ? "#B3BFD3" : "#4B5870");
+    private Color Card => Color.ParseColor(Dark ? "#141B2A" : "#FFFFFF");
+    private Color AccentText => Color.ParseColor(Dark ? "#FDBA74" : "#9A3412");
 
     // stan archiwum
     private ArchiveContents? _arc;
@@ -101,7 +106,7 @@ public partial class MainActivity : Activity
         if (primary)
         {
             b.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Orange);
-            b.SetTextColor(Color.White);
+            b.SetTextColor(Color.ParseColor("#101828"));
         }
         var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(10) };
         b.LayoutParameters = lp;
@@ -127,7 +132,7 @@ public partial class MainActivity : Activity
         // ── standardowa belka: logo, nazwa, opis, ustawienia ──
         var topBar = new LinearLayout(this) { Orientation = Orientation.Horizontal, Tag = "paker-top", Visibility = ViewStates.Gone };
         topBar.SetGravity(GravityFlags.CenterVertical);
-        topBar.SetBackgroundColor(Orange);
+        topBar.SetBackgroundColor(Card);
         topBar.SetPadding(Dp(12), Dp(2), Dp(12), Dp(2));
         var topLogo = new ImageView(this);
         topLogo.SetImageResource(Resource.Drawable.mascot);
@@ -138,16 +143,16 @@ public partial class MainActivity : Activity
         // „by Paker” mniejszą czcionką obok nazwy (wzór: Czytnik PDF by Paker)
         var named = new Android.Text.SpannableString("Paker by Paker");
         named.SetSpan(new Android.Text.Style.RelativeSizeSpan(0.76f), 5, 14, Android.Text.SpanTypes.ExclusiveExclusive);
-        named.SetSpan(new Android.Text.Style.ForegroundColorSpan(Color.Argb(215, 255, 255, 255)), 5, 14, Android.Text.SpanTypes.ExclusiveExclusive);
+        named.SetSpan(new Android.Text.Style.ForegroundColorSpan(Muted), 5, 14, Android.Text.SpanTypes.ExclusiveExclusive);
         topName.TextFormatted = named;
         var topSub = new TextView(this) { Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z.").Split('\n')[0], TextSize = 12 };
-        foreach (var t in new[] { topName, topSub }) { t.SetTextColor(Color.White); t.SetSingleLine(true); t.SetIncludeFontPadding(false); topText.AddView(t); }
+        foreach (var t in new[] { topName, topSub }) { t.SetTextColor(t == topSub ? Muted : Ink); t.SetSingleLine(true); t.SetIncludeFontPadding(false); topText.AddView(t); }
         topBar.AddView(topText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         var topGear = new ImageButton(this) { ContentDescription = L.T("Ustawienia") };
-        topGear.SetImageBitmap(PakerIcons.Gear(96, Color.White));
+        topGear.SetImageBitmap(PakerIcons.Gear(96, Ink));
         var gearRing = new Android.Graphics.Drawables.GradientDrawable();
         gearRing.SetShape(Android.Graphics.Drawables.ShapeType.Oval);
-        gearRing.SetStroke(Dp(2), Color.Argb(150, 255, 255, 255));
+        gearRing.SetStroke(Dp(2), Color.Argb(115, 127, 127, 127));
         topGear.Background = gearRing;
         topGear.SetScaleType(ImageView.ScaleType.FitCenter);
         topGear.SetPadding(Dp(8), Dp(8), Dp(8), Dp(8));
@@ -163,13 +168,13 @@ public partial class MainActivity : Activity
         logo.LayoutParameters = new LinearLayout.LayoutParams(Dp(170), Dp(170)) { Gravity = GravityFlags.CenterHorizontal };
         var title = new TextView(this) { Text = "Paker", TextSize = 34, Gravity = GravityFlags.Center };
         title.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
-        title.SetTextColor(Orange);
+        title.SetTextColor(Ink);
         var sub = new TextView(this)
         {
             Text = L.T("Rozpakowuje ZIP, RAR, 7z, TAR i inne.\nPakuje do ZIP (także z hasłem) i 7z."),
             TextSize = 15, Gravity = GravityFlags.Center,
         };
-        sub.SetTextColor(Color.ParseColor(Dark ? "#C4C8D0" : "#444444"));
+        sub.SetTextColor(Muted);
         sub.SetPadding(0, Dp(4), 0, Dp(16));
         var bOpen = BigButton(L.T("📂  Otwórz archiwum"), true);
         var bPackFiles = BigButton(L.T("🗜️  Spakuj pliki"), false);
@@ -187,7 +192,7 @@ public partial class MainActivity : Activity
                    L.T("a pliki spakować przez „Udostępnij” → Paker."),
             TextSize = 13, Gravity = GravityFlags.Center,
         };
-        hint.SetTextColor(Color.ParseColor(Dark ? "#A9AEB8" : "#666666"));
+        hint.SetTextColor(Muted);
         hint.SetPadding(0, Dp(22), 0, 0);
         // telefon trzymany bokiem: logo po lewej, przyciski po prawej, żeby nic nie było ucięte
         var homeHead = new LinearLayout(this) { Orientation = Orientation.Vertical };
@@ -238,8 +243,8 @@ public partial class MainActivity : Activity
         _browser = new LinearLayout(this) { Orientation = Orientation.Vertical };
         _path = new TextView(this) { TextSize = 14 };
         _path.SetPadding(Dp(16), Dp(10), Dp(16), Dp(10));
-        _path.SetBackgroundColor(Color.ParseColor(Dark ? "#3A2A1A" : "#FFF1E3"));
-        _path.SetTextColor(Color.ParseColor(Dark ? "#F2C79B" : "#7A3E0A"));
+        _path.SetBackgroundColor(Color.ParseColor(Dark ? "#3A2A20" : "#FFF1E6"));
+        _path.SetTextColor(AccentText);
         _path.SetSingleLine(true);
         _path.Ellipsize = Android.Text.TextUtils.TruncateAt.Start;
         _list = new ListView(this);
@@ -260,13 +265,13 @@ public partial class MainActivity : Activity
         bottom.AddView(_extractSel);
         // opis archiwum (komentarz ZIP) – pod listą, tylko gdy plik go zawiera
         _noteBox = new LinearLayout(this) { Orientation = Orientation.Vertical, Visibility = ViewStates.Gone };
-        _noteBox.SetBackgroundColor(Color.ParseColor(Dark ? "#3A2A1A" : "#FFF1E3"));
+        _noteBox.SetBackgroundColor(Color.ParseColor(Dark ? "#3A2A20" : "#FFF1E6"));
         _noteBox.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
         var noteTitle = new TextView(this) { Text = L.T("Opis archiwum"), TextSize = 12 };
-        noteTitle.SetTextColor(Orange);
+        noteTitle.SetTextColor(AccentText);
         noteTitle.SetTypeface(noteTitle.Typeface, Android.Graphics.TypefaceStyle.Bold);
         _noteText = new TextView(this) { TextSize = 14 };
-        _noteText.SetTextColor(Color.ParseColor(Dark ? "#F5E6D3" : "#3A2A14"));
+        _noteText.SetTextColor(Ink);
         _noteText.SetMaxLines(3);
         _noteText.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         _noteBox.AddView(noteTitle);
@@ -329,7 +334,7 @@ public partial class MainActivity : Activity
         // Na ekranie startowym te same czynności są dużymi przyciskami, więc menu „⋮” się nie pojawia.
         // standard Paker: w prawym górnym rogu tylko ustawienia; tryb i język są w środku
         var gear = menu.Add(0, 14, 92, L.T("Ustawienia"))!;
-        gear.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Gear(96, Color.White)));
+        gear.SetIcon(new Android.Graphics.Drawables.BitmapDrawable(Resources, PakerIcons.Gear(96, Ink)));
         gear.SetShowAsAction(ShowAsAction.Always);
         return true;
     }
@@ -854,7 +859,7 @@ internal sealed class ItemsAdapter(MainActivity a) : BaseAdapter
         var texts = new LinearLayout(a) { Orientation = Orientation.Vertical, LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) };
         texts.SetPadding(Dp(14), 0, Dp(6), 0);
         var name = new TextView(a) { TextSize = 16 };
-        name.SetTextColor(Color.ParseColor((a is MainActivity ma && ma.IsDarkTheme) ? "#E8EAED" : "#202124"));
+        name.SetTextColor(Color.ParseColor((a is MainActivity ma && ma.IsDarkTheme) ? "#F3F6FB" : "#101828"));
         name.SetSingleLine(true);
         name.Ellipsize = Android.Text.TextUtils.TruncateAt.Middle;
         var info = new TextView(a) { TextSize = 13 };

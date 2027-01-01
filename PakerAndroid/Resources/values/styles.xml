@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="paker_orange">#E8711C</color>
-  <color name="paker_orange_dark">#B8530E</color>
-  <style name="PakerTheme" parent="@android:style/Theme.Material.Light.DarkActionBar">
-    <item name="android:colorPrimary">@color/paker_orange</item>
-    <item name="android:colorPrimaryDark">@color/paker_orange_dark</item>
+  <color name="paker_orange">#F97316</color>
+  <style name="PakerTheme" parent="@android:style/Theme.Material.Light">
+    <item name="android:colorPrimary">#FFFFFF</item>
+    <item name="android:colorPrimaryDark">#FFFFFF</item>
     <item name="android:colorAccent">@color/paker_orange</item>
-    <item name="android:statusBarColor">@color/paker_orange_dark</item>
+    <item name="android:statusBarColor">#FFFFFF</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:colorBackground">#F6F7FA</item>
+    <item name="android:textColorPrimary">#101828</item>
   </style>
   <style name="PakerThemeDark" parent="@android:style/Theme.Material">
-    <item name="android:colorPrimary">@color/paker_orange</item>
-    <item name="android:colorPrimaryDark">@color/paker_orange_dark</item>
+    <item name="android:colorPrimary">#141B2A</item>
+    <item name="android:colorPrimaryDark">#141B2A</item>
     <item name="android:colorAccent">@color/paker_orange</item>
-    <item name="android:statusBarColor">@color/paker_orange_dark</item>
-    <item name="android:colorBackground">#1F1F22</item>
+    <item name="android:statusBarColor">#141B2A</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:colorBackground">#0B101B</item>
+    <item name="android:textColorPrimary">#F3F6FB</item>
   </style>
 </resources>

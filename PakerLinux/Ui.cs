@@ -12,7 +12,7 @@ namespace Paker.Linux;
 /// <summary>Wspólne elementy interfejsu: ikony, logo, okna komunikatów.</summary>
 internal static class Ui
 {
-    public static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#E8731C"));
+    public static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#f97316"));
 
     private static Bitmap? _logo, _icon;
     public static Bitmap Logo => _logo ??= new Bitmap(AssetLoader.Open(new Uri("avares://paker/Assets/logo.png")));

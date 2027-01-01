@@ -113,7 +113,7 @@ public partial class MainActivity
         var howTo = new TextView(this) { Text = L.T("Na drugim urządzeniu otwórz Pakera, wybierz „Odbierz plik”, zeskanuj QR lub wpisz kod:"), TextSize = 14 };
         var code = new TextView(this) { TextSize = 54, Gravity = GravityFlags.Center };
         code.SetTypeface(Typeface.DefaultBold, TypefaceStyle.Bold);
-        code.SetTextColor(Orange);
+        code.SetTextColor(AccentText);
         code.LetterSpacing = 0.25f;
         var qr = new ImageView(this) { Visibility = ViewStates.Gone };
         qr.LayoutParameters = new LinearLayout.LayoutParams(Dp(248), Dp(248)) { Gravity = GravityFlags.Center };
@@ -194,12 +194,12 @@ public partial class MainActivity
                 thumb.Visibility = verifiedSuccess ? ViewStates.Visible : ViewStates.Gone;
                 code.Visibility = howTo.Visibility = verifiedSuccess ? ViewStates.Gone : ViewStates.Visible;
                 code.Text = active ? s.Code : st == LanSendState.Done && s.IntegrityVerified ? "👍" : "—";
-                code.SetTextColor(active ? Orange : st == LanSendState.Done && s.IntegrityVerified ? Color.ParseColor("#E8711C") : Color.Gray);
+                code.SetTextColor(active || st == LanSendState.Done && s.IntegrityVerified ? AccentText : Muted);
                 bar.Visibility = st == LanSendState.Sending ? ViewStates.Visible : ViewStates.Gone;
                 neutral.Visibility = st is LanSendState.Expired or LanSendState.Locked || st == LanSendState.Waiting && s.LastTransferFailed ? ViewStates.Visible : ViewStates.Gone;
                 negative.Text = active ? L.T("Zakończ") : L.T("Zamknij");
                 status.SetTextColor(st is LanSendState.Locked || (st == LanSendState.Waiting && (s.LastTransferFailed || s.AttemptsLeft < LanProtocol.MaxAttempts))
-                    ? Color.ParseColor(Dark ? "#FF9A92" : "#B22222") : Color.ParseColor(Dark ? "#F0F0F0" : "#333333"));
+                    ? Color.ParseColor(Dark ? "#FF9A92" : "#B22222") : Ink);
                 switch (st)
                 {
                     case LanSendState.Waiting:

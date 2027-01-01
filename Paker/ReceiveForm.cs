@@ -162,7 +162,7 @@ internal sealed class ReceiveForm : Form
         _show.Click += (_, _) => { if (_lastFile != null) Ui.OpenInExplorer(_lastFile); };
         _again.Click += (_, _) => RestoreReceiveEntry();
         _close.Click += (_, _) => _transfer?.Cancel();
-        Shown += (_, _) => { _searching.BackColor = _peers.BackColor; _searching.ForeColor = Theme.IsDark ? Color.Gray : Color.DimGray; Activate(); _code.Focus(); _ = DiscoverLoop(); };
+        Shown += (_, _) => { _searching.BackColor = _peers.BackColor; _searching.ForeColor = Theme.SubText; Activate(); _code.Focus(); _ = DiscoverLoop(); };
         FormClosing += (_, _) => { _life.Cancel(); _transfer?.Cancel(); };
     }
 
@@ -257,7 +257,7 @@ internal sealed class ReceiveForm : Form
     private void SetStatus(string text, bool error = false, bool ok = false)
     {
         _status.Text = text;
-        _status.ForeColor = error ? Color.Firebrick : (Theme.IsDark ? Theme.Text : SystemColors.ControlText);
+        _status.ForeColor = error ? Color.Firebrick : Theme.Text;
     }
 
     // ───────── pobieranie ─────────
