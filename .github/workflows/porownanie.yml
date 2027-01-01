@@ -4,10 +4,11 @@ permissions: { contents: read }
 jobs:
   porownanie:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { ziarno: [20270101, 77, 4242, 909090] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - run: pip install --break-system-packages numpy opencv-python-headless zxing-cpp pillow
-      - run: python3 porownanie/obrazy.py "$RUNNER_TEMP/obr" 2400
+      - run: python3 porownanie/obrazy.py "$RUNNER_TEMP/obr" 3000 ${{ matrix.ziarno }}
       - run: dotnet run -c Release --project porownanie/porownanie.csproj -- "$RUNNER_TEMP/obr/lista.txt"

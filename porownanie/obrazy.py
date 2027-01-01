@@ -1,7 +1,7 @@
 # Obrazy testowe kodow QR: te same dane dla starego i nowego odczytu. python3 obrazy.py folder ile
 import sys, os, json, numpy as np, cv2, zxingcpp
 od, ile = sys.argv[1], int(sys.argv[2]); os.makedirs(od, exist_ok=True)
-g = np.random.default_rng(20270101); lista = []
+g = np.random.default_rng(int(sys.argv[3]) if len(sys.argv) > 3 else 20270101); lista = []
 def tresc(k):
     tok = ''.join(g.choice(list('0123456789ABCDEF'), 32)); ip = f'192.168.{g.integers(256)}.{g.integers(1,255)}:47322'
     if k % 3 == 0: return f'paker-transfer://receive/v1/{1798800000+g.integers(9999)}/{tok}/{ip},10.0.{g.integers(256)}.{g.integers(1,255)}:47322'
