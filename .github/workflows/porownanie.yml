@@ -1,0 +1,13 @@
+name: Porownanie QR
+on: { push: { branches: [porownanie-qr] } }
+permissions: { contents: read }
+jobs:
+  porownanie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: pip install --break-system-packages numpy opencv-python-headless zxing-cpp pillow
+      - run: python3 porownanie/obrazy.py "$RUNNER_TEMP/obr" 2400
+      - run: dotnet run -c Release --project porownanie/porownanie.csproj -- "$RUNNER_TEMP/obr/lista.txt"

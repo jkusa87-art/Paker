@@ -1,6 +1,7 @@
 name: LAN transfer safety
 on:
-  pull_request:
+  push:
+    branches: [porownanie-qr]
 permissions:
   contents: read
 jobs:

@@ -3,7 +3,8 @@
 name: Sprawdzenie
 
 on:
-  pull_request:
+  push:
+    branches: [porownanie-qr]
   workflow_dispatch:
 
 permissions:
