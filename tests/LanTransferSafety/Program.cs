@@ -56,6 +56,7 @@ try
     Check(LanQrImage.DecodeLuma(new byte[fw * fh], fw, fh) == null, "blank luma frame");
     Check(LanQrImage.DecodeLuma(new byte[8], fw, fh) == null, "short frame");
     Check(LanQrImage.DecodeLuma(new byte[8], int.MaxValue, int.MaxValue) == null, "oversized frame");
+    QrTest.Run(qr!);
     var mark = LanSuccessMark.Render(128);
     Check(mark.Length == 128 * 128 && mark[0] == 0 && mark.Any(p => ((uint)p >> 24) is > 0 and < 255), "transparent antialiased mark");
     Check(mark.Any(p => (uint)p >> 24 == 255) && mark.Where(p => (uint)p >> 24 == 255).All(p => ((p >> 16) & 255) > ((p >> 8) & 255) && ((p >> 8) & 255) > (p & 255)), "orange success mark");
