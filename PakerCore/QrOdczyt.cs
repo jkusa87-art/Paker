@@ -31,7 +31,7 @@ public static class QrOdczyt
                 0 => ProgMiejscowy(szary, w, h, 14, odwroc),
                 1 => ProgWspolny(szary, w, h, odwroc),
                 _ => ProgMiejscowy(szary, w, h, 45, odwroc)
-            }, w, h);
+            }, szary, w, h, odwroc);
             var narozniki = Narozniki(ob);
             if (narozniki.Count < 3) continue;
             foreach (var trojka in Trojki(narozniki))
@@ -299,7 +299,10 @@ public static class QrOdczyt
     {
         public readonly sbyte[] M;
         public readonly int W, H;
-        public Obraz(sbyte[] mapa, int w, int h) { M = mapa; W = w; H = h; }
+        public readonly byte[] Szary;
+        public readonly bool Odwrocony;
+        public Obraz(sbyte[] mapa, byte[] szary, int w, int h, bool odwrocony) { M = mapa; Szary = szary; W = w; H = h; Odwrocony = odwrocony; }
+        public int Jasnosc(Punkt p) => Szary[Math.Clamp((int)p.Y, 0, H - 1) * W + Math.Clamp((int)p.X, 0, W - 1)];
         public int Pole(Punkt p) { int x = (int)p.X, y = (int)p.Y; return x < 0 || y < 0 || x >= W || y >= H ? 0 : M[y * W + x]; }
         public bool Ciemne(double x, double y) => x >= 0 && y >= 0 && x < W && y < H && M[(int)y * W + (int)x] > 0;
         public bool CzyCiemne(int x, int y) => x >= 0 && y >= 0 && x < W && y < H && M[y * W + x] > 0;
@@ -430,7 +433,11 @@ public static class QrOdczyt
                 kolor = ciemne; t = 1;
             }
         }
-        return zn.OrderByDescending(z => z.Ile / z.M).Take(16).ToList(); // im pełniejszy narożnik, tym więcej linii go trafia
+        // Im pełniejszy narożnik, tym więcej linii go trafia. Drobny wzór (piksele ekranu, mora) daje mnóstwo małych
+        // fałszywych narożników, więc zostawiamy też miejsce dla największych.
+        var lista = zn.OrderByDescending(z => z.Ile / z.M).Take(16).ToList();
+        if (zn.Count > 16) lista.AddRange(zn.OrderByDescending(z => z.Ile / z.M).Skip(16).OrderByDescending(z => z.Ile).Take(6));
+        return lista;
     }
 
     private static double Odleglosc(Naroznik p, Naroznik q) => Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y));
@@ -598,6 +605,64 @@ public static class QrOdczyt
         return H is { } wynik ? (wynik, naj) : null;
     }
 
+    private static (double U, double V) Miejsce(double u, double v, List<(double U, double V, double Du, double Dv)>? poprawki)
+    {
+        if (poprawki == null) return (u, v);
+        double s = 0, su = 0, sv = 0;
+        foreach (var p in poprawki)
+        {
+            double d = (p.U - u) * (p.U - u) + (p.V - v) * (p.V - v) + 1;
+            d = 1 / (d * d);
+            s += d; su += d * p.Du; sv += d * p.Dv;
+        }
+        return (u + su / s, v + sv / s);
+    }
+
+    private static string? ZPolLubLustra(bool[] pola, Wzor wz)
+    {
+        var tekst = ZPol(pola, wz);
+        if (tekst != null) return tekst;
+        int n = wz.N;
+        var lustro = new bool[n * n];
+        for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) lustro[c * n + r] = pola[r * n + c];
+        return ZPol(lustro, wz);
+    }
+
+    // Nieostre zdjęcie: sąsiednie pola zlewają się, więc od jasności pola odejmujemy część jasności sąsiadów
+    // i dopiero wtedy porównujemy ją ze średnią z okolicy.
+    private static string? CzytajRozmyte(Obraz ob, Rzut H, Wzor wz, List<(double U, double V, double Du, double Dv)>? poprawki)
+    {
+        int n = wz.N, b = n + 2;
+        var g = new double[b * b]; // pola kodu z ramką na jedno pole marginesu
+        for (int r = 0; r < b; r++) for (int c = 0; c < b; c++)
+        {
+            var (u, v) = Miejsce(c - 0.5, r - 0.5, poprawki);
+            g[r * b + c] = (2 * ob.Jasnosc(H.Na(u, v)) + ob.Jasnosc(H.Na(u + 0.2, v)) + ob.Jasnosc(H.Na(u - 0.2, v)) + ob.Jasnosc(H.Na(u, v + 0.2)) + ob.Jasnosc(H.Na(u, v - 0.2))) / 6.0;
+        }
+        var ostre = new double[n * n];
+        var suma = new double[(n + 1) * (n + 1)];
+        var pola = new bool[n * n];
+        foreach (double sila in new[] { 1.0, 2.5, 5.0 })
+        {
+            for (int r = 0; r < n; r++) for (int c = 0; c < n; c++)
+            {
+                int i = (r + 1) * b + c + 1;
+                double x = ostre[r * n + c] = g[i] + sila * (g[i] - (g[i - 1] + g[i + 1] + g[i - b] + g[i + b]) / 4);
+                suma[(r + 1) * (n + 1) + c + 1] = suma[(r + 1) * (n + 1) + c] + suma[r * (n + 1) + c + 1] - suma[r * (n + 1) + c] + x;
+            }
+            const int okolica = 4;
+            for (int r = 0; r < n; r++) for (int c = 0; c < n; c++)
+            {
+                int r0 = Math.Max(0, r - okolica), r1 = Math.Min(n, r + okolica + 1), c0 = Math.Max(0, c - okolica), c1 = Math.Min(n, c + okolica + 1);
+                double srednia = (suma[r1 * (n + 1) + c1] - suma[r0 * (n + 1) + c1] - suma[r1 * (n + 1) + c0] + suma[r0 * (n + 1) + c0]) / ((r1 - r0) * (c1 - c0));
+                pola[r * n + c] = ostre[r * n + c] < srednia != ob.Odwrocony;
+            }
+            var tekst = ZPolLubLustra(pola, wz);
+            if (tekst != null) return tekst;
+        }
+        return null;
+    }
+
     // Pobiera pola i próbuje je odczytać, także w lustrze. Gdy się nie uda, podaje numer wersji zapisany w kodzie (albo 0).
     private static string? CzytajPola(Obraz ob, Rzut H, Wzor wz, List<(double U, double V, double Du, double Dv)>? poprawki, out int wersja)
     {
@@ -606,26 +671,11 @@ public static class QrOdczyt
         var pola = new bool[n * n];
         for (int r = 0; r < n; r++) for (int c = 0; c < n; c++)
         {
-            double u = c + 0.5, v = r + 0.5;
-            if (poprawki != null)
-            {
-                double s = 0, su = 0, sv = 0;
-                foreach (var p in poprawki)
-                {
-                    double d = (p.U - u) * (p.U - u) + (p.V - v) * (p.V - v) + 1;
-                    d = 1 / (d * d);
-                    s += d; su += d * p.Du; sv += d * p.Dv;
-                }
-                u += su / s; v += sv / s;
-            }
+            var (u, v) = Miejsce(c + 0.5, r + 0.5, poprawki);
             int w = 2 * ob.Pole(H.Na(u, v)) + ob.Pole(H.Na(u + 0.22, v)) + ob.Pole(H.Na(u - 0.22, v)) + ob.Pole(H.Na(u, v + 0.22)) + ob.Pole(H.Na(u, v - 0.22));
             pola[r * n + c] = w > 0;
         }
-        var tekst = ZPol(pola, wz);
-        if (tekst != null) return tekst;
-        var lustro = new bool[n * n];
-        for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) lustro[c * n + r] = pola[r * n + c];
-        tekst = ZPol(lustro, wz);
+        var tekst = ZPolLubLustra(pola, wz);
         if (tekst != null || wz.V < 7) return tekst;
         int w1 = 0, w2 = 0;
         for (int k = 0; k < 18; k++)
@@ -647,19 +697,26 @@ public static class QrOdczyt
         if (m3 == 0) m3 = m4;
         if (m4 == 0) m4 = m3;
         if (m1 == 0 || m3 == 0) return null;
-        double p = Odleglosc(A, B) / (m1 + m2) * 2, q = Odleglosc(A, C) / (m3 + m4) * 2, szac = ((p + q) / 2 + 7 - 17) / 4, m = (A.M + B.M + C.M) / 3;
-        double[] baza = { A.X, A.Y, B.X, B.Y, C.X, C.Y, B.X + C.X - A.X, B.Y + C.Y - A.Y };
+        double p = Odleglosc(A, B) / Math.Sqrt(m1 * m2), q = Odleglosc(A, C) / Math.Sqrt(m3 * m4), szac = ((p + q) / 2 + 7 - 17) / 4, m = (A.M + B.M + C.M) / 3;
+        // Czwarty róg: jak w równoległoboku albo z perspektywy. Bliższa strona kodu ma większe pola, a z ich stosunku
+        // wychodzą wagi narożników względem A: pierwiastek z ilorazu wielkości pól na obu końcach boku.
+        var bazy = new List<double[]>();
+        foreach (var (wb, wc) in new[] { (1.0, 1.0), (Math.Sqrt(m1 / m2), Math.Sqrt(m3 / m4)) })
+        {
+            double wd = wb + wc - 1;
+            if (wd > 0.3) bazy.Add(new[] { A.X, A.Y, B.X, B.Y, C.X, C.Y, (wb * B.X + wc * C.X - A.X) / wd, (wb * B.Y + wc * C.Y - A.Y) / wd });
+        }
         int okolo = (int)Math.Floor(szac + 0.5), luz = Math.Max(1, (int)Math.Ceiling(szac * 0.12 + Math.Abs(p - q) / 8));
-        var wersje = new List<(int V, double Ocena)>();
+        var wersje = new List<(int V, double[] Baza, double Ocena)>();
         for (int v = Math.Max(1, okolo - luz); v <= Math.Min(40, okolo + luz); v++)
         {
             var wz = WzorWersji(v);
-            if (RzutZ(baza, wz.N, wz.N - 3.5) is { } H) wersje.Add((v, Zgodnosc(ob, H, wz) - Math.Abs(v - szac) * 0.05));
+            foreach (var b in bazy) if (RzutZ(b, wz.N, wz.N - 3.5) is { } H) wersje.Add((v, b, Zgodnosc(ob, H, wz) - Math.Abs(v - szac) * 0.05));
         }
-        var lista = wersje.OrderByDescending(x => x.Ocena).Take(4).Select(x => x.V).ToList();
-        if (lista.Count == 0) return null;
-        int pierwszy = WzorWersji(lista[0]).N;
-        if (!NaroznikiPasuja(ob, RzutZ(baza, pierwszy, pierwszy - 3.5)!.Value, pierwszy)) return null;
+        var najlepsze = wersje.OrderByDescending(x => x.Ocena).GroupBy(x => x.V).Select(g => g.First()).Take(4).ToList(); // dla każdej wersji lepszy z dwóch rogów
+        if (najlepsze.Count == 0) return null;
+        if (!najlepsze.Take(2).Any(x => NaroznikiPasuja(ob, RzutZ(x.Baza, WzorWersji(x.V).N, WzorWersji(x.V).N - 3.5)!.Value, WzorWersji(x.V).N))) return null;
+        var lista = najlepsze.Select(x => x.V).ToList();
 
         var byly = new HashSet<int>();
         for (int k = 0; k < lista.Count; k++)
@@ -668,6 +725,7 @@ public static class QrOdczyt
             if (!byly.Add(lista[k])) continue;
             var wz = WzorWersji(lista[k]);
             double oparcie = wz.N - 3.5;
+            var baza = najlepsze.FirstOrDefault(x => x.V == wz.V).Baza ?? najlepsze[0].Baza;
             if (RzutZ(baza, wz.N, oparcie) is not { } H) continue;
             var kandydaci = new List<double[]>();
             if (wz.V > 1) // prawy dolny wzór wyrównujący daje perspektywę
@@ -687,6 +745,8 @@ public static class QrOdczyt
                 var tekst = CzytajPola(ob, d.H, wz, null, out int inna);
                 if (tekst != null) return tekst;
                 if (inna > 0 && !byly.Contains(inna)) lista.Insert(k + 1, inna);
+                tekst = CzytajRozmyte(ob, d.H, wz, null);
+                if (tekst != null) return tekst;
                 if (wz.V == 1) continue;
                 // Pogięty papier: miejscowe poprawki z każdego wzoru wyrównującego.
                 var poprawki = new List<(double, double, double, double)> { (3.5, 3.5, 0, 0), (wz.N - 3.5, 3.5, 0, 0), (3.5, wz.N - 3.5, 0, 0) };
@@ -698,7 +758,7 @@ public static class QrOdczyt
                     if (z.Count > 0 && z[0].S > 0.6) poprawki.Add((u, v, z[0].U, z[0].V));
                 }
                 if (poprawki.Count == 3) continue;
-                tekst = CzytajPola(ob, d.H, wz, poprawki, out _);
+                tekst = CzytajPola(ob, d.H, wz, poprawki, out _) ?? CzytajRozmyte(ob, d.H, wz, poprawki);
                 if (tekst != null) return tekst;
             }
         }
