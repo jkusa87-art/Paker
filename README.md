@@ -207,7 +207,7 @@ dotnet publish Paker\Paker.csproj -c Release -o dist
 
 Struktura: `art` – ikony (SVG), `installer` – skrypt instalatora NSIS, `PakerCore` – cała logika archiwów (bez interfejsu, wieloplatformowa), `Paker` – aplikacja WinForms.
 
-Komponenty zewnętrzne: SharpCompress (MIT) – patrz `THIRD-PARTY-NOTICES.txt`.
+[Składniki](THIRD-PARTY-NOTICES.txt)
 
 
 ## Standard
