@@ -45,6 +45,13 @@ internal static class QrTest
             Check(QrOdczyt.Czytaj(Klatka(pola, w, h, kat, pole, px, py, lustro, los), w, h, 20000) == zaproszenie, "klatka " + proba);
         }
 
+        // Mora ze zdjęcia ekranu: tysiące fałszywych narożników nie mogą zatrzymać programu.
+        var mora = Klatka(pola, w, h, 0.3, 7, 0, 0, false, los);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) mora[y * w + x] = (byte)Math.Clamp(mora[y * w + x] + 45 * Math.Sin(x * 2.1 + y * 0.07) * Math.Sin(y * 2.3), 0, 255);
+        var zegar = System.Diagnostics.Stopwatch.StartNew();
+        Check(QrOdczyt.Czytaj(mora, w, h) == zaproszenie, "mora");
+        Check(zegar.ElapsedMilliseconds < 4000, "mora: " + zegar.ElapsedMilliseconds + " ms");
+
         // Uszkodzenia, które norma każe naprawić (poziom H: plama na środku).
         var mocny = QrZapis.Utworz(zaproszenie, 3);
         int m = mocny.GetLength(0), plama = m / 5;

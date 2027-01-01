@@ -32,7 +32,7 @@ public static class QrOdczyt
                 1 => ProgWspolny(szary, w, h, odwroc),
                 _ => ProgMiejscowy(szary, w, h, 45, odwroc)
             }, szary, w, h, odwroc);
-            var narozniki = Narozniki(ob);
+            var narozniki = Narozniki(ob, zegar, limitMs);
             if (narozniki.Count < 3) continue;
             foreach (var trojka in Trojki(narozniki))
             {
@@ -390,14 +390,28 @@ public static class QrOdczyt
         return pole > 0;
     }
 
-    private static List<Naroznik> Narozniki(Obraz ob)
+    private static List<Naroznik> Narozniki(Obraz ob, Stopwatch zegar, int limitMs)
     {
         int w = ob.W, h = ob.H, krok = h > 1400 ? 2 : 1;
-        var zn = new List<Naroznik>();
+        List<Naroznik> zn = new();
+        // Numery narożników leżą w kratkach 16x16, żeby przy tysiącach fałszywych (mora) nie przeglądać za każdym razem wszystkich.
+        int szer = (w >> 4) + 1;
+        List<int>?[] kratki = new List<int>?[szer * ((h >> 4) + 1)];
+        var puste = new List<int>();
+        List<int> Blisko(double x, double y) => kratki[Math.Clamp((int)y, 0, h - 1) / 16 * szer + Math.Clamp((int)x, 0, w - 1) / 16] ?? puste;
+        void Dodaj(Naroznik z)
+        {
+            double d = 2 * z.M;
+            int numer = zn.Count;
+            int x1 = (int)Math.Min(w - 1, z.X + d) / 16, y1 = (int)Math.Min(h - 1, z.Y + d) / 16;
+            for (int b = (int)Math.Max(0, z.Y - d) / 16; b <= y1; b++)
+                for (int a = (int)Math.Max(0, z.X - d) / 16; a <= x1; a++) (kratki[b * szer + a] ??= new List<int>()).Add(numer);
+            zn.Add(z);
+        }
         void Trafiony(int k) { var z = zn[k]; z.Ile++; zn[k] = z; }
         void Sprawdz(double sx, int sy, double mp)
         {
-            for (int k = 0; k < zn.Count; k++)
+            foreach (int k in Blisko(sx, sy))
             {
                 var z = zn[k];
                 if (Math.Abs(z.X - sx) < z.M * 0.8 && Math.Abs(z.Y - sy) < z.M * 1.6 && Math.Abs(z.M - mp) < z.M * 0.5) { Trafiony(k); return; }
@@ -411,11 +425,12 @@ public static class QrOdczyt
             cy = (int)cy + o;
             double m = (m1 + m2) / 2;
             if (!Przekroj(ob, (int)cx, (int)cy, 1, 1, m * 2.2, out _, out _) && !Przekroj(ob, (int)cx, (int)cy, 1, -1, m * 2.2, out _, out _)) return;
-            for (int k = 0; k < zn.Count; k++) if (Math.Abs(zn[k].X - cx) < zn[k].M * 2 && Math.Abs(zn[k].Y - cy) < zn[k].M * 2) { Trafiony(k); return; }
-            zn.Add(new Naroznik { X = cx + 0.5, Y = cy + 0.5, M = m, Ile = 1 });
+            foreach (int k in Blisko(cx, cy)) if (Math.Abs(zn[k].X - cx) < zn[k].M * 2 && Math.Abs(zn[k].Y - cy) < zn[k].M * 2) { Trafiony(k); return; }
+            Dodaj(new Naroznik { X = cx + 0.5, Y = cy + 0.5, M = m, Ile = 1 });
         }
         for (int y = krok >> 1; y < h; y += krok)
         {
+            if ((y & 31) < krok && zegar.ElapsedMilliseconds > limitMs) break;
             int a = 0, b = 0, c = 0, d = 0, t = 0, koniecC = 0, koniecD = 0, koniecE = 0; // długości kolejnych odcinków i miejsca, gdzie się kończą
             bool kolor = false;
             int wiersz = y * w;
