@@ -1,0 +1,25 @@
+name: Ekrany do instrukcji
+on:
+  push:
+    branches: ["ekrany"]
+permissions:
+  contents: write
+jobs:
+  ekrany:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet publish Paker\Paker.csproj -c Release -o publish -p:PublishSingleFile=false
+      - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        continue-on-error: true
+      - run: ./ekrany/zrob.ps1 -Exe (Resolve-Path publish\Paker.exe) -Out "$PWD\wynik"
+      - name: Zapis na gałęzi
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p wynik; cd wynik; git init -q -b ekrany-wynik; git config user.name "PakerSoft.com"; git config user.email "PakerSoft@gmail.com"
+          git add -A; git commit -qm "Ekrany" --allow-empty
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ekrany-wynik
