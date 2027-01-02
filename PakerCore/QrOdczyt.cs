@@ -258,6 +258,22 @@ public static class QrOdczyt
                         wy.Append(NaTekst(b, 20));
                         break;
                     }
+                case 13: // znaki chińskie: 13 bitów na znak GB 2312
+                    {
+                        if (Bity(4) != 1) return null;
+                        int ile = Bity(QrNorma.Licznik(8, v));
+                        if (poz + ile * 13 > koniec) return null;
+                        var b = new byte[ile * 2];
+                        for (int k = 0; k < ile; k++)
+                        {
+                            int w = Bity(13);
+                            w = w / 0x60 << 8 | w % 0x60;
+                            w += w < 0xA00 ? 0xA1A1 : 0xA6A1;
+                            b[2 * k] = (byte)(w >> 8); b[2 * k + 1] = (byte)w;
+                        }
+                        wy.Append(NaTekst(b, 29));
+                        break;
+                    }
                 case 7: // strona kodowa następnych bajtów
                     eci = Bity(8);
                     if (eci >= 192) eci = (eci & 31) << 16 | Bity(16);
@@ -280,14 +296,32 @@ public static class QrOdczyt
         25 => "utf-16BE", 28 => "big5", 29 or 32 => "gb18030", 30 => "euc-kr", _ => ""
     };
     private static readonly UTF8Encoding Utf8 = new(false, true);
-    private static string NaTekst(byte[] b, int eci) // bez podanej strony kodowej: UTF-8, a gdy to nie on, Latin-1
+    private static bool Japonski(byte[] b) // starsze japońskie kody nie podają strony kodowej: poprawny Shift_JIS, w którym choć trzy znaki z rzędu są japońskie
+    {
+        int pol = 0, para = 0, naj = 0;
+        for (int k = 0; k < b.Length; k++)
+        {
+            int c = b[k];
+            if (c < 128) { pol = para = 0; continue; }
+            if (c is > 160 and < 224) { pol++; para = 0; }
+            else
+            {
+                int e = ++k < b.Length ? b[k] : 0;
+                if (c is 128 or 160 or > 252 || e is < 64 or 127 or > 252) return false;
+                para++; pol = 0;
+            }
+            naj = Math.Max(naj, Math.Max(pol, para));
+        }
+        return naj > 2;
+    }
+    private static string NaTekst(byte[] b, int eci) // bez podanej strony kodowej: UTF-8, potem Shift_JIS, a gdy to nie one, Latin-1
     {
         string strona = StronaKodowa(eci);
         if (strona != "")
             try { return (CodePagesEncodingProvider.Instance.GetEncoding(strona) ?? Encoding.GetEncoding(strona)).GetString(b); }
             catch (Exception e) when (e is ArgumentException or NotSupportedException) { }
         try { return Utf8.GetString(b); }
-        catch (DecoderFallbackException) { return Encoding.Latin1.GetString(b); }
+        catch (DecoderFallbackException) { return Japonski(b) ? NaTekst(b, 20) : Encoding.Latin1.GetString(b); }
     }
 
     // ───────── z obrazu na pola kodu ─────────
