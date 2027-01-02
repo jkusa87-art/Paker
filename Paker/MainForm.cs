@@ -102,9 +102,15 @@ internal sealed class MainForm : Form
             gearBtn.Text = gearBtn.AccessibleName = L.T("Ustawienia"); gearBtn.AccessibleRole = AccessibleRole.PushButton;
             gearBtn.Click += (_, _) =>
             {
-                using var f = new SettingsForm(cur, mode => { Theme.Current = mode; Theme.Switch(this); Refresh(); }, ChangeLanguage,
-                    simple => { Settings.SimpleView = simple; ApplySimpleView(simple); });
-                f.ShowDialog(this);
+                void Web(string url) { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { } }
+                var modes = new[] { Theme.Mode.System, Theme.Mode.Light, Theme.Mode.Dark };
+                PakerMenu.Open(gearBtn, L.Language, Math.Max(0, Array.IndexOf(modes, Theme.Current)), k => { Theme.Current = modes[k]; Theme.Switch(this); Refresh(); },
+                    L.Languages.Select(x => (x.Code, x.Name)), cur, code => { if (code != cur) ChangeLanguage(code); }, new (string, string, Action)[]
+                    {
+                        ("own", L.T("Ustawienia programu"), () => { using var f = new SettingsForm(simple => { Settings.SimpleView = simple; ApplySimpleView(simple); }); f.ShowDialog(this); }),
+                        ("how", L.T("Jak to działa"), () => Web($"https://pakersoft.com/pomoc/?app=paker&lang={L.Language}&theme={(Theme.IsDark ? "dark" : "light")}")),
+                        ("web", L.T("Strona programu"), () => Web("https://pakersoft.com/"))
+                    });
             };
             var panel = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = new Padding(0, 2, 6, 2) };
             panel.Controls.Add(gearBtn);
